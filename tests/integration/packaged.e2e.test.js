@@ -1,7 +1,8 @@
 /*
  * Purpose: the packaged app (what the installer ships) records and saves a good MP4.
  * Expected: dist/win-unpacked/Take One.exe starts, records 2 s, and the bundled ffmpeg is found
- *   inside app.asar.unpacked, so the take becomes an H.264 + AAC MP4.
+ *   inside app.asar.unpacked, so the take becomes an H.264 + AAC MP4; auto-frame's MediaPipe
+ *   files and face model load from inside the asar.
  * Related bug/lesson: none.
  * Preconditions: `npm run dist` has been run; otherwise this test is skipped.
  */
@@ -12,7 +13,8 @@ import { closeApp, launchApp, ROOT } from './helpers/launch.js';
 import { probeVideo } from './helpers/probe.js';
 import { recordFor } from './helpers/ui.js';
 
-const EXE = path.join(ROOT, 'dist', 'win-unpacked', 'Take One.exe');
+// TAKEONE_PACKAGED_EXE can point at an installed copy instead of the build folder.
+const EXE = process.env.TAKEONE_PACKAGED_EXE || path.join(ROOT, 'dist', 'win-unpacked', 'Take One.exe');
 
 test('the packaged app records a good MP4', async () => {
   test.skip(!fs.existsSync(EXE), 'Run `npm run dist` first to build dist/win-unpacked.');
@@ -22,5 +24,16 @@ test('the packaged app records a good MP4', async () => {
   const info = await probeVideo(result.file);
   expect(info.video).toMatchObject({ codec: 'h264', width: 1920, height: 1080 });
   expect(info.audio).toMatchObject({ codec: 'aac' });
+  await closeApp(app);
+});
+
+test('auto-frame starts in the packaged app (MediaPipe and model load from the asar)', async () => {
+  test.skip(!fs.existsSync(EXE), 'Run `npm run dist` first to build dist/win-unpacked.');
+  const { app, page } = await launchApp({ executablePath: EXE });
+  await page.check('#autoframe-toggle');
+  await expect(page.locator('#autoframe-status')).toHaveText('Looking for a face…');
+  await page.waitForTimeout(2000);
+  await expect(page.locator('.message', { hasText: "Auto-frame couldn't start" })).toHaveCount(0);
+  await expect(page.locator('#autoframe-toggle')).toBeChecked();
   await closeApp(app);
 });

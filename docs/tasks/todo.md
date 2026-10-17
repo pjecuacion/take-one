@@ -17,7 +17,7 @@ ffmpeg tidies the raw file into an MP4 and checks it before the raw file is dele
 
 **Spec:** `docs/requirements.md`. R1–R29 below refer to it.
 
-**Status:** waiting for Prince's OK (2026-10-17).
+**Status:** built 2026-10-17 (Prince approved the plan; Native execution). Waiting on Prince's real-hardware checklist. See Review at the end.
 **Board card:** [Build Take One](https://app.notion.com/p/3fca4069a23d81d1930ae97e5865778e). Move it to In progress when building starts.
 **Plan location:** this file, per Prince's rules. That overrides the skill's default folder.
 
@@ -134,12 +134,12 @@ Each task adds its rows. The channel names are fixed. `FinalizeResult = { ok: tr
 - Produces in `protocol.js`: `registerAppScheme()` (called before ready) and `handleAppProtocol({ srcDir, imagesDir })`. Any path that resolves outside its root gets a 404.
 - Produces the layout shell with every element id from Global Constraints. Empty placeholders are fine.
 
-- [ ] **Step 1: Install the tools.**
+- [x] **Step 1: Install the tools.**
   - Run `npm init -y`, set the fields from Global Constraints, then `npm i -D -E electron@44.9.0 vitest@5.0.5 @playwright/test@1.64.1`.
   - Scripts: `"start": "electron ."`, `"test": "vitest run"`, `"test:e2e": "playwright test"`.
   - Vitest includes `tests/{unit,bugs,regression}/**/*.test.js` and `tests/integration/**/*.node.test.js`.
   - Playwright: `testDir: 'tests/integration'`, `testMatch: '**/*.e2e.test.js'`, `workers: 1`, `timeout: 60_000`.
-- [ ] **Step 2: Write the failing test**
+- [x] **Step 2: Write the failing test**
 ```js
 test('opens one window called Take One', async () => {
   const { app, page } = await launchApp();
@@ -155,8 +155,8 @@ test('a second copy exits and leaves one window', async () => {
   // launch A; launch B with A's dataDir; B's process 'exit' fires within 5 s; A still has 1 window
 });
 ```
-- [ ] **Step 3: Run it and expect FAIL** `npx playwright test tests/integration/app-starts.e2e.test.js` (there's no app yet).
-- [ ] **Step 4: Build the skeleton.**
+- [x] **Step 3: Run it and expect FAIL** `npx playwright test tests/integration/app-starts.e2e.test.js` (there's no app yet).
+- [x] **Step 4: Build the skeleton.**
   - `main.js` startup order:
     1. `applyPathOverrides`
     2. `app.requestSingleInstanceLock()`: quit if false; on `second-instance`, restore and focus the window
@@ -170,8 +170,8 @@ test('a second copy exits and leaves one window', async () => {
   - `ipc.js` answers `app:info`.
   - CSP: `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' app://images blob: data:; media-src 'self' blob: mediastream:; object-src 'none'; base-uri 'none'`.
   - Layout: the preview (two stacked canvases plus `#countdown`) with the record bar under it, the sidebar on the right, and `#messages` on top. Dark theme using CSS colour tokens. The version goes in the sidebar footer.
-- [ ] **Step 5: Run it and expect PASS** (same command).
-- [ ] **Step 6: Commit** `feat: secure app window with test launcher`
+- [x] **Step 5: Run it and expect PASS** (same command).
+- [x] **Step 6: Commit** `feat: secure app window with test launcher`
 
 ### Task 2: Capability check (the spike, kept as a test)
 
@@ -186,7 +186,7 @@ test('a second copy exits and leaves one window', async () => {
   - `frameApiSupport(scope = globalThis): { processor: boolean, generator: boolean }`
   - All pure, with no DOM access at import time.
 
-- [ ] **Step 1: Write the failing unit test**
+- [x] **Step 1: Write the failing unit test**
 ```js
 it('lists the three spec types in order', () => expect(RECORDING_TYPES.map(t => t.mimeType)).toEqual([
   'video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1.640028,opus', 'video/webm;codecs=vp9,opus']));
@@ -194,23 +194,23 @@ it('picks the first supported type', () => expect(pickRecordingType(() => true))
 it('skips unsupported types', () => expect(pickRecordingType(m => m.startsWith('video/webm')).ext).toBe('webm'));
 it('returns null when nothing works', () => expect(pickRecordingType(() => false)).toBeNull());
 ```
-- [ ] **Step 2: Run it and expect FAIL** `npx vitest run tests/unit/formats.test.js`
-- [ ] **Step 3: Implement `formats.js`.**
-- [ ] **Step 4: Run it and expect PASS.**
-- [ ] **Step 5: Write the e2e check.** In the page, `import('app://take-one/renderer/media/formats.js')`, then:
+- [x] **Step 2: Run it and expect FAIL** `npx vitest run tests/unit/formats.test.js`
+- [x] **Step 3: Implement `formats.js`.**
+- [x] **Step 4: Run it and expect PASS.**
+- [x] **Step 5: Write the e2e check.** In the page, `import('app://take-one/renderer/media/formats.js')`, then:
   - assert that `pickRecordingType(t => MediaRecorder.isTypeSupported(t))` is not null
   - assert that `frameApiSupport()` equals `{ processor: true, generator: true }`
   - attach the full support table and `navigator.userAgent` to the test output
-- [ ] **Step 6: Run** `npx playwright test tests/integration/capabilities.e2e.test.js`.
+- [x] **Step 6: Run** `npx playwright test tests/integration/capabilities.e2e.test.js`.
   **Decision point:** if no type is supported, or the frame APIs are missing, STOP and re-plan Tasks 5–7
   with Prince. The options are a compositor in a worker using `transferControlToOffscreen`, or the
   timer + `captureStream()` fallback from spec §3.2.
-- [ ] **Step 7: Write LESSON-001 in `docs/tasks/lessons.md`.** Record:
+- [x] **Step 7: Write LESSON-001 in `docs/tasks/lessons.md`.** Record:
   - the guess: type 1 works and the frame APIs are there
   - the experiment: this test
   - the result: which type was picked, and the Chromium version
   - "no test: guarded by capabilities.e2e.test.js"
-- [ ] **Step 8: Commit** `test: check which recording formats Electron supports`
+- [x] **Step 8: Commit** `test: check which recording formats Electron supports`
 
 ### Task 3: Settings and app state
 
@@ -231,7 +231,7 @@ it('returns null when nothing works', () => expect(pickRecordingType(() => false
 - Produces `createState(initial, save, delayMs = 500) -> { get(), update(fn: s => s), subscribe(fn) -> unsubscribe, flush() }`.
   Updates are immutable, subscribers are called synchronously, the save is debounced, and `flush()` saves right away.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 ```js
 // settings-schema
 it('defaults match the spec', () => expect(defaultSettings('C:/v')).toMatchObject({ version: 1, format: 'landscape',
@@ -251,10 +251,10 @@ it('update notifies subscribers with the new state');
 it('three quick updates → one save, with the last state, after 500 ms');
 it('flush saves right away'); it('update never mutates the previous state object');
 ```
-- [ ] **Step 2: Run them and expect FAIL** `npx vitest run tests/unit/settings-schema.test.js tests/unit/settings-store.test.js tests/unit/state.test.js`
-- [ ] **Step 3: Implement** the three modules. Add `settings:load` and `settings:save` to `ipc.js` and the preload, and make `app.js` start from the loaded settings.
-- [ ] **Step 4: Run them and expect PASS.**
-- [ ] **Step 5: Commit** `feat: settings with safe saving and app state`
+- [x] **Step 2: Run them and expect FAIL** `npx vitest run tests/unit/settings-schema.test.js tests/unit/settings-store.test.js tests/unit/state.test.js`
+- [x] **Step 3: Implement** the three modules. Add `settings:load` and `settings:save` to `ipc.js` and the preload, and make `app.js` start from the loaded settings.
+- [x] **Step 4: Run them and expect PASS.**
+- [x] **Step 5: Commit** `feat: settings with safe saving and app state`
 
 ### Task 4: Camera, mic, level bar and messages
 
@@ -278,7 +278,7 @@ it('flush saves right away'); it('update never mutates the previous state object
 - Produces in `messages.js`: `showMessage({ title, detail?, tone: 'info'|'warn'|'error', actions?: [{ label, onClick }] }): { close() }`.
 - Produces in `device-panel.js`: `mountDevicePanel(root, { state, onPickCamera, onPickMic }) -> { setDevices(lists), setLevel(level), setLocked(bool) }`.
 
-- [ ] **Step 1: Write the failing unit tests**
+- [x] **Step 1: Write the failing unit tests**
 ```js
 const cams = [{ id: 'a', label: 'Logitech BRIO' }, { id: 'b', label: 'OBS Virtual Camera' }];
 it('exact id wins', () => expect(pickDevice(cams, { id: 'b', label: 'x' })).toEqual({ device: cams[1], fellBack: false }));
@@ -299,21 +299,21 @@ it('silence', () => expect(levelFromSamples(new Float32Array(512))).toMatchObjec
 it('half scale ≈ -6 dB', () => expect(levelFromSamples(Float32Array.from({ length: 512 }, (_, i) => (i % 2 ? 0.5 : -0.5))).peakDb).toBeCloseTo(-6.02, 1));
 it('full scale clips', () => expect(levelFromSamples(Float32Array.of(1, -1)).clipping).toBe(true));
 ```
-- [ ] **Step 2: Run them and expect FAIL** `npx vitest run tests/unit/devices.test.js tests/unit/mic-meter.test.js`
-- [ ] **Step 3: Implement** `devices.js`, `mic-meter.js` and `messages.js`, using this exact copy:
+- [x] **Step 2: Run them and expect FAIL** `npx vitest run tests/unit/devices.test.js tests/unit/mic-meter.test.js`
+- [x] **Step 3: Implement** `devices.js`, `mic-meter.js` and `messages.js`, using this exact copy:
   - **Busy:** "Your camera is busy" / "Another app is using it (OBS, Zoom or Teams?). Close that app, then press Try again." Button: **Try again**.
   - **Privacy:** "Windows is blocking the camera" (or "microphone") / "Open Windows Settings and allow desktop apps to use it."
     Button: **Open settings**, which opens `ms-settings:privacy-webcam` / `ms-settings:privacy-microphone` via `files.openPrivacy`.
   - **Fallback:** "We switched to another camera" (or "microphone") / "<old name> wasn't found, so we're using <new name>."
   - **None found:** "No camera found" (or "microphone") / "Plug one in. It will show up here by itself."
-- [ ] **Step 4: Run them and expect PASS.**
-- [ ] **Step 5: Write the failing e2e test** (`devices.e2e.test.js`):
+- [x] **Step 4: Run them and expect PASS.**
+- [x] **Step 5: Write the failing e2e test** (`devices.e2e.test.js`):
   - The fake camera and mic each show at least one option in `#camera-select` / `#mic-select`.
   - `#mic-level` gets a width above 0% within 3 s (the fake mic beeps).
   - Launched with `seedSettings: { camera: { id: 'gone', label: 'Old Cam' } }`, a `.message` with "We switched to another camera" appears.
-- [ ] **Step 6: Build `device-panel.js` and the boot wiring in `app.js`.** List, pick, open, then start the meter. Re-list on `devicechange`, save picks to state, and show errors with `describeMediaError`. The level bar turns red while `clipping` is true.
-- [ ] **Step 7: Run the e2e test and expect PASS** `npx playwright test tests/integration/devices.e2e.test.js`
-- [ ] **Step 8: Commit** `feat: pick camera and mic with a live level bar`
+- [x] **Step 6: Build `device-panel.js` and the boot wiring in `app.js`.** List, pick, open, then start the meter. Re-list on `devicechange`, save picks to state, and show errors with `describeMediaError`. The level bar turns red while `clipping` is true.
+- [x] **Step 7: Run the e2e test and expect PASS** `npx playwright test tests/integration/devices.e2e.test.js`
+- [x] **Step 8: Commit** `feat: pick camera and mic with a live level bar`
 
 ### Task 5: Live preview on the output canvas
 
@@ -334,7 +334,7 @@ it('full scale clips', () => expect(levelFromSamples(Float32Array.of(1, -1)).cli
   It resizes the canvas when `scene.out` changes and makes one output frame per camera frame, carrying the camera frame's timestamp.
 - Produces `mountPicturePanel(root, { state }) -> { setLocked(bool) }`.
 
-- [ ] **Step 1: Write the failing unit tests**
+- [x] **Step 1: Write the failing unit tests**
 ```js
 const cam = { w: 1920, h: 1080 }, L = OUTPUT_SIZES.landscape, P = OUTPUT_SIZES.portrait;
 const f = (o) => ({ zoom: 1, panX: 0, panY: 0, ...o });
@@ -348,10 +348,10 @@ it('clamps zoom and pan', () => expect(cameraSourceRect(cam, L, f({ zoom: 9, pan
 it('mirror flips the camera only', () => { /* calls include ['translate',1920,0], ['scale',-1,1] before drawImage, and 'restore' before the first drawOverlay */ });
 it('no mirror → no flip'); it('hidden overlays are skipped'); it('overlays are drawn in array order');
 ```
-- [ ] **Step 2: Run them and expect FAIL** `npx vitest run tests/unit/camera-fit.test.js tests/unit/draw-scene.test.js`
-- [ ] **Step 3: Implement `cameraSourceRect` and `draw-scene.js`.** The crop is the biggest rect with `out`'s shape that fits inside `src`, divided by the clamped zoom. Centre it, then shift it by `pan × slack / 2` on each axis, where `slack = src − crop`.
-- [ ] **Step 4: Run them and expect PASS.**
-- [ ] **Step 5: Write the failing e2e test** (`preview.e2e.test.js`):
+- [x] **Step 2: Run them and expect FAIL** `npx vitest run tests/unit/camera-fit.test.js tests/unit/draw-scene.test.js`
+- [x] **Step 3: Implement `cameraSourceRect` and `draw-scene.js`.** The crop is the biggest rect with `out`'s shape that fits inside `src`, divided by the clamped zoom. Centre it, then shift it by `pan × slack / 2` on each axis, where `slack = src − crop`.
+- [x] **Step 4: Run them and expect PASS.**
+- [x] **Step 5: Write the failing e2e test** (`preview.e2e.test.js`):
   - `#output` is 1920×1080, and a 3×3 grid of sampled pixels isn't all one colour.
   - Clicking `#format-portrait` makes the canvas 1080×1920.
   - **Core risk check:**
@@ -359,12 +359,12 @@ it('no mirror → no flip'); it('hidden overlays are skipped'); it('overlays are
     2. Minimise the window with `app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].minimize())`.
     3. Wait 2 s, then restore.
     4. The count must have gone up by at least 45 (30 fps × 2 s × 0.75).
-- [ ] **Step 6: Implement `compositor.js` and `picture-panel.js`.**
+- [x] **Step 6: Implement `compositor.js` and `picture-panel.js`.**
   - Compositor pipeline: MediaStreamTrackProcessor → `drawScene` → `new VideoFrame(canvas, { timestamp })` → MediaStreamTrackGenerator writer. Close every camera frame after drawing.
   - Picture panel controls: 16:9 / 9:16 buttons, Mirror, Zoom 1–3 in steps of 0.05, Left/Right and Up/Down −1…1, and Reset.
   - Start or restart the compositor whenever the camera stream changes.
-- [ ] **Step 7: Run the e2e test and expect PASS** `npx playwright test tests/integration/preview.e2e.test.js`. If the minimise check fails, STOP. That's the core risk: write it up in lessons.md and re-plan with Prince.
-- [ ] **Step 8: Commit** `feat: live preview drawn on the output canvas`
+- [x] **Step 7: Run the e2e test and expect PASS** `npx playwright test tests/integration/preview.e2e.test.js`. If the minimise check fails, STOP. That's the core risk: write it up in lessons.md and re-plan with Prince.
+- [x] **Step 8: Commit** `feat: live preview drawn on the output canvas`
 
 ### Task 6: Saving to disk and tidying into MP4 (main process)
 
@@ -395,11 +395,11 @@ it('no mirror → no flip'); it('hidden overlays are skipped'); it('overlays are
   - The raw file is deleted only when the check passes. On failure, any half-made output is deleted.
 - Produces in `disk.js`: `ensureFolder(folder): Promise<{ ok: true } | { ok: false, reason }>`, `freeBytes(folder): Promise<number>`, `isLowSpace(bytes): boolean` (below 2 × 1024³).
 
-- [ ] **Step 1: Make the ffmpeg fixtures.**
+- [x] **Step 1: Make the ffmpeg fixtures.**
   - Use the bundled ffmpeg to make 3 s clips from `-f lavfi -i testsrc2=size=1920x1080:rate=30 -f lavfi -i sine`: an h264+aac mp4, a vp9+opus webm and a video-only mp4.
   - Save each clip's `ffmpeg -hide_banner -i <file>` stderr to `tests/unit/fixtures/ffmpeg-i-{h264-aac,vp9-opus,video-only}.txt`.
   - Save the output for a file containing the text `not a video` as `ffmpeg-i-junk.txt`.
-- [ ] **Step 2: Write the failing unit tests**
+- [x] **Step 2: Write the failing unit tests**
 ```js
 it('take name', () => expect(takeName(new Date(2026, 9, 17, 14, 32, 5))).toBe('2026-10-17 14-32-05'));
 it('no clash', () => expect(uniqueName('a', 'mp4', () => false)).toBe('a.mp4'));
@@ -419,23 +419,23 @@ it('ensureFolder creates nested folders');
 it('ensureFolder under a file → ok false', async () => { /* write tmp/file.txt, then ensureFolder(tmp/file.txt/sub) */ });
 it('freeBytes > 0'); it('low space under 2 GB', () => { expect(isLowSpace(2 * 1024 ** 3 - 1)).toBe(true); expect(isLowSpace(2 * 1024 ** 3)).toBe(false); });
 ```
-- [ ] **Step 3: Run them and expect FAIL** `npx vitest run tests/unit/file-names.test.js tests/unit/ffmpeg-info.test.js tests/unit/ffmpeg-args.test.js tests/unit/recording-sink.test.js tests/unit/disk.test.js`
-- [ ] **Step 4: Implement** the shared and main modules (all except `finalize.js`).
-- [ ] **Step 5: Run them and expect PASS.**
-- [ ] **Step 6: Write the failing Node integration test** (`finalize.node.test.js`). It uses the real ffmpeg, a temp dir, and inputs made with lavfi as in Step 1:
+- [x] **Step 3: Run them and expect FAIL** `npx vitest run tests/unit/file-names.test.js tests/unit/ffmpeg-info.test.js tests/unit/ffmpeg-args.test.js tests/unit/recording-sink.test.js tests/unit/disk.test.js`
+- [x] **Step 4: Implement** the shared and main modules (all except `finalize.js`).
+- [x] **Step 5: Run them and expect PASS.**
+- [x] **Step 6: Write the failing Node integration test** (`finalize.node.test.js`). It uses the real ffmpeg, a temp dir, and inputs made with lavfi as in Step 1:
   - a fragmented h264+aac raw (`-movflags frag_keyframe+empty_moov`) → ok; ffprobe-static says the output is h264/aac; the raw is deleted
   - a vp9+opus webm raw → ok; the output is h264/aac
   - `expectedSec: 10` for a 3 s raw → `ok: false`; the raw is kept; no output is left behind
   - a raw containing `not a video` → `ok: false`; the raw is kept
   - two takes with the same base → the second output is `<base> (2).mp4`
-- [ ] **Step 7: Run it and expect FAIL. Implement `finalize.js`, then run again and expect PASS.** `npx vitest run tests/integration/finalize.node.test.js`
-- [ ] **Step 8: Wire up IPC** in `recording-ipc.js`, and add the preload calls:
+- [x] **Step 7: Run it and expect FAIL. Implement `finalize.js`, then run again and expect PASS.** `npx vitest run tests/integration/finalize.node.test.js`
+- [x] **Step 8: Wire up IPC** in `recording-ipc.js`, and add the preload calls:
   - `rec:begin` and `rec:append`
   - `rec:finish` (`sink.end` → `finalizeRecording`)
   - `rec:check-folder` (`ensureFolder` + `freeBytes` + `isLowSpace`)
   - `files:choose-folder`
   - `files:show` and `files:play`, refusing anything that isn't `.mp4` or `.webm`
-- [ ] **Step 9: Commit** `feat: save recordings to disk and tidy them into MP4`
+- [x] **Step 9: Commit** `feat: save recordings to disk and tidy them into MP4`
 
 ### Task 7: Recording from the UI
 
@@ -468,7 +468,7 @@ it('freeBytes > 0'); it('low space under 2 GB', () => { expect(isLowSpace(2 * 10
   - `probeVideo(file, { countFrames } = {}) -> { durationSec, video: { codec, width, height, frames? }, audio: { codec }|null }`, using ffprobe-static JSON
   - `recordFor(page, ms) -> savedFilePath`: press F9, wait, press F9, wait for the "Saved" message, return its file
 
-- [ ] **Step 1: Write the failing unit tests**
+- [x] **Step 1: Write the failing unit tests**
 ```js
 const go = (phase, event) => recordReducer({ phase, error: null }, event);
 it.each([
@@ -489,10 +489,10 @@ it.each([[0, '00:00'], [65_000, '01:05'], [3_723_000, '1:02:03']])('formatElapse
 // countdown (fake timers)
 it('ticks 3, 2, 1, then done at 3000 ms'); it('cancel at 1500 ms → done never called');
 ```
-- [ ] **Step 2: Run them and expect FAIL** `npx vitest run tests/unit/record-state.test.js tests/unit/countdown.test.js`
-- [ ] **Step 3: Implement** `record-state.js` and `countdown.js`.
-- [ ] **Step 4: Run them and expect PASS.**
-- [ ] **Step 5: Write the failing e2e test** (`record-basic.e2e.test.js`, launched with `seedSettings: { countdown: false }`):
+- [x] **Step 2: Run them and expect FAIL** `npx vitest run tests/unit/record-state.test.js tests/unit/countdown.test.js`
+- [x] **Step 3: Implement** `record-state.js` and `countdown.js`.
+- [x] **Step 4: Run them and expect PASS.**
+- [x] **Step 5: Write the failing e2e test** (`record-basic.e2e.test.js`, launched with `seedSettings: { countdown: false }`):
   - **3-second take:** `recordFor(page, 3000)`.
     - The name matches `/^\d{4}-\d\d-\d\d \d\d-\d\d-\d\d\.mp4$/`.
     - Probe: h264 1920×1080, aac, duration 3 ± 0.7.
@@ -503,7 +503,7 @@ it('ticks 3, 2, 1, then done at 3000 ms'); it('cancel at 1500 ms → done never 
   - **Locked while recording:** during a take, `#camera-select`, `#mic-select` and `#format-portrait` are disabled. After saving they work again.
   - **Unusable folder:** `seedSettings.outputFolder` is a path under a file. F9 shows "Can't save to this folder" and `#timer` stays `00:00`.
   - **Countdown:** with the countdown on, `#countdown` shows 3, 2, 1, and the take starts after it.
-- [ ] **Step 6: Implement** `recorder.js`, `controller.js` and `record-bar.js`:
+- [x] **Step 6: Implement** `recorder.js`, `controller.js` and `record-bar.js`:
   - **recorder.js:** MediaRecorder with the Global Constraints values.
   - **controller.js:**
     - Runs the reducer's effects.
@@ -514,8 +514,8 @@ it('ticks 3, 2, 1, then done at 3000 ms'); it('cancel at 1500 ms → done never 
     - A red Record/Stop button, the timer, the 3-2-1 toggle, and the folder label with **Change**.
     - The `#countdown` number over the preview.
     - A "Saved" message with **Show in folder** and **Play**.
-- [ ] **Step 7: Run the e2e test and expect PASS** `npx playwright test tests/integration/record-basic.e2e.test.js`
-- [ ] **Step 8: Commit** `feat: record button, countdown and MP4 output`
+- [x] **Step 7: Run the e2e test and expect PASS** `npx playwright test tests/integration/record-basic.e2e.test.js`
+- [x] **Step 8: Commit** `feat: record button, countdown and MP4 output`
 
 ### Task 8: Never lose a take
 
@@ -535,12 +535,12 @@ it('ticks 3, 2, 1, then done at 3000 ms'); it('cancel at 1500 ms → done never 
   2. The page flushes settings, stops and saves any running take, then calls `app.readyToQuit()`.
   3. Main closes the window. It closes anyway after 60 s, or right away if the page process is gone.
 
-- [ ] **Step 1: Write the failing unit test** (`recovery.test.js`, temp dir):
+- [x] **Step 1: Write the failing unit test** (`recovery.test.js`, temp dir):
   - finds `a.raw.mp4` and `b.raw.webm`
   - ignores `notes.txt` and an empty `c.raw.mp4`
   - no `.unfinished` folder → `[]`
-- [ ] **Step 2: Run it and expect FAIL. Implement `recovery.js`, then run again and expect PASS.** `npx vitest run tests/unit/recovery.test.js`
-- [ ] **Step 3: Write the failing e2e tests**
+- [x] **Step 2: Run it and expect FAIL. Implement `recovery.js`, then run again and expect PASS.** `npx vitest run tests/unit/recovery.test.js`
+- [x] **Step 3: Write the failing e2e tests**
   - **record-minimised:** start a take, minimise, wait 4 s, restore, stop.
     - Frames ≥ 0.85 × the camera `frameRate` (from `__takeOneTest.cameraTrack().getSettings()`) × 4.
     - Duration is 4 ± 0.8.
@@ -552,8 +552,8 @@ it('ticks 3, 2, 1, then done at 3000 ms'); it('cancel at 1500 ms → done never 
   - **close-while-recording:** record 2 s, then close the window. The process exits within 15 s and the folder has an MP4 with duration ≥ 1.5 s (R28).
   - **unplugged:** record 2 s, then call `__takeOneTest.cameraTrack().dispatchEvent(new Event('ended'))`.
     A message contains "camera was unplugged", and an MP4 with duration ≥ 1.5 s exists.
-- [ ] **Step 4: Run them and expect FAIL.**
-- [ ] **Step 5: Implement:**
+- [x] **Step 4: Run them and expect FAIL.**
+- [x] **Step 5: Implement:**
   - The recovery IPC and preload calls.
   - On boot, if `listUnfinished` isn't empty, show "We found an unfinished recording. Recover it?" with **Recover** / **Not now**.
   - In the controller, `ended` on either track and any append error trigger `failed`, with these messages:
@@ -561,8 +561,8 @@ it('ticks 3, 2, 1, then done at 3000 ms'); it('cancel at 1500 ms → done never 
     - "Your microphone was unplugged. We saved what was recorded."
     - "Your disk is full or can't be written. We kept what was recorded."
   - The close handshake in `main.js`, `ipc.js` and `app.js`.
-- [ ] **Step 6: Run them and expect PASS** `npx playwright test tests/integration/record-minimised.e2e.test.js tests/integration/crash-recovery.e2e.test.js tests/integration/close-while-recording.e2e.test.js tests/integration/unplugged.e2e.test.js`
-- [ ] **Step 7: Commit** `feat: recover takes and stop safely when things go wrong`
+- [x] **Step 6: Run them and expect PASS** `npx playwright test tests/integration/record-minimised.e2e.test.js tests/integration/crash-recovery.e2e.test.js tests/integration/close-while-recording.e2e.test.js tests/integration/unplugged.e2e.test.js`
+- [x] **Step 7: Commit** `feat: recover takes and stop safely when things go wrong`
 
 ### Task 9: Overlay logic (pure)
 
@@ -601,7 +601,7 @@ it('ticks 3, 2, 1, then done at 3000 ms'); it('cancel at 1500 ms → done never 
   - `toCanvasPoint(client, rect, out)`: handles the letterbox and pillarbox from `object-fit: contain`
   - `canvasScale(rect, out): number`
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 ```js
 const OUT = { w: 1920, h: 1080 };
 it('new box is centred', () => { const b = createOverlay('box', OUT, 1); expect(b).toMatchObject({ id: 'ov_1', name: 'Box 1', visible: true }); expect(b.x + b.w / 2).toBe(960); });
@@ -624,10 +624,10 @@ it('toCanvasPoint, portrait with side bars', () =>
   expect(toCanvasPoint({ x: 428.125, y: 50 }, { left: 100, top: 50, width: 960, height: 540 }, { w: 1080, h: 1920 })).toEqual({ x: 0, y: 0 }));
 it('clampOnCanvas pulls a lost box back', () => { /* box at x 5000 → x ≤ 1920 − 40 */ });
 ```
-- [ ] **Step 2: Run them and expect FAIL** `npx vitest run tests/unit/overlay-model.test.js tests/unit/overlay-history.test.js tests/unit/overlay-geometry.test.js`
-- [ ] **Step 3: Implement** the three modules.
-- [ ] **Step 4: Run them and expect PASS.**
-- [ ] **Step 5: Commit** `feat: overlay model, undo history and geometry`
+- [x] **Step 2: Run them and expect FAIL** `npx vitest run tests/unit/overlay-model.test.js tests/unit/overlay-history.test.js tests/unit/overlay-geometry.test.js`
+- [x] **Step 3: Implement** the three modules.
+- [x] **Step 4: Run them and expect PASS.**
+- [x] **Step 5: Commit** `feat: overlay model, undo history and geometry`
 
 ### Task 10: Drawing overlays into the video
 
@@ -654,7 +654,7 @@ it('clampOnCanvas pulls a lost box back', () => { /* box at x 5000 → x ≤ 192
   - `importImage(srcPath, imagesDir): Promise<{ src }>`: copies to `<first 12 hex of sha1>.<ext>`; only `png|jpg|jpeg|webp`, anything else rejects with `'unsupported'`
   - the `images:pick` IPC: open dialog → `importImage`
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 ```js
 const measure = (t) => t.length * 10, T = { text: 'Hi', size: 72, bold: true, font: 'Segoe UI', bg: false };
 it('font string', () => expect(fontString(T)).toBe('bold 72px "Segoe UI"'));
@@ -666,10 +666,10 @@ it('arrow head', () => expect(arrowHead(0, 0, 100, 0, 10)).toEqual([[100, 0], [6
 // images (temp dir; a tiny PNG written from a base64 constant in the test)
 it('copies a PNG and returns app://images/<hash>.png'); it('same file twice → one copy, same src'); it('.gif → rejects unsupported');
 ```
-- [ ] **Step 2: Run them and expect FAIL** `npx vitest run tests/unit/draw-text.test.js tests/unit/draw-shapes.test.js tests/unit/images.test.js`
-- [ ] **Step 3: Implement** the modules and the `drawOverlay` dispatch in `draw-scene.js`. Opacity uses `globalAlpha`; the text outline is a black `strokeText` with lineWidth = size / 12.
-- [ ] **Step 4: Run them and expect PASS.**
-- [ ] **Step 5: Commit** `feat: draw text, shapes and images on the video`
+- [x] **Step 2: Run them and expect FAIL** `npx vitest run tests/unit/draw-text.test.js tests/unit/draw-shapes.test.js tests/unit/images.test.js`
+- [x] **Step 3: Implement** the modules and the `drawOverlay` dispatch in `draw-scene.js`. Opacity uses `globalAlpha`; the text outline is a black `strokeText` with lineWidth = size / 12.
+- [x] **Step 4: Run them and expect PASS.**
+- [x] **Step 5: Commit** `feat: draw text, shapes and images on the video`
 
 ### Task 11: Overlay panels and a remembered setup
 
@@ -698,21 +698,21 @@ it('copies a PNG and returns app://images/<hash>.png'); it('same file twice → 
   - a text box and the six fonts
   - bold, outline and background switches
 
-- [ ] **Step 1: Write the failing unit test** (`overlay-actions.test.js`, using the real `createState` with a save that does nothing):
+- [x] **Step 1: Write the failing unit test** (`overlay-actions.test.js`, using the real `createState` with a save that does nothing):
   - `add('box')` in landscape → `overlays.landscape` has one item and `overlays.portrait` is still empty
   - after switching `format` to portrait → `list()` is `[]` and `selectedId()` is null
   - `update(id, { text: 'Hello world' })` on a text overlay → `w`/`h` match `layoutText` with the fake measure
   - `undo()` after `remove(id)` brings it back, and `redo()` removes it again
   - `update(id, { x: 5 }, { record: false })` adds no history step
-- [ ] **Step 2: Run it and expect FAIL. Implement `actions.js`, then run again and expect PASS.** `npx vitest run tests/unit/overlay-actions.test.js`
-- [ ] **Step 3: Write the failing e2e test** (`overlays-panel.e2e.test.js`):
+- [x] **Step 2: Run it and expect FAIL. Implement `actions.js`, then run again and expect PASS.** `npx vitest run tests/unit/overlay-actions.test.js`
+- [x] **Step 3: Write the failing e2e test** (`overlays-panel.e2e.test.js`):
   - **Add:** click `#add-box` → one `.layer-row` "Box 1". The preview pixel at the canvas centre is within ±40 of `#e11d48` on each channel.
   - **Eye:** click `.layer-eye` → the centre pixel is no longer that colour.
   - **Own sets:** click `#format-portrait` → no rows. Back to landscape → one row.
   - **Remembered (R22):** add a box, turn mirror off, close the app, relaunch with the same dirs → one row, and `#mirror-toggle` is unchecked.
-- [ ] **Step 4: Build both panels and wire them in `app.js`.** For Image: `images.pick()`, load the picture to read its natural size, then `add('image', { src, naturalW, naturalH })`. The settings flush on close already happens in the Task 8 handshake.
-- [ ] **Step 5: Run the e2e test and expect PASS** `npx playwright test tests/integration/overlays-panel.e2e.test.js`
-- [ ] **Step 6: Commit** `feat: add, list and edit overlays`
+- [x] **Step 4: Build both panels and wire them in `app.js`.** For Image: `images.pick()`, load the picture to read its natural size, then `add('image', { src, naturalW, naturalH })`. The settings flush on close already happens in the Task 8 handshake.
+- [x] **Step 5: Run the e2e test and expect PASS** `npx playwright test tests/integration/overlays-panel.e2e.test.js`
+- [x] **Step 6: Commit** `feat: add, list and edit overlays`
 
 ### Task 12: Drag, resize and keys on the preview
 
@@ -734,7 +734,7 @@ it('copies a PNG and returns app://images/<hash>.png'); it('same file twice → 
   - The layer is sized to its CSS box × devicePixelRatio and redraws on state changes and on resize (ResizeObserver).
 - Produces the test helper `readPixel(file, timeSec, x, y): Promise<[r, g, b]>`, using the bundled ffmpeg: `-ss t -i file -frames:v 1 -vf crop=1:1:x:y -f rawvideo -pix_fmt rgb24 -`.
 
-- [ ] **Step 1: Write the failing unit test**
+- [x] **Step 1: Write the failing unit test**
 ```js
 const k = (key, o = {}) => keyToCommand({ key, ctrlKey: false, shiftKey: false, targetTag: 'BODY', ...o });
 it('Delete and Backspace remove', () => { expect(k('Delete')).toEqual({ type: 'remove' }); expect(k('Backspace')).toEqual({ type: 'remove' }); });
@@ -745,17 +745,17 @@ it('undo, redo, duplicate', () => { expect(k('z', { ctrlKey: true }).type).toBe(
 it('Esc deselects', () => expect(k('Escape')).toEqual({ type: 'deselect' }));
 it('typing in a text box is left alone', () => expect(k('Delete', { targetTag: 'TEXTAREA' })).toBeNull());
 ```
-- [ ] **Step 2: Run it and expect FAIL. Implement `keys.js`, then run again and expect PASS.** `npx vitest run tests/unit/overlay-keys.test.js`
-- [ ] **Step 3: Write the failing e2e test** (`editor.e2e.test.js`):
+- [x] **Step 2: Run it and expect FAIL. Implement `keys.js`, then run again and expect PASS.** `npx vitest run tests/unit/overlay-keys.test.js`
+- [x] **Step 3: Write the failing e2e test** (`editor.e2e.test.js`):
   - **Drag:** add a box and drag it from the preview centre by (+100, +50) screen px → its `x` grew by 100 × `canvasScale` (±2).
   - **Resize:** drag the `se` handle outwards → `w` and `h` grew.
   - **Delete and Ctrl+Z:** Delete → no rows; Ctrl+Z → one row again.
   - **Overlay recorded, handles not (R15):** add a box and keep it selected so the handles show. Record 2 s.
     `readPixel` at the box centre is within ±40 of `#e11d48`; at the `se` handle spot it is not within ±40 of `#38bdf8`.
-- [ ] **Step 4: Implement** `editor.js` and `selection-layer.js` and wire them in `app.js`. While a countdown is running, Esc goes to the controller first.
-- [ ] **Step 5: Run the e2e test and expect PASS** `npx playwright test tests/integration/editor.e2e.test.js`
-- [ ] **Step 6: Run the full suite** `npm test && npm run test:e2e`. Everything must pass.
-- [ ] **Step 7: Commit** `feat: drag, resize and keyboard editing on the preview`
+- [x] **Step 4: Implement** `editor.js` and `selection-layer.js` and wire them in `app.js`. While a countdown is running, Esc goes to the controller first.
+- [x] **Step 5: Run the e2e test and expect PASS** `npx playwright test tests/integration/editor.e2e.test.js`
+- [x] **Step 6: Run the full suite** `npm test && npm run test:e2e`. Everything must pass.
+- [x] **Step 7: Commit** `feat: drag, resize and keyboard editing on the preview`
 
 ### Task 13: Installer, docs and version 0.1.0
 
@@ -767,20 +767,20 @@ it('typing in a text box is left alone', () => expect(k('Delete', { targetTag: '
 **Interfaces:**
 - Consumes everything above. The packaged build must find ffmpeg at `resources/app.asar.unpacked/node_modules/ffmpeg-static/ffmpeg.exe` through `ffmpegPath()` (Task 6).
 
-- [ ] **Step 1: Write the failing test** (`packaged.e2e.test.js`):
+- [x] **Step 1: Write the failing test** (`packaged.e2e.test.js`):
   - Launch `dist/win-unpacked/Take One.exe` through `_electron.launch({ executablePath })` with the test env vars.
   - Record 2 s → a valid MP4. This proves the bundled ffmpeg is found inside the installed build.
   - Skip with a clear reason when the exe doesn't exist.
-- [ ] **Step 2: Make the icon.** `scripts/make-icon.js` runs the bundled ffmpeg with a `geq` filter to draw a red dot (`#e11d48`, radius 180) on `#111318` at 512×512, saved as `build/icon.png`.
-- [ ] **Step 3: Configure electron-builder:**
+- [x] **Step 2: Make the icon.** `scripts/make-icon.js` runs the bundled ffmpeg with a `geq` filter to draw a red dot (`#e11d48`, radius 180) on `#111318` at 512×512, saved as `build/icon.png`.
+- [x] **Step 3: Configure electron-builder:**
   - appId `com.pjecuacion.takeone`, productName `Take One`
   - `files: ['src/**', 'package.json']`, `asarUnpack: ['node_modules/ffmpeg-static/**']`
   - NSIS: `oneClick: true`, `perMachine: false`, desktop and Start-menu shortcuts, artifact `${productName} Setup ${version}.${ext}`
-- [ ] **Step 4: Build and run.**
+- [x] **Step 4: Build and run.**
   1. `npm run dist`
   2. `npx playwright test tests/integration/packaged.e2e.test.js` → PASS
   3. Install the setup exe once and check that the desktop shortcut opens the app.
-- [ ] **Step 5: Write the docs:**
+- [x] **Step 5: Write the docs:**
   - README: what it is, install, run, test, build, where files go.
   - `docs/manual-test-checklist.md`: the spec §4 manual list, with Pass/Fail columns.
   - Both changelogs, starting with `## [0.1.0] - <date>`. The plain one is an Added list in simple words; the tech one lists files and the API and says no migration is needed.
@@ -792,8 +792,41 @@ it('typing in a text box is left alone', () => expect(k('Delete', { targetTag: '
   - the Windows privacy switch
 
   Log any bug in `docs/bugs/`, with a `tests/bugs/` test, before fixing it.
-- [ ] **Step 7: Commit** `chore(release): 0.1.0 installer, docs and changelog`, then tag `v0.1.0` locally. No push without Prince's OK.
+- [x] **Step 7: Commit** `chore(release): 0.1.0 installer, docs and changelog`, then tag `v0.1.0` locally. No push without Prince's OK.
 - [ ] **Step 8: Wrap up.** Move the board card to Done and fill in the Review section below.
 
-## Review
-*(Filled in when the work is done.)*
+## Review (2026-10-17)
+
+**Result:** Take One 0.1.0 works end to end on this PC.
+- The installer `dist/Take One Setup 0.1.0.exe` was built and installed per-user, with a desktop shortcut.
+- **Unit + Node integration:** 168 tests, all passing (`npm test`).
+- **End-to-end:** 30 tests, all passing (`npm run test:e2e`). They include crash recovery, closing
+  mid-take, unplugged camera, minimised recording, and handles kept out of the file. Two of them
+  run against the packaged app; both were also run against the installed copy.
+- What's left is Prince's real-hardware checklist (Step 6), so the board card is *Waiting / check*, not Done.
+
+**What changed from the plan, and why:**
+1. **Recording type** (LESSON-003): WebM + H.264 + Opus comes first, not MP4. Chromium's MP4
+   recorder held everything back until Stop (36 bytes on disk after 3 s), which broke "data on
+   disk every second". Asking for 1 s keyframes didn't fix it (5 of 5 runs failed); WebM passed
+   5 of 5. The finished file is still an H.264 + AAC MP4; only the sound is converted at Stop.
+2. **Prince's additions after approval** (spec R30–R33):
+   - square, rounded square, triangle and star
+   - the animated laser frame (rainbow / neon pulse / light sweep)
+   - auto-frame
+   - mirror off by default, so writing behind you isn't flipped in the recording
+3. **Auto-frame engine:** Chromium's `FaceDetector` exists but reports "Face Detection not
+   implemented" on Windows. MediaPipe BlazeFace (offline, bundled) replaced it. It was checked by
+   hand on a moving real face (following, pan -0.97 → +0.41) before writing the fake-detector tests.
+4. **Packaging was moved before auto-frame,** so a working installer existed early.
+5. **Extra small files** appeared while building (listed in spec §3.4, "Added while building").
+   Every source file is under 150 lines.
+6. **Test layout:** Playwright runs `tests/**/*.e2e.test.js`, so the LESSON-003 regression test
+   lives in `tests/regression/`. Two flaky tests were fixed at the cause:
+   - the level-bar test now records the peak level, and the meter falls back smoothly
+   - the crash test kills the whole process tree and waits for the "Recovered" message
+
+**Open items:**
+- Step 6: the manual checklist on real hardware (`docs/manual-test-checklist.md`).
+- Nothing is pushed (no remote). The work is on branch `change/first-version`, tagged `v0.1.0` locally.
+- Later ideas: named layouts per channel, overlay fade in/out, pause, a global hotkey.

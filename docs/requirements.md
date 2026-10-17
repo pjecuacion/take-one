@@ -189,6 +189,21 @@ Each file has one job, aims for 50–150 lines, and is never over 200.
 | `renderer/ui/record-bar.js` | record button, timer, folder, countdown number over the preview |
 | `renderer/ui/messages.js` | banners and the "saved" notice |
 
+**Added while building** (each still one job, all under 150 lines):
+
+| File | Job |
+|---|---|
+| `main/close-guard.js`, `main/finalize-jobs.js` | close handshake; never quit mid tidy-up |
+| `main/image-ipc.js`, `main/safe-path.js` | image picker IPC; path checks for files the page names |
+| `renderer/media/media-session.js` | keep the chosen camera/mic open, follow plug/unplug |
+| `renderer/media/face-tracker.js`, `renderer/media/auto-framer.js` | find the face (MediaPipe); glide the framing toward it |
+| `renderer/scene/auto-frame.js` | auto-frame maths (pan for a face, smoothing, zoom) |
+| `renderer/scene/draw-laser.js`, `renderer/scene/draw-overlay.js` | laser frame; draw any overlay with its opacity |
+| `renderer/overlays/drag.js` | what a mouse drag changes (move, resize, arrow ends) |
+| `renderer/recording/take-messages.js`, `renderer/recording/recovery-prompt.js` | messages around a take; offer to recover at startup |
+| `renderer/ui/prop-fields.js` | which settings each overlay type has, and their controls |
+| `renderer/wiring/*.js` | connect media, recording, overlays and auto-frame to the UI |
+
 ### 3.5 What's saved between sessions
 `settings.json` lives in the app's data folder:
 
