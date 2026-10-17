@@ -8,6 +8,13 @@ const strokeWidth = ['strokeWidth', 'range', 'Outline width', [0, 60, 1]];
 const corners = ['radius', 'range', 'Corners', [0, 200, 1]];
 const shape = [fill, stroke, strokeWidth, opacity];
 
+/** Switching a laser frame to Circle squares it up around its centre, so it's a true circle. */
+export function laserShapePatch(value, o) {
+  if (value !== 'circle') return { shape: value };
+  const side = Math.min(o.w, o.h);
+  return { shape: value, w: side, h: side, x: o.x + (o.w - side) / 2, y: o.y + (o.h - side) / 2 };
+}
+
 export const FIELDS = {
   text: [
     ['text', 'textarea', 'Text'], ['font', 'select', 'Font', FONTS.map((f) => [f, f])],
@@ -22,6 +29,7 @@ export const FIELDS = {
   arrow: [['color', 'color', 'Colour'], ['thickness', 'range', 'Thickness', [2, 60, 1]], opacity],
   image: [opacity],
   laser: [
+    ['shape', 'select', 'Shape', [['rect', 'Rectangle'], ['circle', 'Circle']], laserShapePatch],
     ['style', 'select', 'Style', [['rainbow', 'Rainbow (RGB)'], ['neon', 'Neon pulse'], ['sweep', 'Light sweep']]],
     ['color', 'color', 'Colour'], ['thickness', 'range', 'Thickness', [2, 40, 1]], ['glow', 'range', 'Glow', [0, 2, 0.1]],
     ['speed', 'range', 'Speed', [0, 4, 0.1]], corners, opacity,
@@ -59,7 +67,7 @@ function paintControl(key, current, { live, step, checkpoint }) {
   return { control: row, sync };
 }
 
-function simpleControl(kind, key, opts, { live, step, checkpoint }) {
+function simpleControl(kind, key, opts, { live, step, checkpoint, toPatch, current }) {
   if (kind === 'textarea') {
     const c = document.createElement('textarea');
     c.addEventListener('focus', checkpoint);
@@ -69,7 +77,7 @@ function simpleControl(kind, key, opts, { live, step, checkpoint }) {
   if (kind === 'select') {
     const c = document.createElement('select');
     opts.forEach(([value, text]) => c.append(new Option(text, value)));
-    c.addEventListener('change', () => step({ [key]: c.value }));
+    c.addEventListener('change', () => step(toPatch ? toPatch(c.value, current()) : { [key]: c.value }));
     return { control: c, sync: (v) => { c.value = v; } };
   }
   if (kind === 'check') {
@@ -84,11 +92,13 @@ function simpleControl(kind, key, opts, { live, step, checkpoint }) {
   return { control: c, sync: (v) => { c.value = String(v); } };
 }
 
-export function buildField([key, kind, label, opts], current, { change, checkpoint }) {
+export function buildField([key, kind, label, opts, toPatch], current, { change, checkpoint }) {
   const handlers = {
     live: (patch) => change(patch, { record: false }),
     step: (patch) => change(patch, { record: true }),
     checkpoint,
+    toPatch,
+    current,
   };
   const { control, sync } = kind === 'paint'
     ? paintControl(key, current, handlers)

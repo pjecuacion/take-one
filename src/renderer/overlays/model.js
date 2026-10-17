@@ -24,7 +24,7 @@ function defaults(type, out) {
     case 'laser':
       return {
         x: 24, y: 24, w: out.w - 48, h: out.h - 48,
-        style: 'rainbow', color: '#ff2bd6', thickness: 10, glow: 1, speed: 1, radius: 28,
+        shape: 'rect', style: 'rainbow', color: '#ff2bd6', thickness: 10, glow: 1, speed: 1, radius: 28,
       };
     default:
       throw new Error(`Unknown overlay type: ${type}`);

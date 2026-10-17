@@ -29,6 +29,12 @@ describe('hit tests', () => {
     expect(hitTest([ellipse], { x: 50, y: 50 })).toBe('e');
     expect(hitTest([ellipse], { x: 3, y: 3 })).toBeNull();
   });
+  it('a circle laser frame is only hit on its ring (R37)', () => {
+    const ring = { id: 'r', type: 'laser', shape: 'circle', visible: true, x: 0, y: 0, w: 400, h: 400, thickness: 10 };
+    expect(hitTest([ring], { x: 200, y: 4 })).toBe('r'); // on the ring (top)
+    expect(hitTest([ring], { x: 200, y: 200 })).toBeNull(); // the middle
+    expect(hitTest([ring], { x: 10, y: 10 })).toBeNull(); // the corner of its box
+  });
   it('a laser frame is only hit on its border', () => {
     const laser = { id: 'l', type: 'laser', visible: true, x: 24, y: 24, w: 1872, h: 1032, thickness: 10 };
     expect(hitTest([laser], { x: 26, y: 500 })).toBe('l');

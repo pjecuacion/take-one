@@ -21,6 +21,14 @@ function distanceToSegment(p, a, b) {
 
 const inRect = (p, r) => p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h;
 
+/** Within `band` px of an ellipse's outline (close enough for a ring you click on). */
+function onRing(o, p, band) {
+  const rx = o.w / 2;
+  const ry = o.h / 2;
+  const d = Math.hypot((p.x - o.x - rx) / rx, (p.y - o.y - ry) / ry);
+  return Math.abs(d - 1) * Math.min(rx, ry) <= band;
+}
+
 export function hits(o, p) {
   if (o.type === 'arrow') {
     return distanceToSegment(p, { x: o.x1, y: o.y1 }, { x: o.x2, y: o.y2 }) <= o.thickness / 2 + ARROW_TOLERANCE;
@@ -33,6 +41,7 @@ export function hits(o, p) {
   if (o.type === 'laser') {
     // Only the glowing border counts, so things inside the frame stay clickable.
     const band = o.thickness / 2 + LASER_TOLERANCE;
+    if (o.shape === 'circle') return onRing(o, p, band);
     const outer = { x: o.x - band, y: o.y - band, w: o.w + band * 2, h: o.h + band * 2 };
     const inner = { x: o.x + band, y: o.y + band, w: o.w - band * 2, h: o.h - band * 2 };
     return inRect(p, outer) && !inRect(p, inner);
