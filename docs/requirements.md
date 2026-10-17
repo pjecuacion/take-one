@@ -359,3 +359,71 @@ Integration tests record in real time, so each takes a few seconds. Unit tests m
   - `background` = `{ mode, blur, picture, colour }`
   - `bubble` = `{ shape, around, aroundColour, aroundPicture, border, borderColour, borderWidth, laserStyle }`
   - `bubblePlace[format]` = `{ cx, cy, size }`, as fractions of the frame
+
+## 7. Version 0.3.0 — screen + camera (agreed 2026-10-17)
+
+### 7.1 Requirements
+- **R41** Source, at the top of the sidebar: **Camera** (as before), **Screen + camera** or **Screen only**.
+- **R42** A picker shows the screens and open windows, with thumbnails. One whole screen or one app
+  window can be recorded. The choice is remembered by id, then by name. Take One's own windows
+  aren't listed.
+- **R43** Layout in the screen modes:
+  - The screen fits inside the frame and is never cropped; a "gap colour" fills the rest. It is
+    centred in 16:9 and 1:1, and sits in the upper part in 9:16 and 4:5, so the face can go below.
+  - The camera is always the bubble (Full counts as Circle here), drag- and resizable, with its own
+    position per shape. By default it sits bottom-right (bottom-centre in 9:16).
+  - Background effects, border, auto-frame and all overlays still work.
+- **R44** **Computer sound** (what you hear) is on by default in the screen modes and is mixed with
+  the mic. A switch turns it off. The app suggests headphones, because speakers echo into the mic.
+- **R45** In the screen modes, Take One's windows (main window and teleprompter) are hidden from
+  screen capture. The preview never records itself, and the teleprompter can sit over the screen.
+- **R46** A steady 30 fps even when the screen doesn't change. The camera sets the pace when it's
+  on; otherwise a 30 fps clock does.
+- **R47** If the recorded screen or window goes away mid-take, the take stops and saves with a
+  plain message. Source and picker are locked during a take.
+- **R48** Screen recordings are 1080p in 16:9 (the other shapes keep their sizes). Bigger screens
+  are scaled down to fit.
+- **R49** "Screen only" turns the camera off (its light goes out). The camera comes back when you
+  switch to a camera source.
+
+**Not in 0.3.0:**
+- auto-zoom on clicks
+- cropping one part of the screen
+- full-resolution (1440p/4K) output
+- recording two screens at once
+- choosing which app's sound is recorded
+
+### 7.2 Design
+- **Main process** (`main/screen-capture.js`):
+  - `screen:list-sources` returns `{ id, name, kind, thumbnail }`, without Take One's own windows.
+  - `screen:choose` remembers the chosen source id and whether to include computer sound.
+  - A `setDisplayMediaRequestHandler` answers the page's `getDisplayMedia()` with that source,
+    plus `audio: 'loopback'` when computer sound is on.
+  - The permission handler also allows `display-capture`.
+  - `app:hide-from-capture` sets `setContentProtection()` on every Take One window, including a
+    teleprompter opened later. On Windows 10 2004+ this removes the windows from any capture.
+- **Renderer:**
+  - `media/screen-session.js` opens and closes the screen stream and watches it end.
+  - `media/audio-mix.js` mixes mic + computer sound through Web Audio into one track. The mic
+    alone is still used raw when computer sound is off.
+  - `ui/source-panel.js` and `ui/screen-picker.js` are the UI; `wiring/source-wiring.js` connects them.
+- **Compositor:**
+  - `setCamera(track)` and `setScreen(track)` replace `start(track)`.
+  - The screen is read by its own frame reader that keeps only the latest frame (older ones are
+    closed).
+  - Pacing: the camera's frames when there is a camera, else a 30 fps timer (timestamps from
+    `performance.now()`), else the idle preview loop (no recording frames).
+- **Drawing:**
+  - `drawScene(ctx, { camera, screen }, scene, painters, timeMs)`.
+  - In the screen modes `scene/screen-painter.js` draws the gap colour and the screen (contain-fit)
+    first. The camera painter then draws the bubble with no fill around it, because the screen is
+    the fill.
+  - `scene/bubble-layout.js` decides the shape in effect and which position key to use
+    (`bubblePlace` or `screenBubblePlace`); the editor, actions and auto-frame all use it.
+- **New settings:**
+  - `source`
+  - `screen` = `{ id, name, sound, fill }`
+  - `screenBubblePlace[format]`
+- **Tests:** in test mode the picker lists a "Test screen" served by Chromium's second fake camera
+  (`device-count=2`). The real `getDisplayMedia` + loopback path gets a one-off check on this PC,
+  with nothing saved, plus Prince's manual checklist.
