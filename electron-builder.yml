@@ -1,0 +1,23 @@
+appId: com.pjecuacion.takeone
+productName: Take One
+copyright: Copyright © 2026 Prince Ecuacion
+directories:
+  output: dist
+  buildResources: build
+files:
+  - src/**/*
+  - assets/**/*
+  - package.json
+asarUnpack:
+  - node_modules/ffmpeg-static/**
+win:
+  target: nsis
+  icon: build/icon.png
+nsis:
+  oneClick: true
+  perMachine: false
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: Take One
+  artifactName: ${productName} Setup ${version}.${ext}
+  deleteAppDataOnUninstall: false

@@ -17,8 +17,6 @@ export function applySwitches(app) {
   app.commandLine.appendSwitch('disable-renderer-backgrounding');
   app.commandLine.appendSwitch('disable-background-timer-throttling');
   app.commandLine.appendSwitch('disable-backgrounding-occluded-windows');
-  // Turns on the built-in FaceDetector used by auto-frame.
-  app.commandLine.appendSwitch('enable-experimental-web-platform-features');
   if (process.env.TAKEONE_FAKE_MEDIA === '1') {
     app.commandLine.appendSwitch('use-fake-device-for-media-stream', 'fps=30');
     app.commandLine.appendSwitch('use-fake-ui-for-media-stream');

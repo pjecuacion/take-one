@@ -1,7 +1,7 @@
 /*
  * Purpose: check what this Electron's Chromium can do, so an upgrade can't silently break recording.
  * Expected: at least one of our recording types is supported, and the camera frame APIs exist.
- *   The full table (plus FaceDetector for auto-frame) is attached to the test output.
+ *   The full table is attached to the test output.
  * Related bug/lesson: LESSON-001.
  * Preconditions: npm install done. Uses fake media and temp folders.
  */
@@ -17,7 +17,6 @@ test('Electron can record one of our types and read camera frames', async () => 
       types: m.RECORDING_TYPES.map((t) => [t.mimeType, MediaRecorder.isTypeSupported(t.mimeType)]),
       picked: m.pickRecordingType((t) => MediaRecorder.isTypeSupported(t)),
       frames: m.frameApiSupport(),
-      faceDetector: typeof globalThis.FaceDetector === 'function',
     };
   });
   test.info().annotations.push({ type: 'capabilities', description: JSON.stringify(report) });
