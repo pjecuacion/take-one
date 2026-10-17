@@ -1,14 +1,13 @@
 // Finds your face in camera frames a few times a second, with MediaPipe's BlazeFace model.
 // Runs fully offline: the library and model are bundled with the app.
-const VENDOR = new URL('../../vendor/mediapipe/', import.meta.url).href;
-const MODEL = new URL('../../models/blaze_face_short_range.tflite', import.meta.url).href;
+import { loadVision, modelUrl } from './mediapipe.js';
+
 const DETECT_WIDTH = 320;
 
 export async function createMediaPipeDetector() {
-  const { FilesetResolver, FaceDetector } = await import(`${VENDOR}vision_bundle.mjs`);
-  const fileset = await FilesetResolver.forVisionTasks(`${VENDOR}wasm`);
-  const detector = await FaceDetector.createFromOptions(fileset, {
-    baseOptions: { modelAssetPath: MODEL, delegate: 'CPU' },
+  const { vision, fileset } = await loadVision();
+  const detector = await vision.FaceDetector.createFromOptions(fileset, {
+    baseOptions: { modelAssetPath: modelUrl('blaze_face_short_range.tflite'), delegate: 'CPU' },
     runningMode: 'VIDEO',
     minDetectionConfidence: 0.5,
   });
