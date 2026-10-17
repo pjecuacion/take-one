@@ -7,5 +7,6 @@ contextBridge.exposeInMainWorld('prompter', {
   openFile: () => ipcRenderer.invoke('prompter:open-file'),
   setOpacity: (value) => ipcRenderer.send('prompter:opacity', value),
   close: () => ipcRenderer.send('prompter:close'),
+  record: () => ipcRenderer.send('prompter:record'), // F9 pressed in the teleprompter
   onCommand: (callback) => ipcRenderer.on('prompter:command', (_event, command) => callback(command)),
 });

@@ -39,13 +39,14 @@ export function createBackdrop(images) {
     drawCamera(s.getContext('2d'), 0, 0, s.width, s.height);
     const b = sized(soft, s.width, s.height);
     const bctx = b.getContext('2d');
-    bctx.clearRect(0, 0, b.width, b.height);
+    // The plain copy underneath fills in where the blur fades out at the edges, so they don't go
+    // dark (BUG-019).
+    bctx.filter = 'none';
+    bctx.drawImage(s, 0, 0);
     bctx.filter = `blur(${blurPx(strength)}px)`;
     bctx.drawImage(s, 0, 0);
     bctx.filter = 'none';
-    // Draw a little larger than the box so the blur's soft edges fall outside it.
-    const grow = 0.08;
-    ctx.drawImage(b, box.x - box.w * grow, box.y - box.h * grow, box.w * (1 + 2 * grow), box.h * (1 + 2 * grow));
+    ctx.drawImage(b, box.x, box.y, box.w, box.h);
   }
 
   function picture(ctx, box, src) {

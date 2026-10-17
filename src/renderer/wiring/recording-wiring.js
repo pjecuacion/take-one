@@ -20,6 +20,7 @@ export function wireRecording({ state, session, compositor, onLock }) {
   });
   bar.render('idle');
   document.querySelector('#prompter-btn').addEventListener('click', () => prompter.toggle());
+  window.takeOne.app.onPressRecord(() => controller.press()); // F9 pressed in the teleprompter
 
   if (!recordingType) {
     document.querySelector('#record-btn').disabled = true;

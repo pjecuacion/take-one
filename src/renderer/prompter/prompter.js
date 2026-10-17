@@ -73,9 +73,35 @@ $('#opacity').addEventListener('input', (e) => {
   set({ opacity: Number(e.target.value) });
 });
 $('#edit').addEventListener('click', () => setEditing(!editing));
-$('#close').addEventListener('click', () => api.close());
+
+/** Save right away (not on the timer), e.g. when the window is closing (BUG-021). */
+function saveNow() {
+  if (editing) settings = { ...settings, script: script.value };
+  clearTimeout(saveTimer);
+  api.save(settings);
+}
+$('#close').addEventListener('click', () => {
+  saveNow();
+  api.close();
+});
+window.addEventListener('pagehide', saveNow);
+
+let noticeTimer = null;
+function notice(message) {
+  const el = $('#notice');
+  el.textContent = message;
+  el.hidden = false;
+  clearTimeout(noticeTimer);
+  noticeTimer = setTimeout(() => { el.hidden = true; }, 6000);
+}
+
 $('#open').addEventListener('click', async () => {
-  const loaded = await api.openFile().catch(() => null);
+  let loaded = null;
+  try {
+    loaded = await api.openFile();
+  } catch (err) {
+    notice(String(err.message).replace(/^Error invoking remote method '[^']+': (Error: )?/, ''));
+  }
   if (loaded !== null) {
     script.value = loaded; // the edit box too, so closing it doesn't bring the old text back
     set({ script: loaded });
@@ -96,6 +122,14 @@ const KEYS = {
   Escape: () => player.pause(),
 };
 window.addEventListener('keydown', (event) => {
+  // F8 and F9 work here too, even while typing (BUG-015).
+  if (event.key === 'F8' || event.key === 'F9') {
+    event.preventDefault();
+    if (event.repeat) return;
+    if (event.key === 'F8') saveNow();
+    (event.key === 'F8' ? api.close : api.record)();
+    return;
+  }
   if (editing) {
     if (event.key === 'Escape') setEditing(false);
     return;

@@ -2,6 +2,10 @@
 import { autoZoom, panForFace, smoothToward } from '../scene/auto-frame.js';
 import { OUTPUT_SIZES } from '../scene/camera-fit.js';
 
+/** The shape the camera picture is cropped to: the frame, or the square bubble (BUG-016). */
+const cropShape = (s) => (s.bubble.shape === 'full' ? OUTPUT_SIZES[s.format] : { w: 1, h: 1 });
+const zoomFor = (s) => autoZoom(s.framing.zoom, s.bubble.shape === 'full' ? s.format : 'square');
+
 export function createAutoFramer(tracker) {
   let pan = { panX: 0, panY: 0 }; // camera space
   let lastMs = null;
@@ -20,15 +24,14 @@ export function createAutoFramer(tracker) {
       const face = tracker.face();
       if (!face) return;
       const src = { w: frame.displayWidth, h: frame.displayHeight };
-      const zoom = autoZoom(settings.framing.zoom, settings.format);
-      const target = panForFace(face, src, OUTPUT_SIZES[settings.format], zoom);
+      const target = panForFace(face, src, cropShape(settings), zoomFor(settings));
       pan = { panX: smoothToward(pan.panX, target.panX, dt), panY: smoothToward(pan.panY, target.panY, dt) };
     },
     /** The framing the scene should use (what the viewer sees; mirrored pans flip). */
     framing(settings) {
       if (!settings.autoFrame) return settings.framing;
       return {
-        zoom: autoZoom(settings.framing.zoom, settings.format),
+        zoom: zoomFor(settings),
         panX: settings.mirror ? -pan.panX : pan.panX,
         panY: pan.panY,
       };

@@ -15,3 +15,13 @@
 | [BUG-011](BUG-011.md) | An unrecoverable raw file was offered at every start | Fixed in 0.1.1 | Low | 2026-10-17 |
 | [BUG-012](BUG-012.md) | A failed start left an empty raw file open | Fixed in 0.1.1 | Low | 2026-10-17 |
 | [BUG-013](BUG-013.md) | app:// could reach other source folders | Fixed in 0.1.1 | Low | 2026-10-17 |
+| [BUG-014](BUG-014.md) | Overlays added in 1:1 or 4:5 all got the same id | Fixed in 0.2.0 | High | 2026-10-17 |
+| [BUG-015](BUG-015.md) | F8 and F9 stopped working once the teleprompter opened | Fixed in 0.2.0 | High | 2026-10-17 |
+| [BUG-016](BUG-016.md) | Auto-frame aimed wrong inside a camera bubble | Fixed in 0.2.0 | Medium | 2026-10-17 |
+| [BUG-017](BUG-017.md) | The teleprompter could keep scrolling after a take | Fixed in 0.2.0 | Low | 2026-10-17 |
+| [BUG-018](BUG-018.md) | The camera bubble jumped when resized past its limits | Fixed in 0.2.0 | Low | 2026-10-17 |
+| [BUG-019](BUG-019.md) | Blur darkened the top and bottom of the picture | Fixed in 0.2.0 | Low | 2026-10-17 |
+| [BUG-020](BUG-020.md) | Moving the camera bubble added an empty undo step | Fixed in 0.2.0 | Low | 2026-10-17 |
+| [BUG-021](BUG-021.md) | Teleprompter edits could be lost on a quick close | Fixed in 0.2.0 | Low | 2026-10-17 |
+| [BUG-022](BUG-022.md) | Laser frames from 0.1.1 showed a blank Shape box | Fixed in 0.2.0 | Low | 2026-10-17 |
+| [BUG-023](BUG-023.md) | Opening a script failed silently | Fixed in 0.2.0 | Low | 2026-10-17 |

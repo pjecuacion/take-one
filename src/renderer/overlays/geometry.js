@@ -69,16 +69,19 @@ export function hitHandle(o, p, radius) {
   return handlesFor(o).find((h) => Math.abs(h.x - p.x) <= radius && Math.abs(h.y - p.y) <= radius)?.name ?? null;
 }
 
-/** Resize by dragging one corner; the opposite corner stays put. */
-export function resizeBox(box, handle, p, { keepRatio = false, min = 20 } = {}) {
+/** Resize by dragging one corner; the opposite corner stays put. Sides stay within min…max. */
+export function resizeBox(box, handle, p, { keepRatio = false, min = 20, max = Infinity } = {}) {
   const west = handle.includes('w');
   const north = handle.includes('n');
   const anchorX = west ? box.x + box.w : box.x;
   const anchorY = north ? box.y + box.h : box.y;
-  let w = Math.max(min, west ? anchorX - p.x : p.x - anchorX);
-  let h = Math.max(min, north ? anchorY - p.y : p.y - anchorY);
+  const limit = (v) => Math.min(max, Math.max(min, v));
+  let w = limit(west ? anchorX - p.x : p.x - anchorX);
+  let h = limit(north ? anchorY - p.y : p.y - anchorY);
   if (keepRatio) {
-    const scale = Math.max(w / box.w, h / box.h, min / Math.min(box.w, box.h));
+    const lo = min / Math.min(box.w, box.h);
+    const hi = max / Math.max(box.w, box.h);
+    const scale = Math.min(hi, Math.max(w / box.w, h / box.h, lo));
     w = box.w * scale;
     h = box.h * scale;
   }

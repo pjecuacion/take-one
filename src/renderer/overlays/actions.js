@@ -61,7 +61,7 @@ export function createOverlayActions({ state, history, measure, onSelect = () =>
     checkpoint: () => history.push(list()),
     add(type, extra = {}) {
       const { overlays } = state.get();
-      const n = nextOverlayNumber([overlays.landscape, overlays.portrait]);
+      const n = nextOverlayNumber(Object.values(overlays));
       let o = fitText(createOverlay(type, out(), n, extra));
       if (type === 'text') o = { ...o, x: (out().w - o.w) / 2, y: (out().h - o.h) / 2 };
       setList(addOverlay(list(), o));
@@ -83,7 +83,7 @@ export function createOverlayActions({ state, history, measure, onSelect = () =>
     duplicate(id) {
       if (id === 'camera') return;
       const { overlays } = state.get();
-      const newId = `ov_${nextOverlayNumber([overlays.landscape, overlays.portrait])}`;
+      const newId = `ov_${nextOverlayNumber(Object.values(overlays))}`;
       setList(duplicateOverlay(list(), id, newId));
       select(newId);
     },

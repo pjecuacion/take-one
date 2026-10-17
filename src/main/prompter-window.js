@@ -5,7 +5,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { normalizeBounds, normalizePrompter } from '../shared/prompter-schema.js';
 import { createJsonStore } from './json-store.js';
-import { SRC_DIR } from './paths.js';
+import { isTestMode, SRC_DIR } from './paths.js';
 
 const MAX_SCRIPT_BYTES = 2 * 1024 * 1024;
 
@@ -18,19 +18,25 @@ function placeOnScreen(bounds) {
   return { ...bounds, x: Math.round(area.x + (area.width - bounds.width) / 2), y: area.y + 8 };
 }
 
-async function readScript(event) {
+async function askForScript(event) {
+  if (isTestMode() && process.env.TAKEONE_TEST_SCRIPT) return process.env.TAKEONE_TEST_SCRIPT;
   const result = await dialog.showOpenDialog(BrowserWindow.fromWebContents(event.sender), {
     title: 'Open a script',
     properties: ['openFile'],
     filters: [{ name: 'Scripts', extensions: ['txt', 'md'] }],
   });
-  if (result.canceled || !result.filePaths[0]) return null;
-  const file = result.filePaths[0];
+  return result.canceled ? null : result.filePaths[0] ?? null;
+}
+
+async function readScript(event) {
+  const file = await askForScript(event);
+  if (!file) return null;
   if ((await fs.stat(file)).size > MAX_SCRIPT_BYTES) throw new Error('That file is too big for a script.');
   return fs.readFile(file, 'utf8');
 }
 
-export function createPrompter(app) {
+/** getMainWindow() lets F9 pressed in the teleprompter start or stop the take in the main window. */
+export function createPrompter(app, getMainWindow) {
   const dir = app.getPath('userData');
   const settings = createJsonStore(path.join(dir, 'prompter.json'), normalizePrompter);
   const place = createJsonStore(path.join(dir, 'prompter-window.json'), normalizeBounds);
@@ -57,7 +63,7 @@ export function createPrompter(app) {
     win.setOpacity((await settings.load()).opacity);
     win.webContents.on('will-navigate', (e) => e.preventDefault());
     win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
-    win.once('ready-to-show', () => win.show());
+    win.once('ready-to-show', () => win.showInactive()); // keep the keyboard in the main window (BUG-015)
     win.on('close', () => place.saveSync(win.getBounds()));
     win.on('closed', () => { win = null; });
     return win.loadURL('app://take-one/renderer/prompter/index.html');
@@ -71,5 +77,6 @@ export function createPrompter(app) {
   ipcMain.handle('prompter:open-file', (event) => readScript(event));
   ipcMain.on('prompter:opacity', (_e, value) => win?.setOpacity(normalizePrompter({ opacity: value }).opacity));
   ipcMain.on('prompter:close', () => close());
+  ipcMain.on('prompter:record', () => getMainWindow()?.webContents.send('app:press-record'));
   return { close, isOpen: () => Boolean(win) };
 }

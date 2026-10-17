@@ -38,12 +38,15 @@ export function attachEditor(editCanvas, { actions, getScene, getItems = () => g
       return;
     }
     const p = toCanvas(e);
+    const isBubble = drag.orig.id === 'camera';
     if (!drag.moved) {
       if (Math.hypot(p.x - drag.start.x, p.y - drag.start.y) < 2) return;
-      actions.checkpoint();
+      if (!isBubble) actions.checkpoint(); // the bubble has no undo steps (BUG-020)
       drag.moved = true;
     }
-    actions.update(drag.orig.id, dragPatch(drag, p, { shift: e.shiftKey }), { record: false });
+    const short = Math.min(out().w, out().h);
+    const limits = isBubble ? { min: 0.15 * short, max: short } : {}; // BUG-018
+    actions.update(drag.orig.id, dragPatch(drag, p, { shift: e.shiftKey, limits }), { record: false });
   }
 
   function onUp() {

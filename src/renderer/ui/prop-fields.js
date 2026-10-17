@@ -78,7 +78,8 @@ function simpleControl(kind, key, opts, { live, step, checkpoint, toPatch, curre
     const c = document.createElement('select');
     opts.forEach(([value, text]) => c.append(new Option(text, value)));
     c.addEventListener('change', () => step(toPatch ? toPatch(c.value, current()) : { [key]: c.value }));
-    return { control: c, sync: (v) => { c.value = v; } };
+    // Older overlays may lack the setting (e.g. a 0.1.1 laser has no shape): show the default (BUG-022).
+    return { control: c, sync: (v) => { c.value = v ?? opts[0][0]; } };
   }
   if (kind === 'check') {
     const c = makeInput('checkbox');

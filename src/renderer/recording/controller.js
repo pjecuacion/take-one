@@ -90,8 +90,8 @@ export function createRecordingController({
 
   async function stopRecording() {
     stopWatching();
-    onTake('stop');
     await starting; // Stop can arrive while the recorder is still starting
+    onTake('stop'); // after the start, so 'start' can't arrive after 'stop' (BUG-017)
     clearInterval(timer); // only now does the timer exist
     timer = null;
     if (!recorder) return; // it never started; start-failed already went back to idle

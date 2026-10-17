@@ -51,7 +51,7 @@ async function start() {
   handleAppProtocol({ srcDir: SRC_DIR, imagesDir: imagesDir(app) });
   allowOnlyCameraAndMic();
   registerIpc(app);
-  const prompter = createPrompter(app);
+  const prompter = createPrompter(app, () => mainWindow);
   mainWindow = createWindow();
   guardClose(mainWindow);
   mainWindow.on('closed', () => prompter.close()); // the teleprompter closes with the app

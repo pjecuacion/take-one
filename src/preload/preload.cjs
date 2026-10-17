@@ -38,5 +38,6 @@ contextBridge.exposeInMainWorld('takeOne', {
       callback();
     }),
     readyToQuit: () => ipcRenderer.send('app:ready-to-quit'),
+    onPressRecord: (callback) => ipcRenderer.on('app:press-record', () => callback()),
   },
 });

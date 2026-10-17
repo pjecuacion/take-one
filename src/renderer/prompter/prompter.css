@@ -20,6 +20,7 @@ button, input, textarea { font: inherit; color: inherit; }
   -webkit-app-region: drag; user-select: none; flex-wrap: wrap;
 }
 .bar .title { font-weight: 600; margin-right: auto; color: var(--muted); }
+#notice { color: #fbbf24; font-weight: 400; margin-left: 8px; }
 .bar button, .bar input, .bar span { -webkit-app-region: no-drag; }
 .bar button { background: #22262e; border: 0; border-radius: 6px; padding: 3px 8px; cursor: pointer; }
 .bar button:hover { background: #2f3440; }
