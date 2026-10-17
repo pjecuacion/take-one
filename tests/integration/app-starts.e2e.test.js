@@ -5,14 +5,18 @@
  * Related bug/lesson: none.
  * Preconditions: npm install done (Electron binary present). Uses fake media and temp folders.
  */
+import fs from 'node:fs';
+import path from 'node:path';
 import { test, expect } from '@playwright/test';
-import { closeApp, launchApp, runRawCopy } from './helpers/launch.js';
+import { closeApp, launchApp, ROOT, runRawCopy } from './helpers/launch.js';
+
+const { version } = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
 
 test('opens one window called Take One', async () => {
   const { app, page } = await launchApp();
   expect(await page.title()).toBe('Take One');
   expect(app.windows()).toHaveLength(1);
-  await expect(page.locator('#app-version')).toHaveText('0.1.0');
+  await expect(page.locator('#app-version')).toHaveText(version);
   await closeApp(app);
 });
 

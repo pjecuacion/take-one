@@ -826,7 +826,20 @@ it('typing in a text box is left alone', () => expect(k('Delete', { targetTag: '
    - the level-bar test now records the peak level, and the meter falls back smoothly
    - the crash test kills the whole process tree and waits for the "Recovered" message
 
+**Whole-branch review (after the build):**
+- A fresh reviewer read the whole branch. It found no way to lose a take in the normal
+  Record → Stop path, but it listed 12 problems. 11 were real and are fixed in **0.1.1**, each with
+  a `tests/bugs/BUG-0xx` test (see `docs/bugs/log.md`):
+  - a mic or camera that died mid-take was never reopened
+  - the window couldn't close if saving settings failed
+  - quitting mid tidy-up cut the MP4 short
+  - a mid-take recorder error was ignored
+  - and smaller ones
+- BUG-001 (a picture overlay tainted the canvas and broke recording) was found separately, by a
+  new end-to-end test written while the review ran.
+- The 12th point (variable frame rate in Premiere) is now a manual check (checklist item 3).
+
 **Open items:**
 - Step 6: the manual checklist on real hardware (`docs/manual-test-checklist.md`).
-- Nothing is pushed (no remote). The work is on branch `change/first-version`, tagged `v0.1.0` locally.
+- Nothing is pushed (no remote). The work is on branch `change/first-version`, tagged `v0.1.0` and `v0.1.1` locally.
 - Later ideas: named layouts per channel, overlay fade in/out, pause, a global hotkey.

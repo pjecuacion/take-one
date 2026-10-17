@@ -1,5 +1,28 @@
 # Changelog (plain English)
 
+## [0.1.1] - 2026-10-17
+
+### Added
+- The "unfinished recording" message now has a **Set aside** button. It moves recordings that
+  can't be recovered out of the way, so they stop showing up. Nothing is deleted.
+
+### Fixed
+- Adding a **picture overlay** no longer breaks recording (BUG-001).
+- A camera or mic that is unplugged during a take is **reopened** once it's back, so the next
+  take isn't silent or blank (BUG-002).
+- The window can **always be closed**, even if saving your settings fails (BUG-003).
+- Closing the window while a recovered take is being saved **no longer cuts the video short** (BUG-004).
+- If recording breaks in the middle of a take, the app **stops and saves at once** and tells you,
+  instead of pretending to record (BUG-005).
+- Shortcuts (Ctrl+Z, Delete, Esc, arrows) keep working after you touch a slider or checkbox (BUG-006).
+- Small fixes:
+  - pressing Stop very quickly no longer leaves a hidden timer running (BUG-007)
+  - fast camera switching no longer leaves a camera on in the background (BUG-008)
+  - a good take is no longer shown as failed when antivirus briefly locks a file (BUG-009)
+  - holding F9 down no longer starts and stops takes (BUG-010)
+  - a failed start cleans up its empty file (BUG-012)
+  - a small security tidy-up in how the app loads its own files (BUG-013)
+
 ## [0.1.0] - 2026-10-17
 
 ### Added

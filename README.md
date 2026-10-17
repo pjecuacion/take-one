@@ -27,7 +27,7 @@ MP4 that's ready to post or edit.
   - A crash or closed window still leaves your take; the app offers to recover it next time.
 
 ## Install
-Run `dist\Take One Setup 0.1.0.exe`. It installs just for you (no admin) and adds a desktop and
+Run `dist\Take One Setup <version>.exe` (for example `Take One Setup 0.1.1.exe`). It installs just for you (no admin) and adds a desktop and
 Start-menu shortcut. Windows may show a blue "Windows protected your PC" box because the app
 isn't signed: click **More info → Run anyway**.
 

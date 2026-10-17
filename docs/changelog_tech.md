@@ -1,5 +1,37 @@
 # Changelog (technical)
 
+## [0.1.1] - 2026-10-17
+
+### Files
+- **New:** `src/renderer/app-closing.js` (`closeSafely`).
+- **Main process:**
+  - `src/main/main.js`: `window-all-closed` listener that waits for finalizes.
+  - `src/main/close-guard.js`: 10-minute limit after the page acknowledges.
+  - `src/main/protocol.js` + `safe-path.js`: `resolveAppUrl` resolves each area inside its own folder;
+    overlay images are served from `app://take-one/images/`.
+  - `src/main/images.js`: returns same-origin image URLs.
+  - `src/main/finalize.js`: `removeRaw()` never throws.
+  - `src/main/recording-sink.js`: `abort(id)`.
+  - `src/main/recovery.js`: `setAside()`.
+  - `src/main/recording-ipc.js`: `rec:abort`, `rec:set-aside`.
+- **Renderer:**
+  - `media/media-session.js`: ended tracks count as missing; re-check on unlock; only the newest open wins.
+  - `media/recorder.js`: `onRecorderError` after start; aborts the raw file on a failed start.
+  - `recording/controller.js`: timer cleared after the start has finished; recorder errors → `failed`.
+  - `recording/recovery-prompt.js`: keeps going after errors; Set aside.
+  - `overlays/keys.js`: only text-like inputs block shortcuts.
+  - `wiring/recording-wiring.js`: ignores repeated F9.
+  - `media/compositor.js`: reports once if a frame can't be made, instead of stopping.
+- **Tests:** `tests/bugs/BUG-001…013` (BUG-002 and BUG-004 to BUG-013 fail on 0.1.0 and pass
+  now; BUG-001 was checked by hand before its fix; BUG-003 guards a new helper).
+
+### API (`window.takeOne`)
+- Added `recording.abort(id)` and `recording.setAside(rawPath)`.
+
+### Migration
+- Overlay image URLs changed from `app://images/…` to `app://take-one/images/…`. Settings saved
+  by 0.1.0 with picture overlays would need re-adding (0.1.0 was never released to anyone).
+
 ## [0.1.0] - 2026-10-17
 
 ### Files
