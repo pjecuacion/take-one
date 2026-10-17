@@ -1,14 +1,14 @@
 /*
  * Purpose: auto-frame maths and the face tracker's behaviour (the "follow my face" switch).
  * Expected: landscape zooms to at least 1.3 so there's room to follow; a centred face needs no
- *   sideways pan and sits 40% down; far-off faces clamp to the edge; motion glides (half-life)
- *   and ignores tiny wobbles; the tracker checks every 5th frame, picks the biggest face, holds
+ *   sideways pan and sits 40% down; far-off faces clamp to the edge; one unit of pan is the right
+ *   share of the picture per shape; the tracker checks every 5th frame, picks the biggest face, holds
  *   its aim when the face is lost, and gives up cleanly if the detector can't start.
  * Related bug/lesson: none (manual check with a real face in docs/manual-test-checklist.md).
  * Preconditions: fake detector and fake frames; no camera, no MediaPipe.
  */
 import { describe, expect, it, vi } from 'vitest';
-import { autoZoom, panForFace, smoothToward } from '../../src/renderer/scene/auto-frame.js';
+import { autoZoom, panForFace, panScale } from '../../src/renderer/scene/auto-frame.js';
 import { createFaceTracker, pickFace } from '../../src/renderer/media/face-tracker.js';
 
 const SRC = { w: 1920, h: 1080 };
@@ -30,10 +30,14 @@ describe('auto-frame maths', () => {
     expect(panForFace({ cx: 0.95, cy: 0.5 }, SRC, L, 1.3).panX).toBe(1);
   });
   it('no zoom in landscape → nothing to pan', () => expect(panForFace({ cx: 0.1, cy: 0.1 }, SRC, L, 1)).toEqual({ panX: 0, panY: 0 }));
-  it('glides halfway every half-life and ignores tiny wobbles', () => {
-    expect(smoothToward(0, 1, 450)).toBeCloseTo(0.5);
-    expect(smoothToward(0, 1, 0)).toBe(0);
-    expect(smoothToward(0, 0.02, 1000)).toBe(0);
+  it('says how much of the picture one unit of pan moves (the follow zones use it)', () => {
+    const landscape = panScale(SRC, L, 1.3);
+    expect(landscape.x).toBeCloseTo(0.15, 2);
+    expect(landscape.y).toBeCloseTo(0.15, 2);
+    const portrait = panScale(SRC, { w: 1080, h: 1920 }, 1);
+    expect(portrait.x).toBeCloseTo(1.08, 2);
+    expect(portrait.y).toBe(0);
+    expect(panScale(SRC, L, 1)).toEqual({ x: 0, y: 0 });
   });
 });
 

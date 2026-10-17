@@ -27,10 +27,10 @@ export function panForFace(face, src, out, zoom) {
 }
 
 /**
- * Glide toward the target: halfway there every `halfLifeMs`. Tiny differences are ignored so the
- * picture doesn't wobble when you sit still.
+ * How much of the shown picture one unit of pan moves, on each axis. Pan units mean different
+ * things per shape (in 9:16 one unit is wider than the whole picture), so the follow zones use this.
  */
-export function smoothToward(current, target, dtMs, { halfLifeMs = 450, deadZone = 0.03 } = {}) {
-  if (Math.abs(target - current) < deadZone) return current;
-  return current + (target - current) * (1 - 0.5 ** (dtMs / halfLifeMs));
+export function panScale(src, out, zoom) {
+  const { sw, sh } = cameraSourceRect(src, out, { zoom, panX: 0, panY: 0 });
+  return { x: (src.w - sw) / 2 / sw, y: (src.h - sh) / 2 / sh };
 }
