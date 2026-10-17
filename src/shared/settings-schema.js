@@ -1,0 +1,58 @@
+// Settings shape, defaults and repair. Shared by the main process and the page.
+export const SETTINGS_VERSION = 1;
+export const FORMATS = ['landscape', 'portrait'];
+export const OVERLAY_TYPES = ['text', 'box', 'ellipse', 'triangle', 'star', 'arrow', 'image', 'laser'];
+
+export function defaultSettings(outputFolder) {
+  return {
+    version: SETTINGS_VERSION,
+    camera: { id: null, label: null },
+    mic: { id: null, label: null },
+    noiseReduction: false,
+    format: 'landscape',
+    mirror: true,
+    autoFrame: false,
+    framing: { zoom: 1, panX: 0, panY: 0 },
+    countdown: true,
+    outputFolder,
+    overlays: { landscape: [], portrait: [] },
+  };
+}
+
+const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const text = (v) => (typeof v === 'string' && v ? v : null);
+const bool = (v, fallback) => (typeof v === 'boolean' ? v : fallback);
+const clamp = (v, lo, hi, fallback) => (Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : fallback);
+
+function device(v) {
+  return isObject(v) ? { id: text(v.id), label: text(v.label) } : { id: null, label: null };
+}
+
+function framing(v) {
+  const f = isObject(v) ? v : {};
+  return { zoom: clamp(f.zoom, 1, 3, 1), panX: clamp(f.panX, -1, 1, 0), panY: clamp(f.panY, -1, 1, 0) };
+}
+
+function overlayList(v) {
+  if (!Array.isArray(v)) return [];
+  return v.filter((o) => isObject(o) && typeof o.id === 'string' && OVERLAY_TYPES.includes(o.type));
+}
+
+export function normalizeSettings(raw, outputFolder) {
+  const d = defaultSettings(outputFolder);
+  if (!isObject(raw)) return d;
+  const overlays = isObject(raw.overlays) ? raw.overlays : {};
+  return {
+    ...d,
+    camera: device(raw.camera),
+    mic: device(raw.mic),
+    noiseReduction: bool(raw.noiseReduction, d.noiseReduction),
+    format: FORMATS.includes(raw.format) ? raw.format : d.format,
+    mirror: bool(raw.mirror, d.mirror),
+    autoFrame: bool(raw.autoFrame, d.autoFrame),
+    framing: framing(raw.framing),
+    countdown: bool(raw.countdown, d.countdown),
+    outputFolder: text(raw.outputFolder) ?? d.outputFolder,
+    overlays: { landscape: overlayList(overlays.landscape), portrait: overlayList(overlays.portrait) },
+  };
+}
