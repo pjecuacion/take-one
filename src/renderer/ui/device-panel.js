@@ -17,6 +17,7 @@ export function mountDevicePanel({ onPickCamera, onPickMic, onNoise }) {
   const mic = $('#mic-select');
   const level = $('#mic-level');
   const noise = $('#noise-toggle');
+  let shown = 0; // the bar falls back slowly so short sounds stay readable
   camera.addEventListener('change', () => onPickCamera(camera.value));
   mic.addEventListener('change', () => onPickMic(mic.value));
   noise.addEventListener('change', () => onNoise(noise.checked));
@@ -30,7 +31,8 @@ export function mountDevicePanel({ onPickCamera, onPickMic, onNoise }) {
       noise.checked = on;
     },
     setLevel({ peakDb, clipping }) {
-      level.style.width = `${levelPercent(peakDb)}%`;
+      shown = Math.max(levelPercent(peakDb), shown - 3);
+      level.style.width = `${shown.toFixed(1)}%`;
       level.classList.toggle('clipping', clipping);
     },
     setLocked(locked) {

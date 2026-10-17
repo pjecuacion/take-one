@@ -1,4 +1,6 @@
 // Records the composed video track + mic, sending a chunk to disk every second.
+import { KEYFRAME_INTERVAL_MS } from './formats.js';
+
 const TIMESLICE_MS = 1000;
 const VIDEO_BPS = 12_000_000;
 const AUDIO_BPS = 192_000;
@@ -9,6 +11,7 @@ export function createRecorder({ videoTrack, audioTrack, type, api, folder, onWr
     mimeType: type.mimeType,
     videoBitsPerSecond: VIDEO_BPS,
     audioBitsPerSecond: AUDIO_BPS,
+    videoKeyFrameIntervalDuration: KEYFRAME_INTERVAL_MS,
   });
   let id = null;
   let startedAt = 0;

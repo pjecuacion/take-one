@@ -109,11 +109,13 @@ At startup the app picks the first type MediaRecorder supports from this list:
 
 | # | MediaRecorder type | Tidy-up at Stop |
 |---|---|---|
-| 1 | `video/mp4;codecs=avc1.640028,mp4a.40.2` | copy streams, move the index to the front (instant) |
-| 2 | `video/mp4;codecs=avc1.640028,opus` | copy video, convert audio to AAC (a few seconds) |
-| 3 | `video/webm;codecs=vp9,opus` | convert video to H.264 and audio to AAC (slower; shows progress) |
+| 1 | `video/webm;codecs=h264,opus` | copy video, convert audio to AAC (a few seconds) |
+| 2 | `video/mp4;codecs=avc1.640028,mp4a.40.2` | copy streams, move the index to the front (instant) |
+| 3 | `video/webm;codecs=vp9,opus` | convert video to H.264 and audio to AAC (slower) |
 
-Video 12 Mbps, audio 192 kbps. Every path ends in the same kind of MP4 (H.264 + AAC).
+Video 12 Mbps, audio 192 kbps, one keyframe a second. Every path ends in the same kind of MP4
+(H.264 + AAC). WebM comes first because it streams to disk every second; Chromium's MP4 recorder
+held data back until Stop (LESSON-003).
 
 ### 3.4 Parts of the app
 Electron, plain JavaScript ES modules, no bundler and no UI framework.

@@ -5,6 +5,7 @@ import { sceneFromSettings } from './scene/draw-scene.js';
 import { mountPicturePanel } from './ui/picture-panel.js';
 import { wireMedia } from './wiring/media-wiring.js';
 import { wireRecording } from './wiring/recording-wiring.js';
+import { offerRecovery } from './recording/recovery-prompt.js';
 
 const $ = (selector) => document.querySelector(selector);
 const api = window.takeOne;
@@ -35,6 +36,7 @@ async function boot() {
 
   compositor.start(null);
   await media.start();
+  offerRecovery(state.get().outputFolder);
 
   if (info.test) {
     window.__takeOneTest = {

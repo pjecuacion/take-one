@@ -12,10 +12,15 @@ test('fake camera and mic are listed, and the level bar moves', async () => {
   const { app, page } = await launchApp();
   await expect.poll(() => page.locator('#camera-select option').count()).toBeGreaterThan(0);
   await expect.poll(() => page.locator('#mic-select option').count()).toBeGreaterThan(0);
-  await expect.poll(
-    async () => parseFloat(await page.locator('#mic-level').evaluate((el) => el.style.width || '0')),
-    { timeout: 8_000 },
-  ).toBeGreaterThan(0);
+  // Remember the highest level the bar shows: the fake mic only beeps now and then.
+  await page.evaluate(() => {
+    window.__maxLevel = 0;
+    const bar = document.querySelector('#mic-level');
+    new MutationObserver(() => {
+      window.__maxLevel = Math.max(window.__maxLevel, parseFloat(bar.style.width || '0'));
+    }).observe(bar, { attributes: true, attributeFilter: ['style'] });
+  });
+  await expect.poll(() => page.evaluate(() => window.__maxLevel), { timeout: 10_000 }).toBeGreaterThan(0);
   const saved = await page.evaluate(() => window.__takeOneTest.getState().camera);
   expect(saved.id).toBeTruthy();
   await closeApp(app);
