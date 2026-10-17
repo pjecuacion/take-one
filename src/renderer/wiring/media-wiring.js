@@ -1,0 +1,48 @@
+// Connects the camera/mic session, the level meter and the compositor to the device panel.
+import { createMediaSession } from '../media/media-session.js';
+import { createMicMeter } from '../media/mic-meter.js';
+import { mountDevicePanel } from '../ui/device-panel.js';
+
+export function wireMedia({ state, compositor }) {
+  let session = null;
+  let meter = null;
+  let liveCamera = null;
+  let liveMic = null;
+
+  const panel = mountDevicePanel({
+    onPickCamera: (id) => session.pick('camera', id),
+    onPickMic: (id) => session.pick('mic', id),
+    onNoise: (on) => session.setNoiseReduction(on),
+  });
+  panel.setNoise(state.get().noiseReduction);
+
+  function onStreams() {
+    const mic = session.micTrack();
+    if (mic !== liveMic) {
+      liveMic = mic;
+      meter?.stop();
+      meter = mic ? createMicMeter(new MediaStream([mic]), panel.setLevel) : null;
+      if (!mic) panel.setLevel({ peakDb: -100, clipping: false });
+    }
+    const camera = session.cameraTrack();
+    if (camera !== liveCamera) {
+      liveCamera = camera;
+      compositor.start(camera);
+    }
+  }
+
+  session = createMediaSession({
+    state,
+    onDevices: (lists, ids) => panel.setDevices(lists, ids),
+    onStreams,
+  });
+
+  return {
+    session,
+    start: () => session.start(),
+    setLocked(locked) {
+      panel.setLocked(locked);
+      session.setLocked(locked);
+    },
+  };
+}
