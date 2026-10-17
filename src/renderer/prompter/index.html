@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'">
+  <title>Teleprompter</title>
+  <link rel="stylesheet" href="prompter.css">
+  <script type="module" src="prompter.js"></script>
+</head>
+<body>
+  <header class="bar">
+    <span class="title">Teleprompter</span>
+    <button id="play" title="Play / pause (Space)">▶</button>
+    <button id="slower" title="Slower (↓)">−</button>
+    <span id="speed" title="Speed">3</span>
+    <button id="faster" title="Faster (↑)">+</button>
+    <button id="smaller" title="Smaller text">A−</button>
+    <span id="size" title="Text size">48</span>
+    <button id="bigger" title="Bigger text">A+</button>
+    <button id="mirror" title="Mirror (for teleprompter glass)">Mirror</button>
+    <input type="range" id="opacity" min="0.4" max="1" step="0.02" title="See-through">
+    <button id="edit" title="Edit the script (E)">Edit</button>
+    <button id="open" title="Open a .txt or .md file">Open…</button>
+    <button id="close" title="Close (F8 in Take One)">✕</button>
+  </header>
+  <main class="stage">
+    <div id="reader" tabindex="0"><div id="text"></div></div>
+    <div class="reading-line" aria-hidden="true"></div>
+    <textarea id="script" placeholder="Paste your script here, or press Open… to load a .txt or .md file." hidden></textarea>
+  </main>
+</body>
+</html>

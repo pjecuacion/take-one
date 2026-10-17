@@ -1,0 +1,50 @@
+:root {
+  --bg: #000000;
+  --bar: #14161b;
+  --text: #f5f5f5;
+  --muted: #9aa3b2;
+  --accent: #e11d48;
+  --line: rgba(225, 29, 72, 0.9);
+  --font-size: 48px;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); overflow: hidden; }
+body { font: 13px/1.4 "Segoe UI", system-ui, sans-serif; display: flex; flex-direction: column; }
+button, input, textarea { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+
+.bar {
+  display: flex; align-items: center; gap: 6px; padding: 4px 8px; background: var(--bar);
+  -webkit-app-region: drag; user-select: none; flex-wrap: wrap;
+}
+.bar .title { font-weight: 600; margin-right: auto; color: var(--muted); }
+.bar button, .bar input, .bar span { -webkit-app-region: no-drag; }
+.bar button { background: #22262e; border: 0; border-radius: 6px; padding: 3px 8px; cursor: pointer; }
+.bar button:hover { background: #2f3440; }
+.bar button.on { background: var(--accent); }
+.bar span { min-width: 22px; text-align: center; color: var(--muted); }
+.bar input[type="range"] { width: 70px; accent-color: var(--accent); }
+
+.stage { position: relative; flex: 1; min-height: 0; }
+#reader { position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; outline: none; }
+#reader::-webkit-scrollbar { display: none; }
+#text {
+  white-space: pre-wrap; font-size: var(--font-size); line-height: 1.4; font-weight: 600;
+  padding: 35vh 6% 70vh; user-select: none;
+}
+#text.mirrored { transform: scaleX(-1); }
+#text.empty { color: var(--muted); font-weight: 400; }
+.reading-line {
+  position: absolute; left: 0; right: 0; top: 35%; height: 0; border-top: 2px solid var(--line);
+  pointer-events: none;
+}
+.reading-line::before {
+  content: ''; position: absolute; left: 6px; top: -9px; border: 8px solid transparent;
+  border-left: 12px solid var(--accent);
+}
+#script {
+  position: absolute; inset: 0; width: 100%; height: 100%; resize: none; border: 0; outline: none;
+  padding: 14px; background: #0b0c0f; font-size: 18px; line-height: 1.5;
+}

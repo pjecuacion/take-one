@@ -28,6 +28,10 @@ contextBridge.exposeInMainWorld('takeOne', {
   images: {
     pick: () => invoke('images:pick'),
   },
+  prompter: {
+    toggle: () => invoke('prompter:toggle'),
+    recording: (state) => ipcRenderer.send('prompter:recording', state),
+  },
   app: {
     onClosing: (callback) => ipcRenderer.on('app:closing', () => {
       ipcRenderer.send('app:close-ack');

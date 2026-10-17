@@ -12,7 +12,10 @@ const UNPLUGGED = {
 const DISK_PROBLEM = "Your disk is full or can't be written. We kept what was recorded.";
 const RECORDER_PROBLEM = 'Recording stopped unexpectedly. We saved what was recorded.';
 
-export function createRecordingController({ state, session, compositor, recordingType, bar, onLock, chooseFolder }) {
+/** onTake('start' | 'stop') is told when recording really starts and when it stops. */
+export function createRecordingController({
+  state, session, compositor, recordingType, bar, onLock, chooseFolder, onTake = () => {},
+}) {
   const api = window.takeOne.recording;
   let rs = initialRecordState;
   let cancelCountdown = null;
@@ -74,6 +77,7 @@ export function createRecordingController({ state, session, compositor, recordin
       });
       watchTracks();
       await recorder.start();
+      onTake('start');
       const live = recorder;
       timer = setInterval(() => bar.setElapsed(formatElapsed(live.elapsedMs())), 250);
     } catch (err) {
@@ -86,6 +90,7 @@ export function createRecordingController({ state, session, compositor, recordin
 
   async function stopRecording() {
     stopWatching();
+    onTake('stop');
     await starting; // Stop can arrive while the recorder is still starting
     clearInterval(timer); // only now does the timer exist
     timer = null;

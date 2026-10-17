@@ -12,9 +12,14 @@ export function wireRecording({ state, session, compositor, onLock }) {
   };
 
   let controller = null;
+  const prompter = window.takeOne.prompter;
   const bar = mountRecordBar({ state, onPress: () => controller.press(), onChooseFolder: chooseFolder });
-  controller = createRecordingController({ state, session, compositor, recordingType, bar, onLock, chooseFolder });
+  controller = createRecordingController({
+    state, session, compositor, recordingType, bar, onLock, chooseFolder,
+    onTake: (event) => prompter.recording(event), // the teleprompter scrolls while recording
+  });
   bar.render('idle');
+  document.querySelector('#prompter-btn').addEventListener('click', () => prompter.toggle());
 
   if (!recordingType) {
     document.querySelector('#record-btn').disabled = true;
@@ -26,6 +31,9 @@ export function wireRecording({ state, session, compositor, onLock }) {
     if (event.key === 'F9') {
       event.preventDefault();
       if (!event.repeat) controller.press(); // holding F9 must not start and stop takes
+    } else if (event.key === 'F8') {
+      event.preventDefault();
+      if (!event.repeat) prompter.toggle();
     } else if (event.key === 'Escape' && controller.phase() === 'countdown') {
       event.preventDefault();
       event.stopImmediatePropagation();

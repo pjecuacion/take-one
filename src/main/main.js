@@ -6,6 +6,7 @@ import { handleAppProtocol, registerAppScheme } from './protocol.js';
 import { registerIpc } from './ipc.js';
 import { guardClose } from './close-guard.js';
 import { waitForFinalizes } from './finalize-jobs.js';
+import { createPrompter } from './prompter-window.js';
 
 let mainWindow = null;
 
@@ -50,8 +51,10 @@ async function start() {
   handleAppProtocol({ srcDir: SRC_DIR, imagesDir: imagesDir(app) });
   allowOnlyCameraAndMic();
   registerIpc(app);
+  const prompter = createPrompter(app);
   mainWindow = createWindow();
   guardClose(mainWindow);
+  mainWindow.on('closed', () => prompter.close()); // the teleprompter closes with the app
 }
 
 applyPathOverrides(app);

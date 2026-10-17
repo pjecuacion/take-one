@@ -48,7 +48,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .timer.live { color: var(--accent-soft); }
 .folder { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 360px; }
 #folder-label { color: var(--text); }
-.hint { margin-left: auto; color: var(--muted); }
+.hint { color: var(--muted); }
+.prompter-link { margin-left: auto; }
 
 /* Sidebar */
 .sidebar { background: var(--panel); border-left: 1px solid var(--border); overflow-y: auto; display: flex; flex-direction: column; }
