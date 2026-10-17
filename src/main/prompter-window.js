@@ -35,8 +35,11 @@ async function readScript(event) {
   return fs.readFile(file, 'utf8');
 }
 
-/** getMainWindow() lets F9 pressed in the teleprompter start or stop the take in the main window. */
-export function createPrompter(app, getMainWindow) {
+/**
+ * getMainWindow() lets F9 pressed in the teleprompter start or stop the take in the main window.
+ * hiddenFromCapture() says whether Take One's windows are being kept out of screen recordings.
+ */
+export function createPrompter(app, getMainWindow, hiddenFromCapture = () => false) {
   const dir = app.getPath('userData');
   const settings = createJsonStore(path.join(dir, 'prompter.json'), normalizePrompter);
   const place = createJsonStore(path.join(dir, 'prompter-window.json'), normalizeBounds);
@@ -60,6 +63,7 @@ export function createPrompter(app, getMainWindow) {
       },
     });
     win.setAlwaysOnTop(true, 'floating');
+    win.setContentProtection(hiddenFromCapture()); // never in a screen recording
     win.setOpacity((await settings.load()).opacity);
     win.webContents.on('will-navigate', (e) => e.preventDefault());
     win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));

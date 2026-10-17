@@ -28,6 +28,10 @@ contextBridge.exposeInMainWorld('takeOne', {
   images: {
     pick: () => invoke('images:pick'),
   },
+  screen: {
+    list: () => invoke('screen:list-sources'),
+    choose: (id, sound) => invoke('screen:choose', id, sound),
+  },
   prompter: {
     toggle: () => invoke('prompter:toggle'),
     recording: (state) => ipcRenderer.send('prompter:recording', state),
@@ -39,5 +43,6 @@ contextBridge.exposeInMainWorld('takeOne', {
     }),
     readyToQuit: () => ipcRenderer.send('app:ready-to-quit'),
     onPressRecord: (callback) => ipcRenderer.on('app:press-record', () => callback()),
+    hideFromCapture: (on) => invoke('app:hide-from-capture', on),
   },
 });

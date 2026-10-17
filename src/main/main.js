@@ -1,7 +1,8 @@
 // Starts Take One: one secure window, the app:// protocol and the IPC handlers.
 import { app, BrowserWindow, session } from 'electron';
 import path from 'node:path';
-import { applyPathOverrides, applySwitches, imagesDir, SRC_DIR } from './paths.js';
+import { applyPathOverrides, applySwitches, imagesDir, SRC_DIR, usesFakeScreen } from './paths.js';
+import { registerScreenCapture } from './screen-capture.js';
 import { handleAppProtocol, registerAppScheme } from './protocol.js';
 import { registerIpc } from './ipc.js';
 import { guardClose } from './close-guard.js';
@@ -41,17 +42,20 @@ function focusMainWindow() {
   mainWindow.focus();
 }
 
-function allowOnlyCameraAndMic() {
+const ALLOWED = new Set(['media', 'display-capture']); // camera, mic and screen recording only
+
+function allowOnlyCapture() {
   const ses = session.defaultSession;
-  ses.setPermissionRequestHandler((_wc, permission, callback) => callback(permission === 'media'));
-  ses.setPermissionCheckHandler((_wc, permission) => permission === 'media');
+  ses.setPermissionRequestHandler((_wc, permission, callback) => callback(ALLOWED.has(permission)));
+  ses.setPermissionCheckHandler((_wc, permission) => ALLOWED.has(permission));
 }
 
 async function start() {
   handleAppProtocol({ srcDir: SRC_DIR, imagesDir: imagesDir(app) });
-  allowOnlyCameraAndMic();
+  allowOnlyCapture();
   registerIpc(app);
-  const prompter = createPrompter(app, () => mainWindow);
+  const capture = registerScreenCapture({ isTest: usesFakeScreen() });
+  const prompter = createPrompter(app, () => mainWindow, capture.isHidden);
   mainWindow = createWindow();
   guardClose(mainWindow);
   mainWindow.on('closed', () => prompter.close()); // the teleprompter closes with the app
