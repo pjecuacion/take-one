@@ -2,6 +2,8 @@
 import { createState } from './state.js';
 import { createCompositor } from './media/compositor.js';
 import { sceneFromSettings } from './scene/draw-scene.js';
+import { createOverlayDrawer } from './scene/draw-overlay.js';
+import { createImageCache } from './scene/image-cache.js';
 import { mountPicturePanel } from './ui/picture-panel.js';
 import { wireMedia } from './wiring/media-wiring.js';
 import { wireRecording } from './wiring/recording-wiring.js';
@@ -16,7 +18,8 @@ async function boot() {
   const state = createState(await api.settings.load(), (s) => api.settings.save(s));
 
   const picturePanel = mountPicturePanel(state);
-  const compositor = createCompositor($('#output'), () => sceneFromSettings(state.get()), () => {});
+  const images = createImageCache();
+  const compositor = createCompositor($('#output'), () => sceneFromSettings(state.get()), createOverlayDrawer(images));
   const media = wireMedia({ state, compositor });
   const controller = wireRecording({
     state,
