@@ -6,7 +6,7 @@
  * Preconditions: none (pure functions).
  */
 import { expect, it } from 'vitest';
-import { defaultSettings, normalizeSettings } from '../../src/shared/settings-schema.js';
+import { defaultSettings, FORMATS, normalizeSettings } from '../../src/shared/settings-schema.js';
 
 it('defaults match the spec', () => {
   expect(defaultSettings('C:/v')).toMatchObject({
@@ -18,7 +18,7 @@ it('fills missing fields', () => expect(normalizeSettings({}, 'C:/v')).toEqual(d
 it('clamps framing', () => {
   expect(normalizeSettings({ framing: { zoom: 7, panX: -5, panY: 0.5 } }, 'x').framing).toEqual({ zoom: 3, panX: -1, panY: 0.5 });
 });
-it('rejects an unknown format', () => expect(normalizeSettings({ format: 'square' }, 'x').format).toBe('landscape'));
+it('rejects an unknown format', () => expect(normalizeSettings({ format: 'hexagon' }, 'x').format).toBe('landscape'));
 it('drops unknown overlay types', () => {
   const raw = { overlays: { landscape: [{ id: 'ov_1', type: 'video' }, { id: 'ov_2', type: 'box' }] } };
   expect(normalizeSettings(raw, 'x').overlays.landscape.map((o) => o.id)).toEqual(['ov_2']);
@@ -27,6 +27,31 @@ it('keeps a saved output folder and devices', () => {
   const s = normalizeSettings({ outputFolder: 'D:/takes', camera: { id: 'a', label: 'Cam' } }, 'x');
   expect(s.outputFolder).toBe('D:/takes');
   expect(s.camera).toEqual({ id: 'a', label: 'Cam' });
+});
+it('has four shapes, each with its own overlays and bubble place (R34)', () => {
+  const d = defaultSettings('x');
+  expect(FORMATS).toEqual(['landscape', 'portrait', 'square', 'feed']);
+  expect(Object.keys(d.overlays)).toEqual(FORMATS);
+  expect(d.bubblePlace.square).toEqual({ cx: 0.5, cy: 0.5, size: 0.7 });
+});
+it('0.1 settings (only landscape/portrait) gain the new lists and look settings', () => {
+  const old = { format: 'portrait', overlays: { landscape: [{ id: 'ov_1', type: 'box' }], portrait: [] } };
+  const s = normalizeSettings(old, 'x');
+  expect(s.overlays.landscape).toHaveLength(1);
+  expect(s.overlays.square).toEqual([]);
+  expect(s.overlays.feed).toEqual([]);
+  expect(s.background).toEqual({ mode: 'none', blur: 0.6, picture: null, colour: '#1f2937' });
+  expect(s.bubble.shape).toBe('full');
+});
+it('repairs bad look settings', () => {
+  const s = normalizeSettings({
+    background: { mode: 'disco', blur: 5, colour: 'red' },
+    bubble: { shape: 'hexagon', borderWidth: 999, border: 'laser' },
+    bubblePlace: { square: { cx: 2, cy: -1, size: 0.01 } },
+  }, 'x');
+  expect(s.background).toMatchObject({ mode: 'none', blur: 1, colour: '#1f2937' });
+  expect(s.bubble).toMatchObject({ shape: 'full', borderWidth: 60, border: 'laser' });
+  expect(s.bubblePlace.square).toEqual({ cx: 1, cy: 0, size: 0.15 });
 });
 it('survives junk input', () => {
   [null, 'x', 42, []].forEach((v) => expect(normalizeSettings(v, 'x')).toEqual(defaultSettings('x')));

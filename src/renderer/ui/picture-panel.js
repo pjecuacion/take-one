@@ -1,12 +1,12 @@
-// Picture controls: 16:9 or 9:16, mirror, auto-frame, zoom and position.
+// Picture controls: shape (16:9, 9:16, 1:1, 4:5), mirror, auto-frame, zoom and position.
 import { OUTPUT_SIZES } from '../scene/camera-fit.js';
 
 const $ = (selector) => document.querySelector(selector);
+const FORMAT_IDS = ['landscape', 'portrait', 'square', 'feed'];
 
 export function mountPicturePanel(state) {
+  const formats = Object.fromEntries(FORMAT_IDS.map((f) => [f, $(`#format-${f}`)]));
   const el = {
-    landscape: $('#format-landscape'),
-    portrait: $('#format-portrait'),
     mirror: $('#mirror-toggle'),
     auto: $('#autoframe-toggle'),
     zoom: $('#zoom'),
@@ -19,8 +19,7 @@ export function mountPicturePanel(state) {
   const set = (changes) => state.update((s) => ({ ...s, ...changes }));
   const setFraming = (changes) => state.update((s) => ({ ...s, framing: { ...s.framing, ...changes } }));
 
-  el.landscape.addEventListener('click', () => set({ format: 'landscape' }));
-  el.portrait.addEventListener('click', () => set({ format: 'portrait' }));
+  for (const [format, button] of Object.entries(formats)) button.addEventListener('click', () => set({ format }));
   el.mirror.addEventListener('change', () => set({ mirror: el.mirror.checked }));
   el.auto.addEventListener('change', () => set({ autoFrame: el.auto.checked }));
   el.zoom.addEventListener('input', () => setFraming({ zoom: Number(el.zoom.value) }));
@@ -29,10 +28,10 @@ export function mountPicturePanel(state) {
   el.reset.addEventListener('click', () => setFraming({ zoom: 1, panX: 0, panY: 0 }));
 
   function render(s) {
-    el.landscape.classList.toggle('active', s.format === 'landscape');
-    el.portrait.classList.toggle('active', s.format === 'portrait');
-    el.landscape.disabled = locked;
-    el.portrait.disabled = locked;
+    for (const [format, button] of Object.entries(formats)) {
+      button.classList.toggle('active', s.format === format);
+      button.disabled = locked;
+    }
     el.mirror.checked = s.mirror;
     el.auto.checked = s.autoFrame && autoAvailable;
     el.auto.disabled = !autoAvailable;

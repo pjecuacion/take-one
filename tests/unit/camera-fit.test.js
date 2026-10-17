@@ -28,3 +28,8 @@ it('clamps zoom and pan', () => {
   expect(cameraSourceRect(cam, L, f({ zoom: 9, panX: 4 }))).toEqual(cameraSourceRect(cam, L, f({ zoom: 3, panX: 1 })));
 });
 it('missing values use the defaults', () => expect(cameraSourceRect(cam, L, {})).toEqual(cameraSourceRect(cam, L, f())));
+it('1:1 and 4:5 output sizes (R34)', () => {
+  expect(OUTPUT_SIZES.square).toEqual({ w: 1080, h: 1080 });
+  expect(OUTPUT_SIZES.feed).toEqual({ w: 1080, h: 1350 });
+  expect(cameraSourceRect(cam, OUTPUT_SIZES.square, f())).toEqual({ sx: 420, sy: 0, sw: 1080, sh: 1080 });
+});

@@ -74,6 +74,7 @@ select:disabled, input:disabled, button:disabled { opacity: 0.5; cursor: default
 #mic-level.clipping { background: var(--accent); }
 
 .segmented { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.segmented.four { grid-template-columns: repeat(4, 1fr); }
 .segmented button { background: var(--panel-2); border: 0; padding: 7px; cursor: pointer; }
 .segmented button.active { background: var(--accent); font-weight: 600; }
 

@@ -1,7 +1,13 @@
 // Settings shape, defaults and repair. Shared by the main process and the page.
+import {
+  defaultBackground, defaultBubble, defaultPlace, normalizeBackground, normalizeBubble, normalizePlace,
+} from './settings-look.js';
+
 export const SETTINGS_VERSION = 1;
-export const FORMATS = ['landscape', 'portrait'];
+export const FORMATS = ['landscape', 'portrait', 'square', 'feed'];
 export const OVERLAY_TYPES = ['text', 'box', 'ellipse', 'triangle', 'star', 'arrow', 'image', 'laser'];
+
+const perFormat = (make) => Object.fromEntries(FORMATS.map((f) => [f, make(f)]));
 
 export function defaultSettings(outputFolder) {
   return {
@@ -15,7 +21,10 @@ export function defaultSettings(outputFolder) {
     framing: { zoom: 1, panX: 0, panY: 0 },
     countdown: true,
     outputFolder,
-    overlays: { landscape: [], portrait: [] },
+    overlays: perFormat(() => []),
+    background: defaultBackground(),
+    bubble: defaultBubble(),
+    bubblePlace: perFormat(() => defaultPlace()),
   };
 }
 
@@ -42,6 +51,7 @@ export function normalizeSettings(raw, outputFolder) {
   const d = defaultSettings(outputFolder);
   if (!isObject(raw)) return d;
   const overlays = isObject(raw.overlays) ? raw.overlays : {};
+  const places = isObject(raw.bubblePlace) ? raw.bubblePlace : {};
   return {
     ...d,
     camera: device(raw.camera),
@@ -53,6 +63,9 @@ export function normalizeSettings(raw, outputFolder) {
     framing: framing(raw.framing),
     countdown: bool(raw.countdown, d.countdown),
     outputFolder: text(raw.outputFolder) ?? d.outputFolder,
-    overlays: { landscape: overlayList(overlays.landscape), portrait: overlayList(overlays.portrait) },
+    overlays: perFormat((f) => overlayList(overlays[f])),
+    background: normalizeBackground(raw.background),
+    bubble: normalizeBubble(raw.bubble),
+    bubblePlace: perFormat((f) => normalizePlace(places[f])),
   };
 }

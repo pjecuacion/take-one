@@ -1,8 +1,10 @@
 // Which part of the camera picture fills the output frame (cover-fit, zoom and pan).
 
 export const OUTPUT_SIZES = {
-  landscape: { w: 1920, h: 1080 },
-  portrait: { w: 1080, h: 1920 },
+  landscape: { w: 1920, h: 1080 }, // 16:9
+  portrait: { w: 1080, h: 1920 }, // 9:16
+  square: { w: 1080, h: 1080 }, // 1:1
+  feed: { w: 1080, h: 1350 }, // 4:5
 };
 
 const clamp = (v, lo, hi, fallback) => (Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : fallback);
