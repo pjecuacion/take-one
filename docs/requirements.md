@@ -1,0 +1,255 @@
+# Take One — requirements and design
+
+*Status: approved in chat 2026-10-17, written up for review · target version 0.1.0*
+
+## 1. Why this exists
+
+Prince records simple talking-head clips for the channels. Today that takes OBS (to record) plus
+CapCut (to add shapes and text). Both are big tools for a small job. Take One does only this job:
+open it → pick camera and mic → add overlays → record → get an MP4 that's ready to post or edit.
+
+**Success looks like this:**
+- Double-click to recording in under 10 seconds once the setup is remembered.
+- The file plays and edits normally in CapCut and Premiere, and uploads to YouTube.
+- No lost takes. A crash or a covered window never costs you the recording.
+
+## 2. Scope for 0.1.0
+
+### 2.1 Setup
+- **R1** Camera and mic dropdowns list every connected device. They refresh when something is plugged in or out.
+- **R2** Remembers the last camera and mic (by device id, falling back to the device name).
+- **R3** Live mic level bar, with a red mark when the sound is too loud (clipping, peak above -1 dBFS).
+- **R4** Mic sound is recorded without the browser's "video call" filters (echo cancellation, auto gain,
+  noise suppression all off). One switch, **Reduce background noise**, turns noise suppression on.
+- **R5** Format: **Landscape 16:9** (1920×1080) or **Portrait 9:16** (1080×1920).
+- **R6** Camera picture: Mirror on/off; Zoom 1×–3×; move Left/Right and Up/Down inside the zoomed
+  picture. The camera always fills the frame (extra is cropped, never black bars).
+
+### 2.2 Overlays
+- **R7** Types: Text, Box, Circle (ellipse), Arrow, Image (PNG, JPG, WebP).
+- **R8** Text: content (can be several lines), font (Segoe UI, Arial Black, Impact, Georgia, Consolas,
+  Comic Sans MS), colour, bold, outline on/off, background bar on/off with its own colour, opacity and
+  rounded corners. Dragging a corner scales the text.
+- **R9** Box and Circle: fill colour or no fill, outline colour and thickness, opacity. Box also has rounded corners.
+- **R10** Arrow: colour and thickness. Drag either end to aim it; drag the middle to move it.
+- **R11** Image: picked with a file dialog and copied into the app's own folder, so it still works if the
+  original is moved. It keeps its shape when resized.
+- **R12** Editing: click to select, drag to move, corner handles to resize (hold Shift to keep the shape
+  of a Box or Circle). Arrow keys nudge 1 px (Shift = 10 px). **Delete** removes, **Ctrl+D** duplicates,
+  **Ctrl+Z / Ctrl+Y** undo/redo. **Esc** cancels a running countdown; otherwise it deselects.
+- **R13** Layers list: one row per overlay (top row = in front), with an eye (show/hide), up/down
+  buttons, and click to select. The eye works while recording.
+- **R14** Landscape and portrait each keep their own set of overlays, because a layout for one rarely fits the other.
+- **R15** Selection boxes, handles and the countdown never appear in the recording.
+
+### 2.3 Recording
+- **R16** Record/Stop button and the **F9** key (works whatever is focused in the app).
+- **R17** Optional 3-2-1 countdown (on by default, not recorded). Esc or Stop cancels it.
+- **R18** Timer while recording. Camera, mic and format are locked while recording; overlays can still
+  change. Pressing Record/Stop again while a take is being saved does nothing.
+- **R19** Output is an MP4 (H.264 video, AAC audio, the camera's frame rate up to 30 fps), saved as
+  `<folder>\YYYY-MM-DD HH-mm-ss.mp4`. It never overwrites; a clash gets " (2)", " (3)" and so on.
+- **R20** Default folder `Videos\Take One`, with a **Change folder** button. After each take you get
+  **Show in folder** and **Play**.
+- **R21** Warns before starting if the disk has less than 2 GB free.
+- **R22** Remembers all settings and overlays between sessions.
+
+### 2.4 Never lose a take
+- **R23** Recording data goes to disk at least every second, into `<folder>\.unfinished\`.
+- **R24** Recording keeps going if the window is covered, unfocused or minimised.
+- **R25** At Stop, the bundled ffmpeg turns the raw file into a clean MP4. The raw file is deleted only
+  after the MP4 passes a check: it has video and audio, and its length is within 2 s of the recorded time.
+- **R26** If there are files in `.unfinished` at startup, the app offers to recover them (same tidy-up;
+  the check is "has video and is longer than 0 s").
+- **R27** Plain-English messages, each with the fix, for these problems:
+  - no camera or mic found
+  - camera in use by another app
+  - Windows privacy settings blocking the camera or mic (a button opens the right Windows settings page)
+  - camera or mic unplugged mid-take (stops and saves)
+  - disk full or a write error (stops and keeps what was written)
+  - the tidy-up failed (keeps the raw file and shows where it is)
+  - the save folder is missing and can't be created, e.g. a drive was unplugged (asks you to pick
+    another folder before recording starts)
+- **R28** Closing the window while recording stops and saves the take before the app quits.
+- **R29** Only one copy of the app runs. Opening it again brings the existing window to the front, so
+  two copies never fight over the camera.
+
+### 2.5 Left out of 0.1.0 on purpose
+Trimming/editing, a timeline or timed overlays, screen capture, more than one camera, scenes,
+streaming, filters or green screen, pause, Mac/Linux builds, auto-update.
+**Good later ideas:** named layouts per channel, fade in/out for overlays, pause, a hotkey that works
+even when the app isn't in front.
+
+## 3. Design
+
+### 3.1 The big idea
+One canvas at the output size is the single source of truth. For every camera frame, the compositor
+draws the camera picture and the visible overlays onto it. That canvas is both the preview (scaled to
+fit the window) and the video that gets recorded. The editing UI (selection box, handles, countdown)
+sits on a separate see-through layer on top, so it can never get into the file.
+
+```
+camera ─► frame reader ─► draw camera + overlays on output canvas ─► video track ─┐
+                              (the same canvas is the preview)                    ├─► MediaRecorder
+mic ──────────────────────────────────────────────────────────────────────────────┘        │
+                                                      chunks every 1 s ─► main process ─► .unfinished\raw
+                                       Stop ─► ffmpeg tidy-up ─► check ─► final MP4 ─► raw deleted
+```
+
+### 3.2 Why frames come straight from the camera
+Chromium slows down or pauses screen-paced drawing (`requestAnimationFrame`) when a window is hidden,
+which would freeze the recording. So the compositor reads frames with `MediaStreamTrackProcessor`
+(paced by the camera, not the screen) and writes the result through `MediaStreamTrackGenerator`.
+The main process also turns off background throttling. **Fallback** if those APIs are missing: a
+`<video>` element, a timer and `canvas.captureStream()`. Task 2 of the plan checks which path
+Electron 44 supports, and the result goes in `docs/tasks/lessons.md`.
+
+### 3.3 Recording format
+At startup the app picks the first type MediaRecorder supports from this list:
+
+| # | MediaRecorder type | Tidy-up at Stop |
+|---|---|---|
+| 1 | `video/mp4;codecs=avc1.640028,mp4a.40.2` | copy streams, move the index to the front (instant) |
+| 2 | `video/mp4;codecs=avc1.640028,opus` | copy video, convert audio to AAC (a few seconds) |
+| 3 | `video/webm;codecs=vp9,opus` | convert video to H.264 and audio to AAC (slower; shows progress) |
+
+Video 12 Mbps, audio 192 kbps. Every path ends in the same kind of MP4 (H.264 + AAC).
+
+### 3.4 Parts of the app
+Electron, plain JavaScript ES modules, no bundler and no UI framework.
+- **Main** (`src/main/`): window and app switches; a custom `app://` protocol that serves the UI and
+  overlay images; IPC handlers; settings file; recording file writer; ffmpeg tidy-up and check; recovery scan.
+- **Preload** (`src/preload/preload.cjs`): exposes a small `window.takeOne` API. Nothing else from Node reaches the page.
+- **Renderer** (`src/renderer/`): UI, devices, mic meter, compositor, recorder, overlay editor.
+- **Shared** (`src/shared/`): pure helpers used by both sides (file names, settings defaults, ffmpeg arguments and output parsing).
+
+Each file has one job, aims for 50–150 lines, and is never over 200.
+
+| File | Job |
+|---|---|
+| `main/main.js` | start the app, switches, create the window |
+| `main/protocol.js` | serve `app://` (UI files and overlay images) |
+| `main/ipc.js` | register settings/app IPC handlers and the close handshake |
+| `main/recording-ipc.js` | register recording, folder and file IPC handlers |
+| `main/paths.js` | data folder, default output folder, test overrides |
+| `main/settings-store.js` | read and write settings.json safely |
+| `main/recording-sink.js` | create raw file, append chunks, close |
+| `main/ffmpeg.js` | find the bundled ffmpeg, run it, read file info |
+| `main/finalize.js` | tidy-up, check, delete raw |
+| `main/recovery.js` | list unfinished recordings |
+| `main/images.js` | copy overlay images into the app folder |
+| `main/disk.js` | free-space check |
+| `preload/preload.cjs` | the `window.takeOne` API |
+| `shared/file-names.js` | timestamp names, no-overwrite |
+| `shared/settings-schema.js` | defaults, validate, fill in missing fields |
+| `shared/ffmpeg-args.js` | ffmpeg arguments for each recording type |
+| `shared/ffmpeg-info.js` | parse `ffmpeg -i` output (streams, duration) |
+| `renderer/index.html`, `styles.css` | layout and dark theme |
+| `renderer/app.js` | wire everything together |
+| `renderer/state.js` | app state, change events, delayed save |
+| `renderer/media/devices.js` | list and open camera and mic, plug events |
+| `renderer/media/mic-meter.js` | level bar |
+| `renderer/media/compositor.js` | frame loop (3.2) |
+| `renderer/media/recorder.js` | MediaRecorder and chunk shipping |
+| `renderer/media/formats.js` | pick the recording type (3.3) |
+| `renderer/scene/camera-fit.js` | cover-fit, zoom, pan, mirror maths |
+| `renderer/scene/draw-scene.js` | draw camera + overlays |
+| `renderer/scene/draw-shapes.js` | box, circle, arrow, image |
+| `renderer/scene/draw-text.js` | measure and draw text |
+| `renderer/scene/image-cache.js` | load overlay images once, remember broken ones |
+| `renderer/overlays/model.js` | create, update, remove, reorder, duplicate |
+| `renderer/overlays/actions.js` | overlay commands on the current format's list, with undo |
+| `renderer/overlays/history.js` | undo/redo |
+| `renderer/overlays/geometry.js` | hit test, handles, resize, screen↔canvas |
+| `renderer/overlays/keys.js` | keyboard shortcut → command |
+| `renderer/overlays/editor.js` | mouse and keys → model changes |
+| `renderer/overlays/selection-layer.js` | draw the selection box, handles and broken-image placeholders on the top layer |
+| `renderer/recording/record-state.js` | idle → countdown → recording → saving |
+| `renderer/recording/countdown.js` | 3-2-1 timer |
+| `renderer/recording/controller.js` | run the record flow: checks, countdown, recorder, messages |
+| `renderer/ui/device-panel.js` | camera, mic and noise controls |
+| `renderer/ui/picture-panel.js` | format, mirror, zoom, pan |
+| `renderer/ui/layers-panel.js` | layer list |
+| `renderer/ui/properties-panel.js` | settings for the selected overlay |
+| `renderer/ui/record-bar.js` | record button, timer, folder, countdown number over the preview |
+| `renderer/ui/messages.js` | banners and the "saved" notice |
+
+### 3.5 What's saved between sessions
+`settings.json` lives in the app's data folder:
+
+```json
+{
+  "version": 1,
+  "camera": { "id": "…", "label": "Logitech BRIO" },
+  "mic": { "id": "…", "label": "Yeti" },
+  "noiseReduction": false,
+  "format": "landscape",
+  "mirror": true,
+  "framing": { "zoom": 1, "panX": 0, "panY": 0 },
+  "countdown": true,
+  "outputFolder": "C:\\Users\\…\\Videos\\Take One",
+  "overlays": { "landscape": [], "portrait": [] }
+}
+```
+
+An overlay looks like this:
+`{ "id": "ov_3", "type": "box", "visible": true, "x": 80, "y": 860, "w": 700, "h": 140, "fill": "#e11d48", "stroke": null, "strokeWidth": 0, "radius": 16, "opacity": 0.9 }`.
+Positions are in output pixels. An arrow stores `x1, y1, x2, y2` instead of `x, y, w, h`.
+Saving happens 0.5 s after the last change. The app writes a temp file and then renames it, so a
+crash never leaves a half-written file. If the file is broken, it's kept as `settings.bad.json` and
+the defaults are used.
+
+### 3.6 Security
+- contextIsolation on, nodeIntegration off, sandbox on.
+- Strict Content-Security-Policy.
+- Only camera and mic permissions are granted.
+- No navigation, no new windows, no remote content.
+
+### 3.7 Error handling
+How each problem in R27 is spotted:
+
+| What the code sees | What the app does |
+|---|---|
+| `NotReadableError` | camera busy message |
+| `NotAllowedError` | privacy message plus a button for `ms-settings:privacy-webcam` / `privacy-microphone` |
+| `NotFoundError` / `OverconstrainedError` | fall back to the default device and say so |
+| a track's `ended` event while recording | stop and save |
+| a write error in the file writer | stop and keep the file |
+| tidy-up or check fails | keep the raw file and show it |
+| save folder can't be created or written before Record | don't start; ask for another folder |
+| window close while recording | main holds the close, renderer stops and saves, then the app quits |
+
+### 3.8 Packaging
+- electron-builder makes an NSIS per-user installer, `Take One Setup 0.1.0.exe`, with desktop and Start-menu shortcuts and a simple red-dot icon.
+- ffmpeg is unpacked from the asar archive.
+- The version lives only in `package.json`.
+
+## 4. Testing
+- **Unit tests** (Vitest, `tests/unit/`) cover every pure module: camera-fit, geometry, model, history,
+  record-state, settings-schema, file-names, ffmpeg-args, ffmpeg-info, formats. The clock is mocked
+  wherever time matters (countdown, delayed save).
+- **Integration tests** (Playwright for Electron, `tests/integration/`) use Chromium's fake camera and
+  mic, so they run on any PC with no hardware. Data and output folders go in a temp folder.
+  1. **capabilities:** which recording types and frame APIs exist. This guards against Electron upgrades.
+  2. **basic record:** 3 s → MP4 with H.264 + AAC, 1920×1080, length 3 ± 0.7 s.
+  3. **overlay in, handles out:** a red box shows up at its spot in an extracted frame, and the handle colour doesn't.
+  4. **minimised:** record 4 s with the window minimised → at least 85% of the expected frames.
+  5. **portrait:** the output is 1080×1920.
+  6. **crash recovery:** kill the app mid-take, relaunch, recover → an MP4 of at least 2 s.
+  7. **remembers setup:** overlays and settings survive a restart.
+  8. **close while recording:** closing the window mid-take still leaves a good MP4.
+  9. **second copy:** opening the app twice leaves one window.
+- **Manual checklist** (`docs/manual-test-checklist.md`) for things that need real hardware:
+  - your webcam and mic
+  - a 10-minute clap test for sound sync
+  - unplugging the camera mid-take
+  - OBS holding the camera
+  - the Windows privacy switch turned off
+
+Integration tests record in real time, so each takes a few seconds. Unit tests mock the clock.
+
+## 5. Risks
+- Electron's MediaRecorder may not support AAC. Types 2 and 3 in 3.3 cover that.
+- `MediaStreamTrackProcessor` may be missing. The fallback in 3.2 covers that; Task 2 decides.
+- The fake camera isn't a real camera. The manual checklist covers the gap.
+- ffmpeg-static is a GPL build. That's fine for personal use; switch to an LGPL build before ever selling the app.
