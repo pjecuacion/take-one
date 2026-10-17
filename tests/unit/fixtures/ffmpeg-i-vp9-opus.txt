@@ -1,0 +1,13 @@
+Input #0, matroska,webm, from 'C:/fixtures/vp9-opus.webm':
+  Metadata:
+    ENCODER         : Lavf60.16.100
+  Duration: 00:00:03.01, start: -0.007000, bitrate: 8859 kb/s
+  Stream #0:0: Video: vp9 (Profile 0), yuv420p(tv, progressive), 1920x1080, SAR 1:1 DAR 16:9, 30 fps, 30 tbr, 1k tbn
+    Metadata:
+      ENCODER         : Lavc60.31.102 libvpx-vp9
+      DURATION        : 00:00:03.000000000
+  Stream #0:1: Audio: opus, 48000 Hz, mono, fltp
+    Metadata:
+      ENCODER         : Lavc60.31.102 libopus
+      DURATION        : 00:00:03.008000000
+At least one output file must be specified

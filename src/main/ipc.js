@@ -2,6 +2,7 @@
 import { ipcMain, shell } from 'electron';
 import { defaultOutputFolder, isTestMode } from './paths.js';
 import { createSettingsStore } from './settings-store.js';
+import { registerRecordingIpc } from './recording-ipc.js';
 
 export function registerIpc(app) {
   const store = createSettingsStore(app.getPath('userData'), defaultOutputFolder(app));
@@ -10,4 +11,5 @@ export function registerIpc(app) {
   ipcMain.handle('settings:save', (_event, settings) => store.save(settings));
   ipcMain.handle('files:open-privacy', (_event, kind) =>
     shell.openExternal(kind === 'mic' ? 'ms-settings:privacy-microphone' : 'ms-settings:privacy-webcam'));
+  registerRecordingIpc();
 }
