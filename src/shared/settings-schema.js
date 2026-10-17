@@ -9,6 +9,7 @@ import {
 export const SETTINGS_VERSION = 1;
 export const FORMATS = ['landscape', 'portrait', 'square', 'feed'];
 export const OVERLAY_TYPES = ['text', 'box', 'ellipse', 'triangle', 'star', 'arrow', 'image', 'laser'];
+export const AUTO_FRAME_FOLLOWS = ['calm', 'normal', 'quick']; // how eagerly auto-frame follows you
 
 const perFormat = (make) => Object.fromEntries(FORMATS.map((f) => [f, make(f)]));
 
@@ -22,6 +23,7 @@ export function defaultSettings(outputFolder) {
     format: 'landscape',
     mirror: false, // the preview is the recording: mirrored would flip any writing behind you
     autoFrame: false,
+    autoFrameFollow: 'calm',
     framing: { zoom: 1, panX: 0, panY: 0 },
     countdown: true,
     outputFolder,
@@ -69,6 +71,7 @@ export function normalizeSettings(raw, outputFolder) {
     format: FORMATS.includes(raw.format) ? raw.format : d.format,
     mirror: bool(raw.mirror, d.mirror),
     autoFrame: bool(raw.autoFrame, d.autoFrame),
+    autoFrameFollow: AUTO_FRAME_FOLLOWS.includes(raw.autoFrameFollow) ? raw.autoFrameFollow : d.autoFrameFollow,
     framing: framing(raw.framing),
     countdown: bool(raw.countdown, d.countdown),
     outputFolder: text(raw.outputFolder) ?? d.outputFolder,

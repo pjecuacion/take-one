@@ -1,7 +1,7 @@
 /*
  * Purpose: settings defaults and repair of old, broken or hand-edited settings.
  * Expected: defaults match spec §3.5; missing fields are filled; out-of-range values are clamped;
- *   unknown formats and overlay types are dropped; junk input gives the defaults.
+ *   unknown formats, overlay types and Follow styles are dropped; junk input gives the defaults.
  * Related bug/lesson: none.
  * Preconditions: none (pure functions).
  */
@@ -55,4 +55,10 @@ it('repairs bad look settings', () => {
 });
 it('survives junk input', () => {
   [null, 'x', 42, []].forEach((v) => expect(normalizeSettings(v, 'x')).toEqual(defaultSettings('x')));
+});
+it('auto-frame Follow defaults to Calm and repairs unknown values (R51)', () => {
+  expect(defaultSettings('x').autoFrameFollow).toBe('calm');
+  expect(normalizeSettings({ autoFrameFollow: 'quick' }, 'x').autoFrameFollow).toBe('quick');
+  expect(normalizeSettings({ autoFrameFollow: 'jumpy' }, 'x').autoFrameFollow).toBe('calm');
+  expect(normalizeSettings({ autoFrame: true }, 'x').autoFrameFollow).toBe('calm'); // 0.3 settings
 });
