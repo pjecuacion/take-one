@@ -1,6 +1,6 @@
 # Take One 0.2.0 Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans (Prince chose Native). Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans (Prince chose Native). Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** add 1:1 and 4:5 shapes, Teams-style backgrounds, a draggable round/rounded camera bubble
 with fill and border, a circle laser frame, and a floating teleprompter.
@@ -56,13 +56,13 @@ with fill and border, a circle laser frame, and a floating teleprompter.
 **Files:** `src/shared/settings-schema.js`, `src/renderer/scene/camera-fit.js` (`OUTPUT_SIZES`),
 `src/renderer/ui/picture-panel.js`, `src/renderer/index.html`; tests `tests/unit/settings-schema.test.js`,
 `tests/integration/formats.e2e.test.js`.
-- [ ] Unit tests:
+- [x] Unit tests:
   - `FORMATS` = landscape, portrait, square, feed
   - old settings with only landscape/portrait gain empty `square`/`feed` lists
   - `OUTPUT_SIZES.square` = 1080×1080 and `OUTPUT_SIZES.feed` = 1080×1350
-- [ ] Implement, adding 1:1 and 4:5 buttons to the shape row.
-- [ ] e2e: 1:1 → canvas 1080×1080 and a 2 s take probes 1080×1080; 4:5 → 1080×1350.
-- [ ] Commit `feat: 1:1 and 4:5 picture shapes`.
+- [x] Implement, adding 1:1 and 4:5 buttons to the shape row.
+- [x] e2e: 1:1 → canvas 1080×1080 and a 2 s take probes 1080×1080; 4:5 → 1080×1350.
+- [x] Commit `feat: 1:1 and 4:5 picture shapes`.
 
 ### Task 2: Person cut-out engine (R35, R39, R40)
 **Files:**
@@ -82,12 +82,12 @@ with fill and border, a circle laser frame, and a floating teleprompter.
     updates the 256×144 mask canvas
   - it does nothing until loaded; the first call starts the load
 
-- [ ] Unit tests for `maskToAlpha`:
+- [x] Unit tests for `maskToAlpha`:
   - 0 → 0, 1 → 255, 0.5 → 128
   - blending with the previous frame
   - it returns the blended values
-- [ ] Implement; the face tracker now uses `loadVision`.
-- [ ] Commit `feat: offline person cut-out engine`.
+- [x] Implement; the face tracker now uses `loadVision`.
+- [x] Commit `feat: offline person cut-out engine`.
 
 ### Task 3: Backgrounds (R35, R39)
 **Files:**
@@ -103,21 +103,21 @@ with fill and border, a circle laser frame, and a floating teleprompter.
 - `coverRect(srcW, srcH, boxW, boxH) -> {sx, sy, sw, sh}`, for pictures
 - `blurPx(strength 0–1) -> 1…12` px, applied on a 1/8-size copy
 
-- [ ] Unit tests:
+- [x] Unit tests:
   - `coverRect` crops the centre of a too-wide and of a too-tall picture
   - `blurPx` gives 1 at 0 and 12 at 1
-- [ ] Implement the painter for shape Full (the bubble comes in Task 4), with the Background
+- [x] Implement the painter for shape Full (the bubble comes in Task 4), with the Background
   section in the sidebar. The cut-out runs only when Background ≠ None. Until the segmenter is
   ready, the plain camera is shown.
-- [ ] e2e (the fake camera has no person, so the backdrop fills the picture):
+- [x] e2e (the fake camera has no person, so the backdrop fills the picture):
   - **green screen:** the centre pixel is ≈ #00FF00
   - **Colour #2244ff:** the centre pixel is ≈ that colour
   - **picture** (TAKEONE_TEST_IMAGE, red): the centre is red
   - **blur:** not green, and different from None
   - **record with green screen 2 s:** the frame at 1 s is green
   - no "couldn't start" message, and `segmenterReady()` becomes true
-- [ ] One-off real-face check (face video): with green screen, the face pixels aren't green and the corners are.
-- [ ] Commit `feat: Teams-style backgrounds with live person cut-out`.
+- [x] One-off real-face check (face video): with green screen, the face pixels aren't green and the corners are.
+- [x] Commit `feat: Teams-style backgrounds with live person cut-out`.
 
 ### Task 4: Camera bubble (R36)
 **Files:**
@@ -134,28 +134,28 @@ with fill and border, a circle laser frame, and a floating teleprompter.
 - `actions.selected()` / `actions.update('camera', patch)` route to `bubblePlace[format]`
   (x/y/w/h) and `bubble` (look keys); no undo history for the bubble
 
-- [ ] Unit tests:
+- [x] Unit tests:
   - box ↔ place round trip
   - size clamps to 0.15–1
   - `bubbleItem` is null for Full
   - `update('camera', {x, y, w, h})` moves the place, not the overlays
-- [ ] Implement:
+- [x] Implement:
   - clip path for circle or rounded (radius 0.2 × side)
   - fill around: colour / picture / blurred camera
   - borders: line, or a laser ring through `drawLaser` with a circle or rounded path
   - the editor hit-tests the bubble behind all overlays, with corner handles keeping it square
-- [ ] e2e:
+- [x] e2e:
   - circle + Colour #2244ff around: the corner pixel ≈ #2244ff, the centre ≠ #2244ff
   - dragging the bubble 100 px right moves `bubble().x` by about 100 × scale
   - recording keeps the circle
-- [ ] Commit `feat: round or rounded camera bubble with fill and border`.
+- [x] Commit `feat: round or rounded camera bubble with fill and border`.
 
 ### Task 5: Circle laser frame (R37)
 **Files:** `src/renderer/overlays/model.js` (laser `shape: 'rect'`), `geometry.js` (ring hit test),
 `src/renderer/ui/prop-fields.js`; test `tests/unit/overlay-geometry.test.js`.
-- [ ] Unit tests: a circle laser is hit on its ring, not in the middle or the corners.
-- [ ] Implement, adding a Shape select (Rectangle/Circle) to the laser settings.
-- [ ] Commit `feat: circle option for the laser frame`.
+- [x] Unit tests: a circle laser is hit on its ring, not in the middle or the corners.
+- [x] Implement, adding a Shape select (Rectangle/Circle) to the laser settings.
+- [x] Commit `feat: circle option for the laser frame`.
 
 ### Task 6: Teleprompter (R38)
 **Files:**
@@ -173,32 +173,71 @@ with fill and border, a circle laser frame, and a floating teleprompter.
 - `pxPerSecond(speed, fontSize)` = speed × 0.15 × fontSize × 1.4
 - `advance(pos, dtMs, pxps, max) -> next pos`, clamped to 0…max
 
-- [ ] Unit tests:
+- [x] Unit tests:
   - `pxPerSecond(3, 48)` ≈ 30.24
   - `advance` clamps at the end
   - `normalizePrompter` fills and clamps
   - the json store round-trips
-- [ ] Implement:
+- [x] Implement:
   - the window: frameless, always on top, bounds remembered, closes with the main window
   - the page: read and edit modes, keys, opening a file through main
   - the main window sends `start` when recording begins and `stop` when the take ends
-- [ ] e2e:
+- [x] e2e:
   - F8 opens a second window titled "Teleprompter"
   - typing a script saves it
   - starting a take makes the reader scroll (scrollTop grows); stopping holds its position
   - F8 again closes the window
-- [ ] Commit `feat: floating teleprompter that starts with Record`.
+- [x] Commit `feat: floating teleprompter that starts with Record`.
 
 ### Task 7: Release 0.2.0
-- [ ] Docs:
+- [x] Docs:
   - README features
   - manual checklist (real-face cut-out, bubble look, teleprompter under the webcam)
   - changelogs 0.2.0
   - spec file list
-- [ ] Bump `package.json` to 0.2.0, run every test, build the installer, upgrade the installed
+- [x] Bump `package.json` to 0.2.0, run every test, build the installer, upgrade the installed
   app, run the packaged tests against it.
-- [ ] Whole-branch review by a fresh reviewer; fix real findings with `tests/bugs/` tests.
-- [ ] Tag `v0.2.0` locally (no push). Board: the 0.2.0 card goes to Waiting / check. Fill in the Review below.
+- [x] Whole-branch review by a fresh reviewer; fix real findings with `tests/bugs/` tests.
+- [x] Tag `v0.2.0` locally (no push). Board: the 0.2.0 card goes to Waiting / check. Fill in the Review below.
 
-## Review
-*(Filled in when done.)*
+## Review (2026-10-17)
+
+**Result:** all of R34–R40 is built and working.
+- **Shapes:** 1:1 and 4:5 record at 1080×1080 and 1080×1350.
+- **Background:** blur, picture, colour and green screen work.
+- **Real-face check:** a clean cut-out, at a steady 30 fps with the cut-out running.
+- **Camera bubble:** circle and rounded, with colour/picture/blur around it and a line or laser ring.
+- **Laser frame:** has a circle option.
+- **Teleprompter:** a floating window that starts and stops with the take and remembers its script.
+- **Packaged build:** recording, green screen and auto-frame all work in the 0.2.0 installer build.
+- **Tests:** 224 unit tests and 50 end-to-end tests.
+
+**What changed from the plan:**
+- I wrote `bubble.js` and `bubble-painter.js` in Task 3, because the camera painter needed them;
+  they were planned for Task 4.
+- Picking "Picture" (as background or around the bubble) now opens the file picker straight away.
+  The first e2e test showed the "Choose picture" button was hidden until a picture mode was picked.
+- The teleprompter's reading line now runs through the middle of the line being read.
+- `settings-store.js` now uses the new shared `json-store.js`.
+
+**Whole-branch review:** a fresh reviewer read every change since v0.1.1 and found 10 problems,
+all fixed before release (BUG-014 to BUG-023). Each has a `tests/bugs/` test that fails on the
+code before the fix:
+- **The two serious ones:** every overlay added in 1:1 or 4:5 got the same id; F8/F9 stopped
+  working once the teleprompter had the keyboard.
+- **Smaller:**
+  - auto-frame aimed wrong inside a bubble
+  - a quick F9 double-tap left the teleprompter scrolling
+  - the bubble jumped at its size limits
+  - blur darkened the edges
+  - bubble drags added an empty undo step
+  - quick teleprompter edits were lost on close
+  - old lasers showed a blank Shape box
+  - "Open…" failed silently
+- The missing `tests/unit/backdrop.test.js` was added.
+
+**Open items:**
+- Prince's real-hardware checks: rows 13–17 of `docs/manual-test-checklist.md`. They cover hair and
+  hand edges in his room, green screen in CapCut, and the teleprompter under his webcam.
+- R40 performance on his real 1080p camera (the fake camera and the test video both held 30 fps).
+- Next round on the board: screen + camera, saved layouts, touch-up, auto-captions.
