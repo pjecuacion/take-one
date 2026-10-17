@@ -14,7 +14,18 @@ export function mountPropertiesPanel({ actions }) {
   let shownId = null;
   let fields = [];
 
+  function buildBubble() {
+    const title = document.createElement('h2');
+    title.textContent = 'Camera bubble';
+    const hint = document.createElement('p');
+    hint.className = 'empty-hint';
+    hint.textContent = 'Drag it to move, pull a corner to resize. Its shape, fill and border are under Camera shape.';
+    fields = [];
+    root.replaceChildren(title, hint, link('Done', () => actions.select(null)));
+  }
+
   function build(o) {
+    if (o.type === 'bubble') return buildBubble();
     const title = document.createElement('h2');
     title.textContent = `${o.name} settings`;
     const current = () => actions.selected() ?? o;

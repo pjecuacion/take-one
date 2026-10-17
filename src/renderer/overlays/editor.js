@@ -6,7 +6,8 @@ import { keyToCommand } from './keys.js';
 const HANDLE_GRAB_PX = 9;
 const CURSORS = { nw: 'nwse-resize', se: 'nwse-resize', ne: 'nesw-resize', sw: 'nesw-resize', p1: 'crosshair', p2: 'crosshair' };
 
-export function attachEditor(editCanvas, { actions, getScene }) {
+/** getItems(): what can be clicked, back to front (the camera bubble first, then the overlays). */
+export function attachEditor(editCanvas, { actions, getScene, getItems = () => getScene().overlays }) {
   let drag = null;
   const out = () => getScene().out;
   const rect = () => editCanvas.getBoundingClientRect();
@@ -17,7 +18,7 @@ export function attachEditor(editCanvas, { actions, getScene }) {
     const p = toCanvas(e);
     const selected = actions.selected();
     const handle = selected && hitHandle(selected, p, grab());
-    return { p, selected, handle, hitId: handle ? selected.id : hitTest(getScene().overlays, p) };
+    return { p, selected, handle, hitId: handle ? selected.id : hitTest(getItems(), p) };
   }
 
   function onDown(e) {
@@ -25,7 +26,7 @@ export function attachEditor(editCanvas, { actions, getScene }) {
     const { p, selected, handle, hitId } = pointAt(e);
     actions.select(hitId);
     if (!hitId) return;
-    const orig = handle ? selected : getScene().overlays.find((o) => o.id === hitId);
+    const orig = handle ? selected : getItems().find((o) => o.id === hitId);
     drag = { mode: handle ? 'resize' : 'move', handle, start: p, orig, moved: false };
     editCanvas.setPointerCapture(e.pointerId);
   }

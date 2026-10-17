@@ -57,6 +57,18 @@ it('live updates add no undo step', () => {
   actions.undo(); // goes back to before the box was added
   expect(actions.list()).toHaveLength(0);
 });
+it('the camera bubble moves through actions without touching the overlays (R36)', () => {
+  actions.add('box');
+  state.update((s) => ({ ...s, bubble: { ...s.bubble, shape: 'circle' } }));
+  actions.select('camera');
+  const before = actions.selected();
+  expect(before).toMatchObject({ id: 'camera', type: 'bubble' });
+  actions.update('camera', { x: before.x + 192 });
+  expect(state.get().bubblePlace.landscape.cx).toBeCloseTo(0.6);
+  expect(state.get().overlays.landscape).toHaveLength(1);
+  actions.remove('camera'); // can't be deleted
+  expect(actions.selected()).toMatchObject({ id: 'camera' });
+});
 it('ids keep counting across formats', () => {
   actions.add('box');
   state.update(patch({ format: 'portrait' }));

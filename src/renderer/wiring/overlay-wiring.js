@@ -4,6 +4,8 @@ import { createHistory } from '../overlays/history.js';
 import { createOverlayActions } from '../overlays/actions.js';
 import { attachEditor } from '../overlays/editor.js';
 import { createSelectionLayer } from '../overlays/selection-layer.js';
+import { bubbleItem } from '../scene/bubble.js';
+import { OUTPUT_SIZES } from '../scene/camera-fit.js';
 import { canvasMeasure } from '../scene/draw-text.js';
 import { mountLayersPanel } from '../ui/layers-panel.js';
 import { mountPropertiesPanel } from '../ui/properties-panel.js';
@@ -42,7 +44,12 @@ export function wireOverlays({ state, images, getScene }) {
   const props = mountPropertiesPanel({ actions });
   const editLayer = document.querySelector('#edit-layer');
   const selection = createSelectionLayer(editLayer);
-  attachEditor(editLayer, { actions, getScene });
+  const getItems = () => {
+    const s = state.get();
+    const bubble = bubbleItem(s, OUTPUT_SIZES[s.format]);
+    return bubble ? [bubble, ...s.overlays[s.format]] : s.overlays[s.format];
+  };
+  attachEditor(editLayer, { actions, getScene, getItems });
 
   render = () => {
     layers.render(actions.list(), actions.selectedId());

@@ -1,4 +1,5 @@
 // Overlay commands on the current format's list, with undo. The selection lives here too.
+import { bubbleItem, placeFromBox } from '../scene/bubble.js';
 import { OUTPUT_SIZES } from '../scene/camera-fit.js';
 import { layoutText } from '../scene/draw-text.js';
 import {
@@ -29,6 +30,15 @@ export function createOverlayActions({ state, history, measure, onSelect = () =>
     state.update((s) => ({ ...s, overlays: { ...s.overlays, [s.format]: next } }));
   }
 
+  /** The camera bubble (id 'camera') moves and resizes like an overlay, but lives in bubblePlace. */
+  const bubble = () => bubbleItem(state.get(), out());
+  function updateBubble(patch) {
+    const current = bubble();
+    if (!current) return;
+    const place = placeFromBox({ ...current, ...patch }, out());
+    state.update((s) => ({ ...s, bubblePlace: { ...s.bubblePlace, [s.format]: place } }));
+  }
+
   function restore(snapshot) {
     if (!snapshot) return;
     setList(snapshot, { record: false });
@@ -46,7 +56,7 @@ export function createOverlayActions({ state, history, measure, onSelect = () =>
   return {
     list,
     selectedId: () => selected,
-    selected: () => list().find((o) => o.id === selected) ?? null,
+    selected: () => (selected === 'camera' ? bubble() : list().find((o) => o.id === selected) ?? null),
     select,
     checkpoint: () => history.push(list()),
     add(type, extra = {}) {
@@ -59,16 +69,19 @@ export function createOverlayActions({ state, history, measure, onSelect = () =>
       return o;
     },
     update(id, patch, { record = true } = {}) {
+      if (id === 'camera') return updateBubble(patch); // no undo steps for the bubble
       if (!list().some((o) => o.id === id)) return;
       setList(list().map((o) => (o.id === id ? fitText({ ...o, ...patch }) : o)), { record });
     },
     remove(id) {
+      if (id === 'camera') return; // the camera can't be deleted; its shape is set in the sidebar
       setList(removeOverlay(list(), id));
       if (selected === id) select(null);
     },
     move: (id, dir) => setList(moveLayer(list(), id, dir)),
     toggle: (id) => setList(toggleVisible(list(), id)),
     duplicate(id) {
+      if (id === 'camera') return;
       const { overlays } = state.get();
       const newId = `ov_${nextOverlayNumber([overlays.landscape, overlays.portrait])}`;
       setList(duplicateOverlay(list(), id, newId));

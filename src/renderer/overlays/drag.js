@@ -1,7 +1,7 @@
 // What a mouse drag changes on an overlay: moving it, resizing it, or moving an arrow's end.
 import { moveBy, resizeBox } from './geometry.js';
 
-const ALWAYS_KEEP_SHAPE = new Set(['text', 'image']);
+const ALWAYS_KEEP_SHAPE = new Set(['text', 'image', 'bubble']);
 
 function pick(o, keys) {
   return Object.fromEntries(keys.map((k) => [k, o[k]]));
