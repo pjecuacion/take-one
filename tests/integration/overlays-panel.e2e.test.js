@@ -48,11 +48,12 @@ test('every add button adds an overlay', async () => {
 
 test('the setup is remembered after a restart', async () => {
   const first = await launchApp();
+  await expect(first.page.locator('#mirror-toggle')).not.toBeChecked(); // off by default
   await first.page.click('#add-box');
-  await first.page.uncheck('#mirror-toggle');
+  await first.page.check('#mirror-toggle');
   await closeApp(first.app);
   const second = await launchApp({ dataDir: first.dataDir, outputDir: first.outputDir });
   await expect(second.page.locator('.layer-row')).toHaveCount(1);
-  await expect(second.page.locator('#mirror-toggle')).not.toBeChecked();
+  await expect(second.page.locator('#mirror-toggle')).toBeChecked();
   await closeApp(second.app);
 });

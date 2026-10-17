@@ -44,6 +44,7 @@ export function mountPropertiesPanel({ actions }) {
       if (o.id !== shownId) {
         shownId = o.id;
         build(o);
+        root.scrollIntoView({ block: 'nearest' });
       } else {
         fields.forEach((f) => f.sync(o));
       }

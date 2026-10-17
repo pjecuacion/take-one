@@ -19,9 +19,11 @@ async function boot() {
   const state = createState(await api.settings.load(), (s) => api.settings.save(s));
 
   const picturePanel = mountPicturePanel(state);
-  const images = createImageCache();
-  const compositor = createCompositor($('#output'), () => sceneFromSettings(state.get()), createOverlayDrawer(images));
-  const overlays = wireOverlays({ state });
+  let overlays = null;
+  const images = createImageCache(() => overlays?.render());
+  const getScene = () => sceneFromSettings(state.get());
+  const compositor = createCompositor($('#output'), getScene, createOverlayDrawer(images));
+  overlays = wireOverlays({ state, images, getScene });
   const media = wireMedia({ state, compositor });
   const controller = wireRecording({
     state,

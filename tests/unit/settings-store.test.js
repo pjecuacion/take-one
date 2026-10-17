@@ -20,8 +20,8 @@ it('no file → defaults', async () => {
 });
 it('save then load round-trips', async () => {
   const store = createSettingsStore(dir, 'C:/v');
-  await store.save({ ...defaultSettings('C:/v'), mirror: false, format: 'portrait' });
-  expect(await store.load()).toMatchObject({ mirror: false, format: 'portrait' });
+  await store.save({ ...defaultSettings('C:/v'), mirror: true, format: 'portrait' });
+  expect(await store.load()).toMatchObject({ mirror: true, format: 'portrait' });
 });
 it('leaves no .tmp file behind', async () => {
   const store = createSettingsStore(dir, 'C:/v');

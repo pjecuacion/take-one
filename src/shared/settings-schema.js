@@ -10,7 +10,7 @@ export function defaultSettings(outputFolder) {
     mic: { id: null, label: null },
     noiseReduction: false,
     format: 'landscape',
-    mirror: true,
+    mirror: false, // the preview is the recording: mirrored would flip any writing behind you
     autoFrame: false,
     framing: { zoom: 1, panX: 0, panY: 0 },
     countdown: true,

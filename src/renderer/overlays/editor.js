@@ -1,0 +1,83 @@
+// Mouse and keyboard editing on the preview: select, drag, resize, nudge, delete, undo.
+import { dragPatch } from './drag.js';
+import { canvasScale, clampOnCanvas, hitHandle, hitTest, moveBy, toCanvasPoint } from './geometry.js';
+import { keyToCommand } from './keys.js';
+
+const HANDLE_GRAB_PX = 9;
+const CURSORS = { nw: 'nwse-resize', se: 'nwse-resize', ne: 'nesw-resize', sw: 'nesw-resize', p1: 'crosshair', p2: 'crosshair' };
+
+export function attachEditor(editCanvas, { actions, getScene }) {
+  let drag = null;
+  const out = () => getScene().out;
+  const rect = () => editCanvas.getBoundingClientRect();
+  const toCanvas = (e) => toCanvasPoint({ x: e.clientX, y: e.clientY }, rect(), out());
+  const grab = () => HANDLE_GRAB_PX * canvasScale(rect(), out());
+
+  function pointAt(e) {
+    const p = toCanvas(e);
+    const selected = actions.selected();
+    const handle = selected && hitHandle(selected, p, grab());
+    return { p, selected, handle, hitId: handle ? selected.id : hitTest(getScene().overlays, p) };
+  }
+
+  function onDown(e) {
+    if (e.button !== 0) return;
+    const { p, selected, handle, hitId } = pointAt(e);
+    actions.select(hitId);
+    if (!hitId) return;
+    const orig = handle ? selected : getScene().overlays.find((o) => o.id === hitId);
+    drag = { mode: handle ? 'resize' : 'move', handle, start: p, orig, moved: false };
+    editCanvas.setPointerCapture(e.pointerId);
+  }
+
+  function onMove(e) {
+    if (!drag) {
+      const { handle, hitId } = pointAt(e);
+      editCanvas.style.cursor = handle ? CURSORS[handle] : hitId ? 'move' : 'default';
+      return;
+    }
+    const p = toCanvas(e);
+    if (!drag.moved) {
+      if (Math.hypot(p.x - drag.start.x, p.y - drag.start.y) < 2) return;
+      actions.checkpoint();
+      drag.moved = true;
+    }
+    actions.update(drag.orig.id, dragPatch(drag, p, { shift: e.shiftKey }), { record: false });
+  }
+
+  function onUp() {
+    const o = drag?.moved ? actions.selected() : null;
+    if (o) actions.update(o.id, clampOnCanvas(o, out()), { record: false });
+    drag = null;
+  }
+
+  function onKey(e) {
+    const command = keyToCommand({ key: e.key, ctrlKey: e.ctrlKey, shiftKey: e.shiftKey, targetTag: e.target.tagName });
+    if (!command) return;
+    const selected = actions.selected();
+    const needsSelection = !['undo', 'redo'].includes(command.type);
+    if (needsSelection && !selected) return;
+    e.preventDefault();
+    if (command.type === 'undo') actions.undo();
+    else if (command.type === 'redo') actions.redo();
+    else if (command.type === 'deselect') actions.select(null);
+    else if (command.type === 'remove') actions.remove(selected.id);
+    else if (command.type === 'duplicate') actions.duplicate(selected.id);
+    else actions.update(selected.id, clampOnCanvas(moveBy(selected, command.dx, command.dy), out()));
+  }
+
+  editCanvas.addEventListener('pointerdown', onDown);
+  editCanvas.addEventListener('pointermove', onMove);
+  editCanvas.addEventListener('pointerup', onUp);
+  editCanvas.addEventListener('pointercancel', onUp);
+  window.addEventListener('keydown', onKey);
+  return {
+    detach() {
+      window.removeEventListener('keydown', onKey);
+      editCanvas.removeEventListener('pointerdown', onDown);
+      editCanvas.removeEventListener('pointermove', onMove);
+      editCanvas.removeEventListener('pointerup', onUp);
+      editCanvas.removeEventListener('pointercancel', onUp);
+    },
+  };
+}

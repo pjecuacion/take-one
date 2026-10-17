@@ -10,7 +10,7 @@ import { defaultSettings, normalizeSettings } from '../../src/shared/settings-sc
 
 it('defaults match the spec', () => {
   expect(defaultSettings('C:/v')).toMatchObject({
-    version: 1, format: 'landscape', mirror: true, countdown: true, noiseReduction: false,
+    version: 1, format: 'landscape', mirror: false, countdown: true, noiseReduction: false,
     framing: { zoom: 1, panX: 0, panY: 0 }, outputFolder: 'C:/v', overlays: { landscape: [], portrait: [] },
   });
 });
