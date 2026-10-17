@@ -1,5 +1,38 @@
 # Changelog (technical)
 
+## [0.2.0] - 2026-10-17
+
+### Files
+- **Shared:**
+  - `src/shared/settings-look.js` (new): background, bubble, bubble place, with defaults and repair.
+  - `src/shared/prompter-schema.js` (new).
+  - `src/shared/settings-schema.js`: four formats (`landscape`, `portrait`, `square`, `feed`),
+    new `background` / `bubble` / `bubblePlace` keys.
+- **Renderer, media:** `mediapipe.js` (shared loader), `segmenter.js` (selfie segmenter, 256×144,
+  synchronous per frame). `face-tracker.js` now uses the shared loader.
+- **Renderer, scene:**
+  - new: `person-mask.js`, `backdrop.js`, `camera-painter.js`, `bubble.js`, `bubble-painter.js`, `draw-crop.js`
+  - `draw-scene.js` now takes painters `{ camera, overlay }`
+  - `draw-laser.js` gains circle paths
+  - `camera-fit.js` gains `square` and `feed` sizes
+- **Renderer, UI and wiring:** `ui/look-panel.js`, `wiring/look-wiring.js`, plus a bubble
+  pseudo-item in `overlays/actions.js` and `editor.js` (`getItems`). `drag.js` keeps the bubble square.
+- **Teleprompter:**
+  - main: `src/main/prompter-window.js`, `json-store.js` (`settings-store.js` now uses it)
+  - preload: `src/preload/prompter-preload.cjs`
+  - page: `src/renderer/prompter/*`
+  - The record controller gets an `onTake` callback.
+- **Assets:** `assets/models/selfie_segmenter_landscape.tflite`.
+
+### API
+- `window.takeOne.prompter.toggle()` and `.recording('start'|'stop')`.
+- `window.prompter` in the teleprompter window: `load`, `save`, `openFile`, `setOpacity`, `close`, `onCommand`.
+- New IPC channels: `prompter:toggle`, `prompter:recording`, `prompter:load`, `prompter:save`,
+  `prompter:open-file`, `prompter:opacity`, `prompter:close`.
+
+### Migration
+- None needed. 0.1.x settings files gain the new keys with defaults when loaded.
+
 ## [0.1.1] - 2026-10-17
 
 ### Files

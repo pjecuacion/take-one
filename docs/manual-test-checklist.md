@@ -17,3 +17,8 @@ Write Pass/Fail and a note. Anything that fails becomes a bug in `docs/bugs/` wi
 | 10 | Portrait take | Switch to 9:16, frame yourself with zoom and position (or auto-frame), record. The MP4 is 1080×1920. | | |
 | 11 | Covered window | Record while reading a script in another window over Take One for 30 s. The video doesn't freeze. | | |
 | 12 | Install / uninstall | Run the installer: desktop shortcut works. Uninstall from Settings → Apps; your videos stay. | | |
+| 13 | Background cut-out in your room (0.2.0) | Try Blur, a Picture and Green screen while you talk and move your hands. Your outline (hair, shoulders, hands) is about as good as Teams, and nothing behind you shows through. | | |
+| 14 | Green screen in CapCut | Record 10 s with Green screen. In CapCut, Cutout → Chroma key → pick the green: you're left with no green fringe worth worrying about. | | |
+| 15 | Camera bubble | Choose Circle with a laser ring, drag and resize the bubble, record 10 s. The bubble and the ring are in the file, the blue selection box isn't. Try Auto-frame with the bubble. | | |
+| 16 | Teleprompter under the webcam | Press F8, put the window right under your webcam, paste a script, press F9. It scrolls at a speed you can read; ↑/↓ adjust it; it stops when you stop. Your eyes look close to the lens in the video. | | |
+| 17 | 1:1 and 4:5 takes | Record 5 s in each. The files are 1080×1080 and 1080×1350 and look right on your phone. | | |

@@ -7,13 +7,25 @@ MP4 that's ready to post or edit.
 ## What it does
 - **Camera and mic:** pick them from dropdowns. A live level bar shows your mic is working.
   Sound is natural (no "video call" filters); there's a *Reduce background noise* switch.
-- **Picture:** 16:9 (YouTube) or 9:16 (Shorts/TikTok/X), mirror, zoom and position.
+- **Picture:** 16:9 (YouTube), 9:16 (Shorts/TikTok/Reels), 1:1 (square posts) or 4:5 (Instagram/X
+  feed), plus mirror, zoom and position.
 - **Auto-frame:** the picture follows your face (works offline).
+- **Background, like Teams:**
+  - Your room, Blur, Picture, Colour or Green screen. Anything but "Your room" cuts you out live
+    (works offline).
+  - Green screen gives a pure green background that CapCut's *Chroma key* removes in one click.
+- **Camera shape:** Full, Circle or Rounded square.
+  - A round camera becomes a bubble you drag and resize on the picture.
+  - The bubble can have a colour, picture or blurred camera around it, and a line or **laser ring**
+    border.
+- **Teleprompter (F8):** a floating window you put right under your webcam.
+  - It scrolls your script while you record and stops when you stop. It's never in the video.
+  - Space plays and pauses, ↑/↓ change the speed, Home goes back to the start.
 - **Overlays, drawn live on the picture:**
   - text (with a background bar and outline)
   - box, square, rounded square, circle, triangle, star, arrow
   - images (PNG/JPG/WebP)
-  - an animated **laser frame**: rainbow RGB, neon pulse or light sweep
+  - an animated **laser frame**, rectangle or circle: rainbow RGB, neon pulse or light sweep
 
   Drag to move, pull a corner to resize, and use the eye to show/hide (even while recording).
   Ctrl+Z / Ctrl+Y undo and redo.
@@ -55,5 +67,6 @@ node scripts/make-icon.js   # redraw build/icon.png
 
 ## Credits
 - Video tidy-up: [FFmpeg](https://ffmpeg.org) via `ffmpeg-static` (GPL build; fine for personal use).
-- Face finding: [MediaPipe](https://developers.google.com/mediapipe) Tasks Vision and the
-  BlazeFace short-range model (Apache-2.0), bundled in `assets/models/`.
+- Face finding and the person cut-out: [MediaPipe](https://developers.google.com/mediapipe) Tasks
+  Vision with the BlazeFace short-range and selfie segmenter models (Apache-2.0), bundled in
+  `assets/models/`.

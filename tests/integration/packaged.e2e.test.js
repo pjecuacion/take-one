@@ -2,7 +2,7 @@
  * Purpose: the packaged app (what the installer ships) records and saves a good MP4.
  * Expected: dist/win-unpacked/Take One.exe starts, records 2 s, and the bundled ffmpeg is found
  *   inside app.asar.unpacked, so the take becomes an H.264 + AAC MP4; auto-frame's MediaPipe
- *   files and face model load from inside the asar.
+ *   files and face model, and the background cut-out model, load from inside the asar.
  * Related bug/lesson: none.
  * Preconditions: `npm run dist` has been run; otherwise this test is skipped.
  */
@@ -24,6 +24,19 @@ test('the packaged app records a good MP4', async () => {
   const info = await probeVideo(result.file);
   expect(info.video).toMatchObject({ codec: 'h264', width: 1920, height: 1080 });
   expect(info.audio).toMatchObject({ codec: 'aac' });
+  await closeApp(app);
+});
+
+test('green screen works in the packaged app (the cut-out model loads from the asar)', async () => {
+  test.skip(!fs.existsSync(EXE), 'Run `npm run dist` first to build dist/win-unpacked.');
+  const { app, page } = await launchApp({ executablePath: EXE });
+  await page.selectOption('#bg-mode', 'green');
+  await expect.poll(() => page.evaluate(() => window.__takeOneTest.segmenterReady()), { timeout: 20_000 }).toBe(true);
+  const green = await page.locator('#output').evaluate((c) => {
+    const [r, g, b] = c.getContext('2d').getImageData(40, 40, 1, 1).data;
+    return r < 60 && g > 200 && b < 60;
+  });
+  expect(green).toBe(true);
   await closeApp(app);
 });
 

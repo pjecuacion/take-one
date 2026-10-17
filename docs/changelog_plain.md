@@ -1,5 +1,25 @@
 # Changelog (plain English)
 
+## [0.2.0] - 2026-10-17
+
+### Added
+- **Square (1:1) and 4:5** picture shapes, for square posts and the Instagram/X feed. Each shape
+  keeps its own overlays.
+- **Background, like Teams:**
+  - Blur, Picture, Colour or Green screen. You're cut out of your room live, offline.
+  - Green screen is pure green, so CapCut's Chroma key removes it in one click.
+  - Picking "Picture" opens the file picker straight away.
+- **Camera shape:**
+  - Circle or Rounded square turns your camera into a bubble you can drag and resize.
+  - Around the bubble: a colour, a picture or a blurred camera.
+  - Border: a line or a glowing **laser ring**.
+- **Laser frame overlay:** now also comes as a **circle**.
+- **Teleprompter (F8):**
+  - A floating window that stays on top, so you can put it right under your webcam.
+  - It scrolls your script while you record and pauses when you stop.
+  - Big text with a reading line, plus speed, text size, see-through and mirror.
+  - It remembers your script and where you put it, and it's never in the video.
+
 ## [0.1.1] - 2026-10-17
 
 ### Added
