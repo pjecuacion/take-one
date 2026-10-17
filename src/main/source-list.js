@@ -26,15 +26,15 @@ export function toSourceList(sources, ownIds = []) {
 
 /**
  * The answer to getDisplayMedia(): the chosen source, plus computer sound when it's on and was
- * asked for. Anything else, a failure included, answers "nothing" so the page is never left
- * waiting (BUG-029).
+ * asked for. Anything else, a failure included, answers null: Electron's documented "no", so the
+ * page is never left waiting and never gets something it didn't choose (BUG-029).
  */
 export async function displayMediaAnswer(listSources, chosen, audioRequested) {
   try {
     const source = (await listSources()).find((s) => s.id === chosen.id);
-    if (!source) return {};
+    if (!source) return null;
     return chosen.sound && audioRequested ? { video: source, audio: 'loopback' } : { video: source };
   } catch {
-    return {};
+    return null;
   }
 }

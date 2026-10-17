@@ -38,10 +38,13 @@
   - `look-panel.js` + `index.html`: bubble settings follow `bubbleLayout()`; `#bubble-around-rows`,
     `#bubble-shape-hint`
   - `audio-mix.js`: `set({ mic, computer })`, computer sound at `COMPUTER_LEVEL = 0.5`
-  - `main/source-list.js`: `displayMediaAnswer()`; own windows dropped by id
+  - `main/source-list.js`: `displayMediaAnswer()` (`null` means no); own windows dropped by id
+  - `main/paths.js`: a real-screen check (`TAKEONE_REAL_SCREEN=1`) leaves out
+    `use-fake-ui-for-media-stream`, so it reaches Take One's handler (LESSON-006)
 - **Tests:** new `tests/unit/screen-layout.test.js`, `tests/unit/screen-sources.test.js`,
   `tests/unit/audio-mix.test.js`, `tests/integration/screen.e2e.test.js`,
-  `tests/bugs/BUG-024`…`BUG-031`, `tests/regression/LESSON-004-recorder-ignores-frame-timestamps.e2e.test.js`;
+  `tests/bugs/BUG-024`…`BUG-031`, `tests/regression/LESSON-004-recorder-ignores-frame-timestamps.e2e.test.js`,
+  `tests/regression/LESSON-006-real-screen-check-is-real.test.js`;
   `tests/unit/draw-scene.test.js` updated. Helpers: `largestFrameGap()` and `frameTimes()` in
   `tests/integration/helpers/probe.js`; `startTake()` waits for the encoder warm-up.
 

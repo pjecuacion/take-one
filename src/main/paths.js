@@ -25,7 +25,9 @@ export function applySwitches(app) {
   if (process.env.TAKEONE_FAKE_MEDIA === '1') {
     // Two fake cameras: the second one plays the "Test screen" in screen-recording tests.
     app.commandLine.appendSwitch('use-fake-device-for-media-stream', 'fps=30,device-count=2');
-    app.commandLine.appendSwitch('use-fake-ui-for-media-stream');
+    // Approves requests without asking. Not for a real-screen check: it would answer
+    // getDisplayMedia() with Chromium's fake screen instead of asking Take One's handler.
+    if (process.env.TAKEONE_REAL_SCREEN !== '1') app.commandLine.appendSwitch('use-fake-ui-for-media-stream');
     // Tests can play a video file as the camera (.y4m or .mjpeg).
     if (process.env.TAKEONE_FAKE_VIDEO) {
       app.commandLine.appendSwitch('use-file-for-fake-video-capture', process.env.TAKEONE_FAKE_VIDEO);

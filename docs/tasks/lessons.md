@@ -56,3 +56,15 @@
   (`largestFrameGap`). When a threshold is "explained" by the test setup, confirm it with one
   experiment.
 - Test: `tests/bugs/BUG-031-first-take-freezes.e2e.test.js`.
+
+## LESSON-006 — A "real" check went through the fake picker (2026-10-17)
+- **What went wrong:** the real-screen checks (`TAKEONE_REAL_SCREEN=1`) kept the
+  `use-fake-ui-for-media-stream` switch. That switch answers `getDisplayMedia()` with Chromium's
+  fake screen (`screen:-3:0`) and the fake mic before Take One's handler is asked. The list of
+  screens was real, but the capture wasn't. It showed up when "no" (`null`) still "opened" a screen.
+- **Fix:** a real-screen check leaves that switch out. The fake camera and mic stay, and Take One's
+  permission handler approves them. Re-checked: the real screen at 1920×1080 and 30.5 fps, a real
+  computer-sound track, and an unknown window refused with `AbortError`.
+- **Rule:** a "real" check must print something only the real path gives (here: the video track
+  isn't `screen:-3:0` and the sound isn't "Fake audio").
+- Test: `tests/regression/LESSON-006-real-screen-check-is-real.test.js`.
