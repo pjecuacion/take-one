@@ -152,7 +152,7 @@ bubble, plus computer sound, in a steady 30 fps 1080p MP4.
 
 ### Task 6: Release 0.3.0
 - [x] Docs: README, manual checklist rows, changelogs, spec file list.
-- [ ] Version 0.3.0, every test, installer, upgrade the installed app, packaged checks.
+- [x] Version 0.3.0, every test, installer, upgrade the installed app, packaged checks.
 - [x] Whole-branch review; fix real findings with `tests/bugs/` tests. Findings kept (all
   checked against the code):
   - [x] BUG-024 (high): the screen could still be changed during a take: the picker left open, an
@@ -182,8 +182,64 @@ bubble, plus computer sound, in a steady 30 fps 1080p MP4.
     (MediaRecorder stamps frames by arrival, see LESSON-004); a "who's asking" check on screen
     requests (navigation and new windows are blocked, so no other page can ask); factory functions
     over 40 lines (treated like classes, max 200, as elsewhere in the app).
-- [ ] Tag `v0.3.0` locally and merge into `main` locally. Ask before pushing. Board card to
+- [x] Tag `v0.3.0` locally and merge into `main` locally. Ask before pushing. Board card to
   Waiting / check. Fill in the Review below.
 
-## Review
-*(Filled in when done.)*
+## Review (2026-10-17)
+
+**Result:** R41–R49 are built and working.
+- **Record panel:** Camera, Screen + camera or Screen only. The picker lists screens, then windows,
+  with previews.
+- **Real-screen check** (in memory, nothing saved):
+  - 26 screens and windows listed, and Take One isn't one of them
+  - the real screen came in at 1920×1080 and 30.5 fps, with a real computer-sound track
+  - an unknown window was refused
+- **Screen + camera:** a 1920×1080 MP4 with sound. It stays at 30 fps with the camera slowed to
+  15 fps, and keeps its frames while Take One is minimised.
+- **Screen only:** the camera turns off, and the picture is steady.
+- **Packaged build:** recording, Screen + camera, green screen and auto-frame work in the 0.3.0
+  build and in the installed copy.
+- **Tests:** 244 unit tests and 70 end-to-end tests, all passing.
+
+**What changed from the plan:**
+- **Pacing (R46):** with a screen, a steady 30 fps clock always sets the pace and draws the newest
+  camera picture. The plan let the camera set the pace whenever it was on. A test with the camera
+  slowed to 15 fps showed the screen dropping to about 14 fps.
+- **Screen only:** a camera picked from the list meanwhile stays off (the first build turned it on).
+- **After the review:** computer sound is mixed at half level (R44). An unplugged camera in
+  Screen + camera keeps the take going without the bubble (R47).
+- **Code tidy-up:** the Record checks and the track watch moved out of `controller.js`, which went
+  from 155 to 142 lines.
+- **Picker:** it says so when no screens are found, and it has dialog labels for screen readers.
+
+**Whole-branch review:** a fresh reviewer read every change since v0.2.0. Seven real problems
+were fixed before release (BUG-024 to BUG-030), each with a `tests/bugs/` test that failed before
+the fix.
+- **The serious one:** the screen could still be changed during a take, through the picker left
+  open, an old message, or a screen still opening. That silenced computer sound and turned off the
+  "went away → stop and save" rule.
+- **Medium:**
+  - quick source switches could leave the screen captured in Camera mode
+  - a screen lost during the countdown still started a take
+  - choosing the same screen again did nothing
+  - the bubble's border settings were hidden in Screen + camera
+- **Small:** a failed screen list left the page waiting; Take One's own windows were matched by
+  title.
+- What wasn't changed, and why, is listed under Task 6.
+
+**Found along the way:**
+- **BUG-031 (there since 0.1.0):** the first take after opening froze for about 0.7 s, in every
+  mode. A warm-up recording at startup fixes it. The old tests hid it behind a 75% frame-count
+  rule (LESSON-005).
+- **LESSON-004:** the recorder ignores the timestamps on our frames, so switching clocks mid-take
+  is harmless.
+- **LESSON-006:** my first "real" screen checks went through Chromium's fake picker. That's fixed,
+  and the checks were redone.
+
+**Open items:**
+- Prince's real-hardware checks: rows 18–27 of `docs/manual-test-checklist.md`. They cover a real
+  screen and window, computer sound with headphones, the teleprompter over the screen, 9:16,
+  Screen only, a dim room, headphones plugged in mid-take, the first take, and unplugging the camera.
+- Pushing `main` and the tags `v0.1.0`–`v0.3.0` waits for Prince's OK.
+- Next round (board card "Take One next round"): saved layouts, touch-up, auto-captions, and
+  perhaps a volume slider for computer sound.
