@@ -1,0 +1,27 @@
+{
+  "name": "take-one",
+  "productName": "Take One",
+  "version": "0.1.0",
+  "description": "Simple webcam recorder with live overlays.",
+  "private": true,
+  "type": "module",
+  "main": "src/main/main.js",
+  "author": "Prince Ecuacion",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "dist": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.64.1",
+    "electron": "44.9.0",
+    "electron-builder": "26.15.3",
+    "ffprobe-static": "3.1.0",
+    "vitest": "5.0.5"
+  },
+  "dependencies": {
+    "ffmpeg-static": "5.3.0"
+  }
+}

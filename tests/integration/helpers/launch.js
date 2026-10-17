@@ -1,0 +1,58 @@
+// Starts the real app for end-to-end tests, with a fake camera and mic and throwaway folders.
+import { _electron as electron } from '@playwright/test';
+import electronPath from 'electron';
+import { spawn } from 'node:child_process';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+
+export const ROOT = path.resolve(import.meta.dirname, '../../..');
+
+export function makeTempDir(prefix) {
+  return fs.mkdtemp(path.join(os.tmpdir(), prefix));
+}
+
+export function testEnv({ dataDir, outputDir }) {
+  return {
+    ...process.env,
+    TAKEONE_DATA_DIR: dataDir,
+    TAKEONE_OUTPUT_DIR: outputDir,
+    TAKEONE_FAKE_MEDIA: '1',
+    TAKEONE_TEST: '1',
+  };
+}
+
+export async function launchApp({ dataDir, outputDir, seedSettings, executablePath } = {}) {
+  dataDir ??= await makeTempDir('takeone-data-');
+  outputDir ??= await makeTempDir('takeone-out-');
+  if (seedSettings) {
+    await fs.writeFile(path.join(dataDir, 'settings.json'), JSON.stringify(seedSettings));
+  }
+  const app = await electron.launch({
+    args: executablePath ? [] : [ROOT],
+    executablePath,
+    cwd: ROOT,
+    env: testEnv({ dataDir, outputDir }),
+  });
+  const page = await app.firstWindow();
+  await page.waitForFunction(() => window.__takeOneReady === true, null, { timeout: 30_000 });
+  return { app, page, dataDir, outputDir };
+}
+
+/** Close the app the normal way (through the close handshake) and wait for it to exit. */
+export async function closeApp(app) {
+  const proc = app.process();
+  const exited = proc.exitCode !== null ? Promise.resolve() : new Promise((r) => proc.once('exit', r));
+  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().forEach((w) => w.close()))
+    .catch(() => {});
+  await exited;
+}
+
+/** Start a raw Electron process (no Playwright) and resolve with its exit code. */
+export function runRawCopy({ dataDir, outputDir }, timeoutMs = 10_000) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(electronPath, [ROOT], { env: testEnv({ dataDir, outputDir }) });
+    const timer = setTimeout(() => { child.kill(); reject(new Error('second copy did not exit')); }, timeoutMs);
+    child.once('exit', (code) => { clearTimeout(timer); resolve(code); });
+  });
+}

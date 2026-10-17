@@ -1,0 +1,34 @@
+// Where things live on disk, plus the switches and overrides the app and its tests need.
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+export const SRC_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+export function isTestMode() {
+  return process.env.TAKEONE_TEST === '1';
+}
+
+export function applyPathOverrides(app) {
+  if (process.env.TAKEONE_DATA_DIR) app.setPath('userData', process.env.TAKEONE_DATA_DIR);
+}
+
+export function applySwitches(app) {
+  // Keep drawing and timers running when the window is hidden, covered or minimised.
+  app.commandLine.appendSwitch('disable-renderer-backgrounding');
+  app.commandLine.appendSwitch('disable-background-timer-throttling');
+  app.commandLine.appendSwitch('disable-backgrounding-occluded-windows');
+  // Turns on the built-in FaceDetector used by auto-frame.
+  app.commandLine.appendSwitch('enable-experimental-web-platform-features');
+  if (process.env.TAKEONE_FAKE_MEDIA === '1') {
+    app.commandLine.appendSwitch('use-fake-device-for-media-stream', 'fps=30');
+    app.commandLine.appendSwitch('use-fake-ui-for-media-stream');
+  }
+}
+
+export function defaultOutputFolder(app) {
+  return process.env.TAKEONE_OUTPUT_DIR || path.join(app.getPath('videos'), 'Take One');
+}
+
+export function imagesDir(app) {
+  return path.join(app.getPath('userData'), 'overlay-images');
+}

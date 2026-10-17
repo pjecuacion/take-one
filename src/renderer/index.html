@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' app://images blob: data:; media-src 'self' blob: mediastream:; object-src 'none'; base-uri 'none'">
+  <title>Take One</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <div class="app">
+    <main class="stage">
+      <div class="preview" id="preview">
+        <div class="frame" id="frame">
+          <canvas id="output" width="1920" height="1080"></canvas>
+          <canvas id="edit-layer"></canvas>
+          <div id="countdown" hidden></div>
+        </div>
+      </div>
+      <div class="record-bar" id="record-bar">
+        <button id="record-btn" class="record-btn" title="Start or stop recording (F9)">
+          <span class="dot"></span><span class="label">Record</span>
+        </button>
+        <span id="timer" class="timer">00:00</span>
+        <label class="switch"><input type="checkbox" id="countdown-toggle"><span>3-2-1</span></label>
+        <span class="folder">Saving to <span id="folder-label"></span></span>
+        <button id="folder-change" class="link">Change</button>
+        <span class="hint">F9 starts and stops</span>
+      </div>
+    </main>
+
+    <aside class="sidebar">
+      <section class="panel" id="device-panel">
+        <h2>Camera and mic</h2>
+        <label class="field"><span>Camera</span><select id="camera-select"></select></label>
+        <label class="field"><span>Mic</span><select id="mic-select"></select></label>
+        <div class="meter" title="Mic level"><div id="mic-level"></div></div>
+        <label class="switch"><input type="checkbox" id="noise-toggle"><span>Reduce background noise</span></label>
+      </section>
+
+      <section class="panel" id="picture-panel">
+        <h2>Picture</h2>
+        <div class="segmented">
+          <button id="format-landscape" title="YouTube">16:9</button>
+          <button id="format-portrait" title="Shorts, TikTok, X">9:16</button>
+        </div>
+        <label class="switch"><input type="checkbox" id="mirror-toggle"><span>Mirror</span></label>
+        <label class="switch"><input type="checkbox" id="autoframe-toggle"><span>Auto-frame (follow my face)</span></label>
+        <label class="field"><span>Zoom</span><input type="range" id="zoom" min="1" max="3" step="0.05"></label>
+        <label class="field"><span>Left / right</span><input type="range" id="pan-x" min="-1" max="1" step="0.01"></label>
+        <label class="field"><span>Up / down</span><input type="range" id="pan-y" min="-1" max="1" step="0.01"></label>
+        <button id="framing-reset" class="link">Reset picture</button>
+      </section>
+
+      <section class="panel" id="layers-panel">
+        <h2>Overlays</h2>
+        <div class="add-grid">
+          <button id="add-text">Text</button>
+          <button id="add-box">Box</button>
+          <button id="add-square">Square</button>
+          <button id="add-rounded">Rounded</button>
+          <button id="add-ellipse">Circle</button>
+          <button id="add-triangle">Triangle</button>
+          <button id="add-star">Star</button>
+          <button id="add-arrow">Arrow</button>
+          <button id="add-laser">Laser frame</button>
+          <button id="add-image">Image</button>
+        </div>
+        <ul id="layers-list"></ul>
+        <p class="empty-hint" id="layers-empty">No overlays yet. Add one above, then drag it on the picture.</p>
+      </section>
+
+      <section class="panel" id="props" hidden></section>
+
+      <footer class="footer">Take One <span id="app-version"></span></footer>
+    </aside>
+  </div>
+  <div id="messages"></div>
+</body>
+</html>

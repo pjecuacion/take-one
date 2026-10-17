@@ -1,0 +1,36 @@
+// The only bridge between the page and Node: a small, fixed API on window.takeOne.
+const { contextBridge, ipcRenderer } = require('electron');
+
+const invoke = (channel, ...args) => ipcRenderer.invoke(channel, ...args);
+
+contextBridge.exposeInMainWorld('takeOne', {
+  getInfo: () => invoke('app:info'),
+  settings: {
+    load: () => invoke('settings:load'),
+    save: (settings) => invoke('settings:save', settings),
+  },
+  recording: {
+    begin: (folder, ext) => invoke('rec:begin', folder, ext),
+    append: (id, bytes) => invoke('rec:append', id, bytes),
+    finish: (id, expectedSec) => invoke('rec:finish', id, expectedSec),
+    checkFolder: (folder) => invoke('rec:check-folder', folder),
+    listUnfinished: (folder) => invoke('rec:list-unfinished', folder),
+    recover: (rawPath) => invoke('rec:recover', rawPath),
+  },
+  files: {
+    chooseFolder: () => invoke('files:choose-folder'),
+    show: (file) => invoke('files:show', file),
+    play: (file) => invoke('files:play', file),
+    openPrivacy: (kind) => invoke('files:open-privacy', kind),
+  },
+  images: {
+    pick: () => invoke('images:pick'),
+  },
+  app: {
+    onClosing: (callback) => ipcRenderer.on('app:closing', () => {
+      ipcRenderer.send('app:close-ack');
+      callback();
+    }),
+    readyToQuit: () => ipcRenderer.send('app:ready-to-quit'),
+  },
+});
