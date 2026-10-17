@@ -7,8 +7,10 @@ import { resolveInside } from './safe-path.js';
 const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json',
+  '.wasm': 'application/wasm',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
@@ -22,9 +24,16 @@ export function registerAppScheme() {
   ]);
 }
 
+/** app://take-one/<area>/… → folder on disk. Only these areas are reachable. */
 function pickFile(host, rel, { srcDir, imagesDir }) {
-  if (host === 'take-one' && /^(renderer|shared)\//.test(rel)) return resolveInside(srcDir, rel);
+  const root = path.resolve(srcDir, '..');
   if (host === 'images') return resolveInside(imagesDir, rel);
+  if (host !== 'take-one') return null;
+  if (/^(renderer|shared)\//.test(rel)) return resolveInside(srcDir, rel);
+  if (rel.startsWith('vendor/mediapipe/')) {
+    return resolveInside(path.join(root, 'node_modules', '@mediapipe', 'tasks-vision'), rel.slice('vendor/mediapipe/'.length));
+  }
+  if (rel.startsWith('models/')) return resolveInside(path.join(root, 'assets', 'models'), rel.slice('models/'.length));
   return null;
 }
 

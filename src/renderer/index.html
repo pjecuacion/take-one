@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' app://images blob: data:; media-src 'self' blob: mediastream:; object-src 'none'; base-uri 'none'">
+        content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' app://images blob: data:; media-src 'self' blob: mediastream:; object-src 'none'; base-uri 'none'">
   <title>Take One</title>
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="app.js"></script>
@@ -47,6 +47,7 @@
         </div>
         <label class="switch"><input type="checkbox" id="mirror-toggle"><span>Mirror</span></label>
         <label class="switch"><input type="checkbox" id="autoframe-toggle"><span>Auto-frame (follow my face)</span></label>
+        <span class="status-line" id="autoframe-status" hidden></span>
         <label class="field"><span>Zoom</span><input type="range" id="zoom" min="1" max="3" step="0.05"></label>
         <label class="field"><span>Left / right</span><input type="range" id="pan-x" min="-1" max="1" step="0.01"></label>
         <label class="field"><span>Up / down</span><input type="range" id="pan-y" min="-1" max="1" step="0.01"></label>

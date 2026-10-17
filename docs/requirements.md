@@ -74,7 +74,20 @@ open it → pick camera and mic → add overlays → record → get an MP4 that'
 - **R29** Only one copy of the app runs. Opening it again brings the existing window to the front, so
   two copies never fight over the camera.
 
-### 2.5 Left out of 0.1.0 on purpose
+### 2.5 Added after the plan was approved (Prince's requests, 2026-10-17)
+- **R30** More shapes: Square and Rounded square (outline boxes), Triangle and Star, alongside
+  Box and Circle.
+- **R31** Laser frame: the animated neon border gamers use around their webcam. Styles: Rainbow
+  (RGB colours flowing round), Neon pulse, and Light sweep. Thickness, glow, speed, corners and
+  colour can be changed. Only its border can be clicked, so overlays inside it stay easy to grab.
+- **R32** Auto-frame ("follow my face"): the picture glides to keep your face centred, with room
+  above your head, using MediaPipe's BlazeFace model bundled with the app (offline). Landscape
+  zooms to at least 1.3× so there's room to follow you; the left/right and up/down sliders pause
+  while it's on. If it can't start, the switch is disabled with a message.
+- **R33** Mirror is off by default: the preview is the recording, so a mirrored default would flip
+  any writing behind you.
+
+### 2.6 Left out of 0.1.0 on purpose
 Trimming/editing, a timeline or timed overlays, screen capture, more than one camera, scenes,
 streaming, filters or green screen, pause, Mac/Linux builds, auto-update.
 **Good later ideas:** named layouts per channel, fade in/out for overlays, pause, a hotkey that works

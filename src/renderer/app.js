@@ -1,14 +1,15 @@
-// Entry point: loads settings, then wires the preview, devices and recording together.
+// Entry point: loads settings, then wires the preview, overlays, devices and recording together.
 import { createState } from './state.js';
 import { createCompositor } from './media/compositor.js';
 import { sceneFromSettings } from './scene/draw-scene.js';
 import { createOverlayDrawer } from './scene/draw-overlay.js';
 import { createImageCache } from './scene/image-cache.js';
 import { mountPicturePanel } from './ui/picture-panel.js';
-import { wireMedia } from './wiring/media-wiring.js';
-import { wireRecording } from './wiring/recording-wiring.js';
 import { offerRecovery } from './recording/recovery-prompt.js';
+import { wireAutoFrame } from './wiring/autoframe-wiring.js';
+import { wireMedia } from './wiring/media-wiring.js';
 import { wireOverlays } from './wiring/overlay-wiring.js';
+import { wireRecording } from './wiring/recording-wiring.js';
 
 const $ = (selector) => document.querySelector(selector);
 const api = window.takeOne;
@@ -18,11 +19,16 @@ async function boot() {
   $('#app-version').textContent = info.version;
   const state = createState(await api.settings.load(), (s) => api.settings.save(s));
 
-  const picturePanel = mountPicturePanel(state);
   let overlays = null;
+  let framer = null;
+  const picturePanel = mountPicturePanel(state);
   const images = createImageCache(() => overlays?.render());
-  const getScene = () => sceneFromSettings(state.get());
+  const getScene = () => {
+    const s = state.get();
+    return sceneFromSettings(s, framer ? framer.framing(s) : s.framing);
+  };
   const compositor = createCompositor($('#output'), getScene, createOverlayDrawer(images));
+  framer = wireAutoFrame({ state, compositor, picturePanel });
   overlays = wireOverlays({ state, images, getScene });
   const media = wireMedia({ state, compositor });
   const controller = wireRecording({
@@ -54,6 +60,7 @@ async function boot() {
       frameCount: compositor.frameCount,
       phase: controller.phase,
       lastResult: controller.lastResult,
+      autoFrame: () => ({ following: framer.following(), framing: framer.framing(state.get()) }),
     };
   }
   window.__takeOneReady = true;

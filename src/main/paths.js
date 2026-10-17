@@ -20,6 +20,10 @@ export function applySwitches(app) {
   if (process.env.TAKEONE_FAKE_MEDIA === '1') {
     app.commandLine.appendSwitch('use-fake-device-for-media-stream', 'fps=30');
     app.commandLine.appendSwitch('use-fake-ui-for-media-stream');
+    // Tests can play a video file as the camera (.y4m or .mjpeg).
+    if (process.env.TAKEONE_FAKE_VIDEO) {
+      app.commandLine.appendSwitch('use-file-for-fake-video-capture', process.env.TAKEONE_FAKE_VIDEO);
+    }
   }
 }
 

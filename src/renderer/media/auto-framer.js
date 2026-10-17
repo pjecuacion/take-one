@@ -1,0 +1,38 @@
+// Keeps the auto-frame aim gliding toward your face, and gives the scene its framing.
+import { autoZoom, panForFace, smoothToward } from '../scene/auto-frame.js';
+import { OUTPUT_SIZES } from '../scene/camera-fit.js';
+
+export function createAutoFramer(tracker) {
+  let pan = { panX: 0, panY: 0 }; // camera space
+  let lastMs = null;
+
+  return {
+    /** Call with every camera frame. */
+    onFrame(frame, settings) {
+      if (!settings.autoFrame) {
+        lastMs = null;
+        return;
+      }
+      tracker.offer(frame);
+      const nowMs = frame.timestamp / 1000;
+      const dt = lastMs === null ? 0 : nowMs - lastMs;
+      lastMs = nowMs;
+      const face = tracker.face();
+      if (!face) return;
+      const src = { w: frame.displayWidth, h: frame.displayHeight };
+      const zoom = autoZoom(settings.framing.zoom, settings.format);
+      const target = panForFace(face, src, OUTPUT_SIZES[settings.format], zoom);
+      pan = { panX: smoothToward(pan.panX, target.panX, dt), panY: smoothToward(pan.panY, target.panY, dt) };
+    },
+    /** The framing the scene should use (what the viewer sees; mirrored pans flip). */
+    framing(settings) {
+      if (!settings.autoFrame) return settings.framing;
+      return {
+        zoom: autoZoom(settings.framing.zoom, settings.format),
+        panX: settings.mirror ? -pan.panX : pan.panX,
+        panY: pan.panY,
+      };
+    },
+    following: () => Boolean(tracker.face()),
+  };
+}
