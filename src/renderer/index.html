@@ -32,6 +32,21 @@
     </main>
 
     <aside class="sidebar">
+      <section class="panel" id="source-panel">
+        <h2>Record</h2>
+        <div class="segmented three">
+          <button id="source-camera">Camera</button>
+          <button id="source-screen-camera">Screen + camera</button>
+          <button id="source-screen">Screen only</button>
+        </div>
+        <div class="screen-options" id="screen-options" hidden>
+          <div class="field"><span>Screen</span><button id="screen-choose" class="pick" title="Choose a screen or window"><span id="screen-name">Choose…</span></button></div>
+          <label class="switch"><input type="checkbox" id="screen-sound"><span>Include computer sound</span></label>
+          <p class="empty-hint" id="screen-sound-tip">Tip: wear headphones, or your mic also records the speakers.</p>
+          <label class="field"><span>Gap colour</span><input type="color" id="screen-fill"></label>
+        </div>
+      </section>
+
       <section class="panel" id="device-panel">
         <h2>Camera and mic</h2>
         <label class="field"><span>Camera</span><select id="camera-select"></select></label>
@@ -135,5 +150,12 @@
     </aside>
   </div>
   <div id="messages"></div>
+  <div class="picker" id="screen-picker" role="dialog" aria-modal="true" aria-labelledby="picker-title" hidden>
+    <div class="picker-box">
+      <h2 id="picker-title">What do you want to record?</h2>
+      <div class="picker-list" id="picker-list"></div>
+      <div class="picker-actions"><button id="picker-cancel" class="link">Cancel</button></div>
+    </div>
+  </div>
 </body>
 </html>

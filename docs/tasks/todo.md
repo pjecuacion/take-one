@@ -1,6 +1,6 @@
 # Take One 0.3.0 Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans (Prince chose Native). Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans (Prince chose Native). Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** record your screen (a whole screen or one window), with or without your camera as a
 bubble, plus computer sound, in a steady 30 fps 1080p MP4.
@@ -67,13 +67,13 @@ bubble, plus computer sound, in a steady 30 fps 1080p MP4.
 - `screenRect(src, out, format) -> {x, y, w, h}`: contain-fit, vertically centred in
   landscape/square and at 25% of the spare height in portrait/feed
 
-- [ ] Unit tests:
+- [x] Unit tests:
   - defaults and repair
   - `bubbleLayout` for each source
   - `screenRect` for 16:9 into 16:9 (fills), 16:9 into 9:16 (upper part) and 21:9 into 16:9
     (bars top and bottom)
-- [ ] Implement; `bubbleItem`, `actions`, `camera-painter` and `auto-framer` use `bubbleLayout`.
-- [ ] Commit `feat: screen source settings and layout maths`.
+- [x] Implement; `bubbleItem`, `actions`, `camera-painter` and `auto-framer` use `bubbleLayout`.
+- [x] Commit `feat: screen source settings and layout maths`.
 
 ### Task 2: Main-process capture (R42, R44, R45)
 **Files:**
@@ -88,10 +88,10 @@ bubble, plus computer sound, in a steady 30 fps 1080p MP4.
   Take One's windows dropped; screens first
 - `registerScreenCapture({ getWindows, isTest })`
 
-- [ ] Unit tests: mapping, dropping own windows, ordering.
-- [ ] Implement, then do the one-off real check: list sources; `getDisplayMedia` returns a video
+- [x] Unit tests: mapping, dropping own windows, ordering.
+- [x] Implement, then do the one-off real check: list sources; `getDisplayMedia` returns a video
   track and, with sound, an audio track; frames arrive; nothing is written.
-- [ ] Commit `feat: list screens and windows and capture them with computer sound`.
+- [x] Commit `feat: list screens and windows and capture them with computer sound`.
 
 ### Task 3: Screen session, sound mix and the Source UI (R41, R42, R44, R49)
 **Files:**
@@ -106,13 +106,13 @@ bubble, plus computer sound, in a steady 30 fps 1080p MP4.
   In test mode, `test:screen` uses the second fake camera.
 - `createAudioMix()` -> `{ set(tracks), track(), close() }`.
 
-- [ ] Implement:
-  - the panel shows the three sources, the chosen screen's name, Change…, the computer sound
+- [x] Implement:
+  - the panel shows the three sources, the chosen screen's name (click it to change), the computer sound
     switch with its headphones tip, and the gap colour
   - the picker lists screens, then windows, with thumbnails
   - choosing reopens the screen
   - Screen only turns the camera off
-- [ ] Commit `feat: choose a screen or window, with computer sound`.
+- [x] Commit `feat: choose a screen or window, with computer sound`.
 
 ### Task 4: Compositor and drawing (R43, R46, R48)
 **Files:**
@@ -121,15 +121,18 @@ bubble, plus computer sound, in a steady 30 fps 1080p MP4.
 - wiring
 - tests `tests/unit/draw-scene.test.js`, `tests/integration/screen.e2e.test.js`
 
-- [ ] Implement:
+- [x] Implement:
   - the latest screen frame is kept in a slot (the old one is closed)
-  - pacing comes from the camera, else from a 30 fps timer
+  - pacing: Camera mode from the camera; with a screen, a 30 fps timer that draws the newest
+    camera picture (changed during the build so a slow webcam can't make screen takes choppy, see R46)
   - the screen is drawn first in the screen modes, then the bubble (no fill around it)
-- [ ] e2e:
+- [x] e2e:
   - Screen + camera: the preview shows the test screen with the bubble
   - recording 2 s gives an MP4 of 1920×1080 with audio
   - Screen only: the camera is off (`cameraOn()` false) and recording still gives about 30 fps
-- [ ] Commit `feat: draw and record the screen with the camera bubble`.
+  - added during the build: Screen + camera stays at 30 fps with a 15 fps camera; a screen take
+    keeps its frames while minimised; picking a camera in Screen only leaves it off
+- [x] Commit `feat: draw and record the screen with the camera bubble`.
 
 ### Task 5: Recording rules (R44, R45, R47)
 **Files:**
@@ -137,15 +140,15 @@ bubble, plus computer sound, in a steady 30 fps 1080p MP4.
 - `src/renderer/wiring/recording-wiring.js` (audio track choice, locks)
 - e2e `tests/integration/screen.e2e.test.js`
 
-- [ ] Implement:
+- [x] Implement:
   - preflight: the screen modes need a chosen screen, and the camera is optional; Camera mode as before
   - the take's audio is the mix when computer sound is on, otherwise the raw mic
   - the screen ending stops and saves the take
   - source and picker are locked during a take
-- [ ] e2e:
+- [x] e2e:
   - a screen ending mid-take saves and says so
   - main window `isContentProtected()` is true in the screen modes and false in Camera mode
-- [ ] Commit `feat: screen recording rules (sound, locks, hiding, ended screen)`.
+- [x] Commit `feat: screen recording rules (sound, locks, hiding, ended screen)`.
 
 ### Task 6: Release 0.3.0
 - [ ] Docs: README, manual checklist rows, changelogs, spec file list.

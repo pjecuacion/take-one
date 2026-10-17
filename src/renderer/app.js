@@ -1,6 +1,7 @@
-// Entry point: loads settings, then wires the preview, overlays, devices and recording together.
+// Entry point: loads settings, then wires the preview, sources, overlays, devices and recording.
 import { createState } from './state.js';
 import { closeSafely } from './app-closing.js';
+import { createAudioMix } from './media/audio-mix.js';
 import { createCompositor } from './media/compositor.js';
 import { bubbleItem } from './scene/bubble.js';
 import { OUTPUT_SIZES } from './scene/camera-fit.js';
@@ -16,6 +17,7 @@ import { wireLook } from './wiring/look-wiring.js';
 import { wireMedia } from './wiring/media-wiring.js';
 import { wireOverlays } from './wiring/overlay-wiring.js';
 import { wireRecording } from './wiring/recording-wiring.js';
+import { wireSource } from './wiring/source-wiring.js';
 
 const $ = (selector) => document.querySelector(selector);
 const api = window.takeOne;
@@ -28,6 +30,21 @@ function frameErrorMessage(err) {
   });
 }
 
+/** Everything the record controller needs to know about the live tracks. */
+function liveTracks({ state, media, source }) {
+  const mix = createAudioMix();
+  return {
+    cameraTrack: () => media.session.cameraTrack(),
+    micTrack: () => media.session.micTrack(),
+    screenTrack: () => (state.get().source === 'camera' ? null : source.screen.videoTrack()),
+    audioTrack() {
+      const s = state.get();
+      const pcSound = s.source !== 'camera' && s.screen.sound ? source.screen.audioTrack() : null;
+      return pcSound ? mix.set([media.session.micTrack(), pcSound]) : media.session.micTrack();
+    },
+  };
+}
+
 async function boot() {
   const info = await api.getInfo();
   $('#app-version').textContent = info.version;
@@ -36,6 +53,7 @@ async function boot() {
   let overlays = null;
   let framer = null;
   let look = null;
+  let controller = null;
   const picturePanel = mountPicturePanel(state);
   const images = createImageCache(() => overlays?.render());
   const getScene = () => {
@@ -51,20 +69,25 @@ async function boot() {
   look = wireLook({ state, compositor });
   overlays = wireOverlays({ state, images, getScene });
   const media = wireMedia({ state, compositor });
-  const controller = wireRecording({
+  const source = wireSource({
+    state, compositor, session: media.session, isRecording: () => controller?.phase() !== 'idle',
+  });
+  controller = wireRecording({
     state,
-    session: media.session,
+    session: liveTracks({ state, media, source }),
     compositor,
+    chooseScreen: source.chooseScreen,
     onLock: (locked) => {
       media.setLocked(locked);
       picturePanel.setLocked(locked);
+      source.setLocked(locked);
     },
   });
 
   api.app.onClosing(() => closeSafely([() => controller.stopAndWait(), () => state.flush()], api.app.readyToQuit));
 
-  compositor.start(null);
   await media.start();
+  await source.start();
   offerRecovery(state.get().outputFolder);
 
   if (info.test) {
@@ -73,6 +96,8 @@ async function boot() {
       getSelectedId: overlays.actions.selectedId,
       cameraTrack: () => media.session.cameraTrack(),
       micTrack: () => media.session.micTrack(),
+      screenTrack: () => source.screen.videoTrack(),
+      cameraOn: () => Boolean(media.session.cameraTrack()),
       frameCount: compositor.frameCount,
       phase: controller.phase,
       lastResult: controller.lastResult,

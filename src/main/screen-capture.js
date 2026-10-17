@@ -19,7 +19,8 @@ export function registerScreenCapture({ isTest }) {
     chosen = { id: String(id), sound: Boolean(sound) };
   });
   session.defaultSession.setDisplayMediaRequestHandler(async (request, callback) => {
-    const sources = await desktopCapturer.getSources({ types: ['screen', 'window'] });
+    // 0×0: no thumbnails needed here, which saves drawing every window
+    const sources = await desktopCapturer.getSources({ types: ['screen', 'window'], thumbnailSize: { width: 0, height: 0 } });
     const source = sources.find((s) => s.id === chosen.id);
     if (!source) return callback({}); // nothing chosen (or it's gone): the page's request fails
     const withSound = chosen.sound && request.audioRequested;

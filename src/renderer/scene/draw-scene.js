@@ -1,4 +1,4 @@
-// Draws one output frame: the camera layer, then the visible overlays on top.
+// Draws one output frame: the screen (in the screen modes), the camera, then the visible overlays on top.
 import { cameraSourceRect, OUTPUT_SIZES } from './camera-fit.js';
 import { bubbleLayout } from './bubble-layout.js';
 import { drawCrop, frameSize, viewFraming } from './draw-crop.js';

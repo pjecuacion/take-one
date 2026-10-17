@@ -27,7 +27,7 @@ export function wireMedia({ state, compositor }) {
     const camera = session.cameraTrack();
     if (camera !== liveCamera) {
       liveCamera = camera;
-      compositor.start(camera);
+      compositor.setCamera(camera);
     }
   }
 

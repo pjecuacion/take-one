@@ -56,6 +56,16 @@ export function showNoCamera() {
   showMessage({ title: 'No camera picture', detail: 'Pick a camera before recording.', tone: 'error', key: 'take', timeoutMs: 8_000 });
 }
 
+export function showNoScreen(onChoose) {
+  showMessage({
+    title: 'Choose what to record first',
+    detail: 'Pick a whole screen or one window.',
+    tone: 'error',
+    key: 'take',
+    actions: [{ label: 'Choose…', onClick: onChoose }],
+  });
+}
+
 export function showNoMic() {
   showMessage({ title: 'No microphone', detail: 'This take will have no sound.', tone: 'warn', key: 'nomic', timeoutMs: 8_000 });
 }

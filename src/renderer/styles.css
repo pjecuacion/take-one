@@ -80,6 +80,21 @@ select:disabled, input:disabled, button:disabled { opacity: 0.5; cursor: default
 
 .segmented { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
 .segmented.four { grid-template-columns: repeat(4, 1fr); }
+.segmented.three { grid-template-columns: repeat(3, 1fr); }
+.screen-options { display: flex; flex-direction: column; gap: 10px; }
+
+/* Screen picker */
+.picker { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); display: grid; place-items: center; z-index: 20; }
+.picker-box { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px; width: min(920px, 92vw); max-height: 86vh; display: flex; flex-direction: column; gap: 12px; }
+.picker-box h2 { margin: 0; font-size: 15px; }
+.picker-list { overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+.picker-list h3 { margin: 4px 0 0; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.picker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+.source-card { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 6px; cursor: pointer; display: flex; flex-direction: column; gap: 6px; text-align: left; }
+.source-card:hover, .source-card:focus { border-color: var(--select); outline: none; }
+.source-card img, .source-card .no-thumb { width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: #000; border-radius: 4px; }
+.source-card span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.picker-actions { display: flex; justify-content: flex-end; }
 .segmented button { background: var(--panel-2); border: 0; padding: 7px; cursor: pointer; }
 .segmented button.active { background: var(--accent); font-weight: 600; }
 

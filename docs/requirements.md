@@ -377,8 +377,10 @@ Integration tests record in real time, so each takes a few seconds. Unit tests m
   the mic. A switch turns it off. The app suggests headphones, because speakers echo into the mic.
 - **R45** In the screen modes, Take One's windows (main window and teleprompter) are hidden from
   screen capture. The preview never records itself, and the teleprompter can sit over the screen.
-- **R46** A steady 30 fps even when the screen doesn't change. The camera sets the pace when it's
-  on; otherwise a 30 fps clock does.
+- **R46** A steady 30 fps in the screen modes, even when the screen doesn't change or the webcam
+  slows down (many webcams drop to 15 fps in a dim room): a 30 fps clock sets the pace. In Camera
+  mode the camera sets the pace, as before. *(Changed during the build: the first plan let the
+  camera set the pace whenever it was on, which made screen takes choppy with a slow webcam.)*
 - **R47** If the recorded screen or window goes away mid-take, the take stops and saves with a
   plain message. Source and picker are locked during a take.
 - **R48** Screen recordings are 1080p in 16:9 (the other shapes keep their sizes). Bigger screens
@@ -411,8 +413,10 @@ Integration tests record in real time, so each takes a few seconds. Unit tests m
   - `setCamera(track)` and `setScreen(track)` replace `start(track)`.
   - The screen is read by its own frame reader that keeps only the latest frame (older ones are
     closed).
-  - Pacing: the camera's frames when there is a camera, else a 30 fps timer (timestamps from
-    `performance.now()`), else the idle preview loop (no recording frames).
+  - Pacing: in Camera mode, each camera frame as it arrives (as before). With a screen, a 30 fps
+    timer (timestamps from `performance.now()`) draws the newest screen and camera frames; the
+    newest camera frame is kept until the next one arrives. With neither, the idle preview loop
+    (no recording frames).
 - **Drawing:**
   - `drawScene(ctx, { camera, screen }, scene, painters, timeMs)`.
   - In the screen modes `scene/screen-painter.js` draws the gap colour and the screen (contain-fit)

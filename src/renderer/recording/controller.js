@@ -8,13 +8,18 @@ const COUNTDOWN_SEC = 3;
 const UNPLUGGED = {
   camera: 'Your camera was unplugged. We saved what was recorded.',
   mic: 'Your microphone was unplugged. We saved what was recorded.',
+  screen: 'The screen or window you were recording went away. We saved what was recorded.',
 };
 const DISK_PROBLEM = "Your disk is full or can't be written. We kept what was recorded.";
 const RECORDER_PROBLEM = 'Recording stopped unexpectedly. We saved what was recorded.';
 
-/** onTake('start' | 'stop') is told when recording really starts and when it stops. */
+/**
+ * session: cameraTrack(), micTrack(), and in screen recording screenTrack() and audioTrack()
+ * (the mic mixed with computer sound). onTake('start' | 'stop') is told when recording really
+ * starts and when it stops. chooseScreen() opens the screen picker.
+ */
 export function createRecordingController({
-  state, session, compositor, recordingType, bar, onLock, chooseFolder, onTake = () => {},
+  state, session, compositor, recordingType, bar, onLock, chooseFolder, onTake = () => {}, chooseScreen = () => {},
 }) {
   const api = window.takeOne.recording;
   let rs = initialRecordState;
@@ -53,7 +58,7 @@ export function createRecordingController({
   };
 
   function watchTracks() {
-    const offs = [['camera', session.cameraTrack()], ['mic', session.micTrack()]]
+    const offs = [['camera', session.cameraTrack()], ['mic', session.micTrack()], ['screen', session.screenTrack?.()]]
       .filter(([, track]) => track)
       .map(([kind, track]) => {
         const onEnded = () => dispatch({ type: 'failed', message: UNPLUGGED[kind] });
@@ -68,7 +73,7 @@ export function createRecordingController({
     try {
       recorder = createRecorder({
         videoTrack: compositor.outputTrack,
-        audioTrack: session.micTrack(),
+        audioTrack: session.audioTrack?.() ?? session.micTrack(),
         type: recordingType,
         api,
         folder: state.get().outputFolder,
@@ -111,7 +116,9 @@ export function createRecordingController({
   const begin = () => dispatch({ type: 'press', countdownOn: state.get().countdown });
 
   async function preflight() {
-    if (!session.cameraTrack()) return say.showNoCamera(), false;
+    const screenMode = (state.get().source ?? 'camera') !== 'camera';
+    if (screenMode && !session.screenTrack?.()) return say.showNoScreen(chooseScreen), false;
+    if (!screenMode && !session.cameraTrack()) return say.showNoCamera(), false;
     const check = await api.checkFolder(state.get().outputFolder);
     if (!check.ok) return say.showFolderProblem(chooseFolder), false;
     if (!session.micTrack()) say.showNoMic();

@@ -11,6 +11,8 @@ export function createMediaSession({ state, onStreams, onDevices }) {
   const streams = { camera: null, mic: null };
   const latest = { camera: 0, mic: 0 }; // only the newest open() of each kind may win
   let locked = false;
+  let cameraWanted = state.get().source !== 'screen'; // Screen only turns the camera off (R49)
+  const wanted = (kind) => kind !== 'camera' || cameraWanted;
 
   const listOf = (kind) => (kind === 'camera' ? devices.cameras : devices.mics);
   const selected = () => ({ cameraId: state.get().camera?.id, micId: state.get().mic?.id });
@@ -29,10 +31,14 @@ export function createMediaSession({ state, onStreams, onDevices }) {
     showMessage({ title: info.title, detail: info.detail, tone: 'error', actions, key: `media-${kind}` });
   }
 
+  const remember = (kind, device) => state.update((s) => ({ ...s, [kind]: { id: device.id, label: device.label } }));
+
   async function open(kind, device) {
     const mine = ++latest[kind];
     stop(kind); // free the device first: some webcams can only be opened once
-    if (!device) {
+    if (!wanted(kind)) {
+      if (device) remember(kind, device); // opened when the camera is wanted again
+    } else if (!device) {
       problem(kind, { name: 'NotFoundError' });
     } else {
       try {
@@ -45,7 +51,7 @@ export function createMediaSession({ state, onStreams, onDevices }) {
         }
         streams[kind] = stream;
         closeMessage(`media-${kind}`);
-        state.update((s) => ({ ...s, [kind]: { id: device.id, label: device.label } }));
+        remember(kind, device);
       } catch (err) {
         if (mine === latest[kind]) problem(kind, err);
       }
@@ -78,15 +84,29 @@ export function createMediaSession({ state, onStreams, onDevices }) {
     onDevices(devices, selected());
     if (locked) return; // while recording, the recorder deals with an unplugged device
     for (const kind of KINDS) {
-      if (!live(streams[kind]?.getTracks()[0])) await choose(kind);
+      if (wanted(kind) && !live(streams[kind]?.getTracks()[0])) await choose(kind);
     }
   }
 
   return {
     async start() {
       devices = await listDevices();
-      for (const kind of KINDS) await choose(kind);
+      for (const kind of KINDS) {
+        if (wanted(kind)) await choose(kind);
+      }
+      onDevices(devices, selected());
       watchDevices(recheck);
+    },
+    /** Off: stop the camera (its light goes out). On: open it again. */
+    setCameraWanted(on) {
+      if (cameraWanted === on) return undefined;
+      cameraWanted = on;
+      if (on) return choose('camera');
+      latest.camera += 1; // a camera still opening must not come back
+      stop('camera');
+      closeMessage('media-camera'); // an old camera problem doesn't matter now
+      onStreams(streams);
+      return undefined;
     },
     pick: (kind, id) => open(kind, listOf(kind).find((d) => d.id === id)),
     setNoiseReduction(on) {
