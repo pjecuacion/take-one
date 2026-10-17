@@ -2,6 +2,9 @@
 // bubble sits in the screen modes. Defaults and repair, shared by the main process and the page.
 export const SOURCES = ['camera', 'screen+camera', 'screen'];
 
+/** Screen + camera and Screen only record a screen; Camera doesn't. */
+export const isScreenSource = (source) => source === 'screen+camera' || source === 'screen';
+
 /** Bubble spot in the screen modes: bottom-right, or bottom-centre in 9:16 (below the screen). */
 export const SCREEN_BUBBLE_PLACES = {
   landscape: { cx: 0.86, cy: 0.78, size: 0.3 },

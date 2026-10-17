@@ -1,4 +1,7 @@
 // Background (your room, blur, picture, colour, green screen) and camera shape controls.
+import { isScreenSource } from '../../shared/settings-source.js';
+import { bubbleLayout } from '../scene/bubble-layout.js';
+
 const $ = (selector) => document.querySelector(selector);
 const all = (selector) => [...document.querySelectorAll(selector)];
 
@@ -64,7 +67,13 @@ export function mountLookPanel(state, { pickPicture }) {
     showRows('bg', bg.mode);
     showRows('around', bubble.around);
     showRows('border', bubble.border);
-    $('#bubble-options').hidden = bubble.shape === 'full';
+    // Show what the shape in effect can use: with a screen, Full is a circle and the screen is
+    // what's around the bubble; Screen only has no bubble at all (BUG-028).
+    const { shape } = bubbleLayout(s);
+    const overScreen = isScreenSource(s.source);
+    $('#bubble-options').hidden = shape === 'full' || shape === 'none';
+    $('#bubble-around-rows').hidden = overScreen;
+    $('#bubble-shape-hint').hidden = !(overScreen && shape !== 'none' && bubble.shape === 'full');
   }
 
   state.subscribe(render);

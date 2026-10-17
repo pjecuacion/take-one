@@ -33,3 +33,26 @@
 - **Fix:** run `node node_modules/electron/install.js` once. It downloads the binary.
 - **Rule:** after a fresh install, check `npx electron --version`. The README says this too.
 - No test: process rule.
+
+## LESSON-004 — The recorder ignores the timestamps on our frames (2026-10-17)
+- **Guess (from the 0.3.0 review):** when a screen ends mid-take, the compositor's frames switch
+  from the 30 fps clock's timestamps to the camera's, which run on another clock. That might break
+  the file.
+- **Experiment:** a throwaway test compared the clocks. A camera frame said 103,048,660 ms (time
+  since Windows started) while `performance.now()` said 520 ms. It then recorded generator frames
+  whose timestamps jump back 5 s halfway. In the file the frames stayed evenly spaced, about 33 ms
+  apart, straight across the jump.
+- **Rule:** Chromium's MediaRecorder times generator frames by when they arrive. Mixed clocks don't
+  hurt the recording; only code that reads `VideoFrame.timestamp` itself (like the laser animation)
+  sees them.
+- Test: `tests/regression/LESSON-004-recorder-ignores-frame-timestamps.e2e.test.js` (fails first if
+  an Electron upgrade changes this).
+
+## LESSON-005 — Average frame counts hid a freeze (2026-10-17)
+- **What went wrong:** the end-to-end tests only checked that a take had at least 75% of its
+  frames, and a comment blamed the fake camera for takes landing at 80–90%. The real cause was a
+  0.7 s freeze early in every first take (BUG-031), there since 0.1.0.
+- **Rule:** when a test checks a take's frames, also check the largest gap between frames
+  (`largestFrameGap`). When a threshold is "explained" by the test setup, confirm it with one
+  experiment.
+- Test: `tests/bugs/BUG-031-first-take-freezes.e2e.test.js`.

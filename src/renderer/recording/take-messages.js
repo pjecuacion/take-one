@@ -61,8 +61,17 @@ export function showNoScreen(onChoose) {
     title: 'Choose what to record first',
     detail: 'Pick a whole screen or one window.',
     tone: 'error',
-    key: 'take',
+    key: 'screen', // closed as soon as a screen opens (BUG-024)
     actions: [{ label: 'Choose…', onClick: onChoose }],
+  });
+}
+
+export function showCameraLost() {
+  showMessage({
+    title: 'Your camera was unplugged',
+    detail: 'The screen is still recording, without your bubble.',
+    tone: 'warn',
+    key: 'camera-lost',
   });
 }
 

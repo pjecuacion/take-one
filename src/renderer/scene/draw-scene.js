@@ -3,6 +3,7 @@ import { cameraSourceRect, OUTPUT_SIZES } from './camera-fit.js';
 import { bubbleLayout } from './bubble-layout.js';
 import { drawCrop, frameSize, viewFraming } from './draw-crop.js';
 import { paintScreen } from './screen-painter.js';
+import { isScreenSource } from '../../shared/settings-source.js';
 
 /** Everything the drawing needs, taken from settings. `framing` can be overridden by auto-frame. */
 export function sceneFromSettings(settings, framing = settings.framing) {
@@ -45,7 +46,7 @@ export function drawScene(ctx, frames, scene, painters = {}, timeMs = 0) {
   const { out, source = 'camera' } = scene;
   ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, out.w, out.h);
-  if (source !== 'camera') paintScreen(ctx, frames.screen, scene);
+  if (isScreenSource(source)) paintScreen(ctx, frames.screen, scene);
   if (frames.camera && source !== 'screen') camera(ctx, frames.camera, scene, timeMs);
   else if (source === 'camera') drawNoCamera(ctx, out);
   for (const o of scene.overlays) {

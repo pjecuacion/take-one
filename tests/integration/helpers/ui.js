@@ -5,6 +5,8 @@ import path from 'node:path';
 export const phase = (page) => page.evaluate(() => window.__takeOneTest.phase());
 
 export async function startTake(page) {
+  // Like a person would: not in the first second, while the video encoder warms up (BUG-031).
+  await page.waitForFunction(() => window.__takeOneTest.encoderWarm?.() ?? true, null, { timeout: 15_000 });
   await page.keyboard.press('F9');
   await page.waitForFunction(() => window.__takeOneTest.phase() === 'recording', null, { timeout: 15_000 });
   // wait until the recorder has really started (the timer runs once it has)

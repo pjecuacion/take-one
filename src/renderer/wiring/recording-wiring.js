@@ -1,4 +1,5 @@
 // Connects the record bar, the F9 / Esc keys and the save-folder picker to the controller.
+import { warmUpEncoder } from '../media/encoder-warmup.js';
 import { pickRecordingType } from '../media/formats.js';
 import { createRecordingController } from '../recording/controller.js';
 import { mountRecordBar } from '../ui/record-bar.js';
@@ -20,6 +21,7 @@ export function wireRecording({ state, session, compositor, onLock, chooseScreen
     onTake: (event) => prompter.recording(event), // the teleprompter scrolls while recording
   });
   bar.render('idle');
+  const warmUp = recordingType ? warmUpEncoder(compositor.outputTrack, recordingType) : { warm: () => true };
   document.querySelector('#prompter-btn').addEventListener('click', () => prompter.toggle());
   window.takeOne.app.onPressRecord(() => controller.press()); // F9 pressed in the teleprompter
 
@@ -43,5 +45,5 @@ export function wireRecording({ state, session, compositor, onLock, chooseScreen
     }
   }, true);
 
-  return controller;
+  return { ...controller, encoderWarm: warmUp.warm };
 }

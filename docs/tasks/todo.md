@@ -151,9 +151,37 @@ bubble, plus computer sound, in a steady 30 fps 1080p MP4.
 - [x] Commit `feat: screen recording rules (sound, locks, hiding, ended screen)`.
 
 ### Task 6: Release 0.3.0
-- [ ] Docs: README, manual checklist rows, changelogs, spec file list.
+- [x] Docs: README, manual checklist rows, changelogs, spec file list.
 - [ ] Version 0.3.0, every test, installer, upgrade the installed app, packaged checks.
-- [ ] Whole-branch review; fix real findings with `tests/bugs/` tests.
+- [x] Whole-branch review; fix real findings with `tests/bugs/` tests. Findings kept (all
+  checked against the code):
+  - [x] BUG-024 (high): the screen could still be changed during a take: the picker left open, an
+    old "Choose…" message, or a pick still opening when Record was pressed. The take then lost
+    computer sound and the "window went away → stop and save" rule.
+  - [x] BUG-025: quick source switches could leave the screen captured in Camera mode; switching
+    between the two screen modes restarted the capture.
+  - [x] BUG-026: a screen (or camera) lost during the countdown still started a take with nothing
+    to record.
+  - [x] BUG-027: choosing the same screen again did nothing, so you were stuck after it went away.
+  - [x] BUG-028: the bubble's border settings were hidden in the screen modes with the default
+    shape; "Around it" showed where it does nothing.
+  - [x] BUG-029: the main process could leave `getDisplayMedia()` waiting forever if listing
+    sources failed.
+  - [x] BUG-030: Take One's own windows were left out of the picker by title, which also hid other
+    apps' windows called "Take One" or "Teleprompter".
+  - [x] BUG-031 (found while checking these fixes; there since 0.1.0): the first take after
+    opening froze for about 0.7 s while the video encoder started. A warm-up recording at startup
+    takes that hit instead. LESSON-004 and LESSON-005 written.
+  - [x] Changed: computer sound is mixed at half level (−6 dB), so your voice stays on top and
+    loud sound doesn't clip.
+  - [x] Changed: in Screen + camera, an unplugged camera no longer stops the take; the bubble goes
+    and the screen keeps recording (the screen is the main picture there).
+  - [x] Tidy: one `isScreenSource()` helper; the Record checks move to `recording/preflight.js`
+    (the controller was 155 lines); looking up a saved screen skips the thumbnails.
+  - Not changed, with reasons: frames switching between the camera's clock and the 30 fps clock
+    (MediaRecorder stamps frames by arrival, see LESSON-004); a "who's asking" check on screen
+    requests (navigation and new windows are blocked, so no other page can ask); factory functions
+    over 40 lines (treated like classes, max 200, as elsewhere in the app).
 - [ ] Tag `v0.3.0` locally and merge into `main` locally. Ask before pushing. Board card to
   Waiting / check. Fill in the Review below.
 

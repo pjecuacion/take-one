@@ -1,4 +1,5 @@
 // Entry point: loads settings, then wires the preview, sources, overlays, devices and recording.
+import { isScreenSource } from '../shared/settings-source.js';
 import { createState } from './state.js';
 import { closeSafely } from './app-closing.js';
 import { createAudioMix } from './media/audio-mix.js';
@@ -36,11 +37,13 @@ function liveTracks({ state, media, source }) {
   return {
     cameraTrack: () => media.session.cameraTrack(),
     micTrack: () => media.session.micTrack(),
-    screenTrack: () => (state.get().source === 'camera' ? null : source.screen.videoTrack()),
+    screenTrack: () => (isScreenSource(state.get().source) ? source.screen.videoTrack() : null),
+    screenReady: () => source.settled(),
     audioTrack() {
       const s = state.get();
-      const pcSound = s.source !== 'camera' && s.screen.sound ? source.screen.audioTrack() : null;
-      return pcSound ? mix.set([media.session.micTrack(), pcSound]) : media.session.micTrack();
+      const computer = isScreenSource(s.source) && s.screen.sound ? source.screen.audioTrack() : null;
+      const mic = media.session.micTrack();
+      return computer ? mix.set({ mic, computer }) : mic;
     },
   };
 }
@@ -53,7 +56,6 @@ async function boot() {
   let overlays = null;
   let framer = null;
   let look = null;
-  let controller = null;
   const picturePanel = mountPicturePanel(state);
   const images = createImageCache(() => overlays?.render());
   const getScene = () => {
@@ -69,10 +71,8 @@ async function boot() {
   look = wireLook({ state, compositor });
   overlays = wireOverlays({ state, images, getScene });
   const media = wireMedia({ state, compositor });
-  const source = wireSource({
-    state, compositor, session: media.session, isRecording: () => controller?.phase() !== 'idle',
-  });
-  controller = wireRecording({
+  const source = wireSource({ state, compositor, session: media.session });
+  const controller = wireRecording({
     state,
     session: liveTracks({ state, media, source }),
     compositor,
@@ -87,8 +87,8 @@ async function boot() {
   api.app.onClosing(() => closeSafely([() => controller.stopAndWait(), () => state.flush()], api.app.readyToQuit));
 
   await media.start();
+  offerRecovery(state.get().outputFolder); // before the screen, which may take a moment to open
   await source.start();
-  offerRecovery(state.get().outputFolder);
 
   if (info.test) {
     window.__takeOneTest = {
@@ -101,6 +101,7 @@ async function boot() {
       frameCount: compositor.frameCount,
       phase: controller.phase,
       lastResult: controller.lastResult,
+      encoderWarm: controller.encoderWarm,
       autoFrame: () => ({ following: framer.following(), framing: framer.framing(state.get()) }),
       segmenterReady: () => look.segmenter.ready(),
       bubble: () => bubbleItem(state.get(), OUTPUT_SIZES[state.get().format]),

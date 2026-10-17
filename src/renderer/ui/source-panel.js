@@ -1,4 +1,6 @@
 // "Record": Camera, Screen + camera or Screen only, plus the chosen screen, computer sound and gap colour.
+import { isScreenSource } from '../../shared/settings-source.js';
+
 const $ = (selector) => document.querySelector(selector);
 const BUTTONS = { camera: '#source-camera', 'screen+camera': '#source-screen-camera', screen: '#source-screen' };
 
@@ -24,7 +26,7 @@ export function mountSourcePanel(state, { onChooseScreen }) {
       button.classList.toggle('active', s.source === source);
       button.disabled = locked;
     }
-    options.hidden = s.source === 'camera';
+    options.hidden = !isScreenSource(s.source);
     name.textContent = s.screen.name ?? 'Choose…';
     sound.checked = s.screen.sound;
     $('#screen-sound-tip').hidden = !s.screen.sound;

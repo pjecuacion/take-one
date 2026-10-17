@@ -5,18 +5,21 @@ const TIMESLICE_MS = 1000;
 const VIDEO_BPS = 12_000_000;
 const AUDIO_BPS = 192_000;
 
+/** The MediaRecorder settings for a take (the encoder warm-up uses the same ones). */
+export const recorderOptions = (type) => ({
+  mimeType: type.mimeType,
+  videoBitsPerSecond: VIDEO_BPS,
+  audioBitsPerSecond: AUDIO_BPS,
+  videoKeyFrameIntervalDuration: KEYFRAME_INTERVAL_MS,
+});
+
 /**
  * onWriteError: a chunk couldn't be written (disk full…).
  * onRecorderError: the recorder broke or stopped by itself mid-take.
  */
 export function createRecorder({ videoTrack, audioTrack, type, api, folder, onWriteError, onRecorderError }) {
   const stream = new MediaStream([videoTrack, audioTrack].filter(Boolean));
-  const recorder = new MediaRecorder(stream, {
-    mimeType: type.mimeType,
-    videoBitsPerSecond: VIDEO_BPS,
-    audioBitsPerSecond: AUDIO_BPS,
-    videoKeyFrameIntervalDuration: KEYFRAME_INTERVAL_MS,
-  });
+  const recorder = new MediaRecorder(stream, recorderOptions(type));
   let id = null;
   let startedAt = 0;
   let stopping = false;

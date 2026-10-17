@@ -1,27 +1,26 @@
 // Runs the record flow: checks, countdown, recorder, locks, timer and messages.
 import { createRecorder } from '../media/recorder.js';
 import { startCountdown } from './countdown.js';
+import { preflight, sourceReady } from './preflight.js';
 import { formatElapsed, initialRecordState, recordReducer } from './record-state.js';
 import * as say from './take-messages.js';
+import { watchTracks } from './track-watch.js';
 
 const COUNTDOWN_SEC = 3;
-const UNPLUGGED = {
-  camera: 'Your camera was unplugged. We saved what was recorded.',
-  mic: 'Your microphone was unplugged. We saved what was recorded.',
-  screen: 'The screen or window you were recording went away. We saved what was recorded.',
-};
 const DISK_PROBLEM = "Your disk is full or can't be written. We kept what was recorded.";
 const RECORDER_PROBLEM = 'Recording stopped unexpectedly. We saved what was recorded.';
 
 /**
- * session: cameraTrack(), micTrack(), and in screen recording screenTrack() and audioTrack()
- * (the mic mixed with computer sound). onTake('start' | 'stop') is told when recording really
- * starts and when it stops. chooseScreen() opens the screen picker.
+ * session: cameraTrack(), micTrack(), and in screen recording screenTrack(), screenReady() (waits
+ * for a screen still opening) and audioTrack() (the mic mixed with computer sound).
+ * onTake('start' | 'stop') is told when recording really starts and when it stops.
+ * chooseScreen() opens the screen picker.
  */
 export function createRecordingController({
   state, session, compositor, recordingType, bar, onLock, chooseFolder, onTake = () => {}, chooseScreen = () => {},
 }) {
   const api = window.takeOne.recording;
+  const checks = { state, session, api, chooseFolder, chooseScreen };
   let rs = initialRecordState;
   let cancelCountdown = null;
   let recorder = null;
@@ -57,19 +56,12 @@ export function createRecordingController({
     'stop-recording': () => { stopRecording(); },
   };
 
-  function watchTracks() {
-    const offs = [['camera', session.cameraTrack()], ['mic', session.micTrack()], ['screen', session.screenTrack?.()]]
-      .filter(([, track]) => track)
-      .map(([kind, track]) => {
-        const onEnded = () => dispatch({ type: 'failed', message: UNPLUGGED[kind] });
-        track.addEventListener('ended', onEnded);
-        return () => track.removeEventListener('ended', onEnded);
-      });
-    stopWatching = () => offs.forEach((off) => off());
-  }
-
   async function startRecording() {
     lastResult = null;
+    if (!sourceReady(checks)) {
+      dispatch({ type: 'start-failed' }); // it went away during the countdown (BUG-026)
+      return;
+    }
     try {
       recorder = createRecorder({
         videoTrack: compositor.outputTrack,
@@ -80,7 +72,10 @@ export function createRecordingController({
         onWriteError: () => dispatch({ type: 'failed', message: DISK_PROBLEM }),
         onRecorderError: () => dispatch({ type: 'failed', message: RECORDER_PROBLEM }),
       });
-      watchTracks();
+      stopWatching = watchTracks(checks, {
+        onStop: (message) => dispatch({ type: 'failed', message }),
+        onBubbleLost: () => say.showCameraLost(),
+      });
       await recorder.start();
       onTake('start');
       const live = recorder;
@@ -113,25 +108,17 @@ export function createRecordingController({
     }
   }
 
-  const begin = () => dispatch({ type: 'press', countdownOn: state.get().countdown });
-
-  async function preflight() {
-    const screenMode = (state.get().source ?? 'camera') !== 'camera';
-    if (screenMode && !session.screenTrack?.()) return say.showNoScreen(chooseScreen), false;
-    if (!screenMode && !session.cameraTrack()) return say.showNoCamera(), false;
-    const check = await api.checkFolder(state.get().outputFolder);
-    if (!check.ok) return say.showFolderProblem(chooseFolder), false;
-    if (!session.micTrack()) say.showNoMic();
-    if (check.lowSpace) return say.askLowSpace(begin), false;
-    return true;
-  }
-
-  async function press() {
+  /** options.lowSpaceOk: "Record anyway" was pressed on the low-space question. */
+  async function press(options) {
     if (rs.phase !== 'idle') return dispatch({ type: 'press' });
     if (checking) return undefined;
     checking = true;
     try {
-      if (await preflight()) begin();
+      const lowSpaceOk = options?.lowSpaceOk === true;
+      const recordAnyway = () => press({ lowSpaceOk: true });
+      if (await preflight(checks, { lowSpaceOk, recordAnyway })) {
+        dispatch({ type: 'press', countdownOn: state.get().countdown });
+      }
     } finally {
       checking = false;
     }

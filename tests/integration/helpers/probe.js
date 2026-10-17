@@ -20,3 +20,16 @@ export async function probeVideo(file, { countFrames = false } = {}) {
     audio: a ? { codec: a.codec_name } : null,
   };
 }
+
+/** Each video frame's time in seconds, in file order. */
+export async function frameTimes(file) {
+  const args = ['-v', 'error', '-select_streams', 'v', '-show_entries', 'packet=pts_time', '-of', 'csv=p=0', file];
+  const { stdout } = await run(ffprobe.path, args);
+  return stdout.split(/\r?\n/).filter(Boolean).map(Number);
+}
+
+/** The longest time between two video frames, in seconds (a freeze in the picture). */
+export async function largestFrameGap(file) {
+  const times = (await frameTimes(file)).sort((a, b) => a - b);
+  return times.slice(1).reduce((max, t, i) => Math.max(max, t - times[i]), 0);
+}

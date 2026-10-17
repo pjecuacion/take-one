@@ -25,3 +25,11 @@
 | [BUG-021](BUG-021.md) | Teleprompter edits could be lost on a quick close | Fixed in 0.2.0 | Low | 2026-10-17 |
 | [BUG-022](BUG-022.md) | Laser frames from 0.1.1 showed a blank Shape box | Fixed in 0.2.0 | Low | 2026-10-17 |
 | [BUG-023](BUG-023.md) | Opening a script failed silently | Fixed in 0.2.0 | Low | 2026-10-17 |
+| [BUG-024](BUG-024.md) | The screen could still be changed during a take | Fixed in 0.3.0 | High | 2026-10-17 |
+| [BUG-025](BUG-025.md) | Quick source switches could leave the screen captured in Camera mode | Fixed in 0.3.0 | Medium | 2026-10-17 |
+| [BUG-026](BUG-026.md) | A screen or camera lost during the countdown still started a take | Fixed in 0.3.0 | Medium | 2026-10-17 |
+| [BUG-027](BUG-027.md) | Choosing the same screen again did nothing | Fixed in 0.3.0 | Medium | 2026-10-17 |
+| [BUG-028](BUG-028.md) | The bubble's border settings were hidden in the screen modes | Fixed in 0.3.0 | Medium | 2026-10-17 |
+| [BUG-029](BUG-029.md) | A failed screen list could leave the page waiting forever | Fixed in 0.3.0 | Low | 2026-10-17 |
+| [BUG-030](BUG-030.md) | Take One's windows were left out of the picker by title | Fixed in 0.3.0 | Low | 2026-10-17 |
+| [BUG-031](BUG-031.md) | The first take after opening Take One froze for about 0.7 s | Fixed in 0.3.0 | Medium | 2026-10-17 |

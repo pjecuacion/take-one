@@ -204,6 +204,20 @@ Each file has one job, aims for 50–150 lines, and is never over 200.
 | `renderer/ui/prop-fields.js` | which settings each overlay type has, and their controls |
 | `renderer/wiring/*.js` | connect media, recording, overlays and auto-frame to the UI |
 
+**Added in 0.3.0 (screen + camera, section 7):**
+
+| File | Job |
+|---|---|
+| `main/screen-capture.js` | list screens and windows; answer `getDisplayMedia()` with the chosen one (plus computer sound); hide Take One's windows from capture |
+| `main/source-list.js` | turn capture sources into the picker list (screens first, Take One's own windows left out) |
+| `shared/settings-source.js` | source and screen settings: defaults, repair, bubble places for the screen modes |
+| `renderer/media/screen-session.js` | open and close the chosen screen; notice when it goes away |
+| `renderer/media/audio-mix.js` | mix the mic and computer sound into one track |
+| `renderer/scene/bubble-layout.js` | which bubble shape and position are in effect for the source |
+| `renderer/scene/screen-painter.js` | fit the screen into the frame; draw it and the gap colour |
+| `renderer/ui/source-panel.js`, `renderer/ui/screen-picker.js` | the Record panel; the "What do you want to record?" picker |
+| `renderer/wiring/source-wiring.js` | connect the source, picker, screen session, camera and compositor |
+
 ### 3.5 What's saved between sessions
 `settings.json` lives in the app's data folder:
 
@@ -375,6 +389,8 @@ Integration tests record in real time, so each takes a few seconds. Unit tests m
   - Background effects, border, auto-frame and all overlays still work.
 - **R44** **Computer sound** (what you hear) is on by default in the screen modes and is mixed with
   the mic. A switch turns it off. The app suggests headphones, because speakers echo into the mic.
+  Computer sound goes in at half level (−6 dB), so the voice stays on top and loud music or game
+  sound doesn't clip. *(Added after the review; a volume slider can come later.)*
 - **R45** In the screen modes, Take One's windows (main window and teleprompter) are hidden from
   screen capture. The preview never records itself, and the teleprompter can sit over the screen.
 - **R46** A steady 30 fps in the screen modes, even when the screen doesn't change or the webcam
@@ -382,7 +398,11 @@ Integration tests record in real time, so each takes a few seconds. Unit tests m
   mode the camera sets the pace, as before. *(Changed during the build: the first plan let the
   camera set the pace whenever it was on, which made screen takes choppy with a slow webcam.)*
 - **R47** If the recorded screen or window goes away mid-take, the take stops and saves with a
-  plain message. Source and picker are locked during a take.
+  plain message. Source and picker are locked during a take (the picker closes when a take
+  starts). If the screen goes away during the countdown, the take doesn't start. An unplugged
+  camera in Screen + camera doesn't stop the take: the bubble goes, the screen keeps recording, and
+  a message says so. *(Decided after the review: the screen is the main picture there, and
+  stopping would lose everything said after the unplug.)*
 - **R48** Screen recordings are 1080p in 16:9 (the other shapes keep their sizes). Bigger screens
   are scaled down to fit.
 - **R49** "Screen only" turns the camera off (its light goes out). The camera comes back when you
@@ -409,6 +429,13 @@ Integration tests record in real time, so each takes a few seconds. Unit tests m
   - `media/audio-mix.js` mixes mic + computer sound through Web Audio into one track. The mic
     alone is still used raw when computer sound is off.
   - `ui/source-panel.js` and `ui/screen-picker.js` are the UI; `wiring/source-wiring.js` connects them.
+    It opens the screen one request at a time (the newest wins), not during a take, and its
+    `settled()` lets Record wait for a screen that is still opening.
+  - `recording/preflight.js`: Record's checks (folder, space, then the source, after `settled()`);
+    the source check runs again when the countdown ends. `recording/track-watch.js` decides what an
+    ended track does.
+  - `media/encoder-warmup.js` (BUG-031): at startup, a throwaway MediaRecorder with the take's
+    settings records the output until its first data, so the first take doesn't lose about 0.7 s.
 - **Compositor:**
   - `setCamera(track)` and `setScreen(track)` replace `start(track)`.
   - The screen is read by its own frame reader that keeps only the latest frame (older ones are

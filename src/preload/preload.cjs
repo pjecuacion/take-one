@@ -29,7 +29,7 @@ contextBridge.exposeInMainWorld('takeOne', {
     pick: () => invoke('images:pick'),
   },
   screen: {
-    list: () => invoke('screen:list-sources'),
+    list: (options) => invoke('screen:list-sources', options), // { thumbnails: false } skips them
     choose: (id, sound) => invoke('screen:choose', id, sound),
   },
   prompter: {

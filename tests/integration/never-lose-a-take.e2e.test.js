@@ -10,7 +10,7 @@ import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { test, expect } from '@playwright/test';
 import { closeApp, launchApp } from './helpers/launch.js';
-import { probeVideo } from './helpers/probe.js';
+import { largestFrameGap, probeVideo } from './helpers/probe.js';
 import { listFiles, listUnfinished, startTake, waitForSaved } from './helpers/ui.js';
 
 const NO_COUNTDOWN = { countdown: false };
@@ -27,9 +27,10 @@ test('recording while minimised keeps the frames', async () => {
   const result = await waitForSaved(page);
   const info = await probeVideo(result.file, { countFrames: true });
   expect(info.durationSec).toBeGreaterThan(3.5);
-  // Fake-camera takes land around 80–90% of the nominal rate even when not minimised; a frozen
-  // picture (the failure this guards against) would be far below 75%.
+  // Takes used to land at 80–90% here because of the first-take freeze (BUG-031, LESSON-005).
+  // 75% leaves room for a slow machine; a frozen picture would be far below it, and a long gap.
   expect(info.video.frames).toBeGreaterThanOrEqual(Math.floor(0.75 * fps * info.durationSec));
+  expect(await largestFrameGap(result.file)).toBeLessThan(0.5);
   await closeApp(app);
 });
 

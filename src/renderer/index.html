@@ -96,16 +96,19 @@
             <option value="rounded">Rounded square</option>
           </select>
         </label>
+        <p class="empty-hint" id="bubble-shape-hint" hidden>With a screen, “Fill the frame” shows as a circle.</p>
         <div class="bubble-only" id="bubble-options">
-          <label class="field"><span>Around it</span>
-            <select id="bubble-around">
-              <option value="colour">Colour</option>
-              <option value="picture">Picture</option>
-              <option value="blur">Blurred camera</option>
-            </select>
-          </label>
-          <label class="field" data-around="colour"><span>Colour</span><input type="color" id="bubble-around-colour"></label>
-          <div class="field" data-around="picture"><span>Picture</span><button id="bubble-around-picture" class="pick">Choose picture…</button></div>
+          <div class="bubble-only" id="bubble-around-rows">
+            <label class="field"><span>Around it</span>
+              <select id="bubble-around">
+                <option value="colour">Colour</option>
+                <option value="picture">Picture</option>
+                <option value="blur">Blurred camera</option>
+              </select>
+            </label>
+            <label class="field" data-around="colour"><span>Colour</span><input type="color" id="bubble-around-colour"></label>
+            <div class="field" data-around="picture"><span>Picture</span><button id="bubble-around-picture" class="pick">Choose picture…</button></div>
+          </div>
           <label class="field"><span>Border</span>
             <select id="bubble-border">
               <option value="none">None</option>
