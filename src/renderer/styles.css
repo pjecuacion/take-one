@@ -88,8 +88,10 @@ select:disabled, input:disabled, button:disabled { opacity: 0.5; cursor: default
 .layer-row button:hover { background: var(--border); color: var(--text); }
 .empty-hint { margin: 0; color: var(--muted); }
 
-#props .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-#props .actions { display: flex; gap: 12px; }
+#props .actions { display: flex; gap: 14px; }
+.paint { display: flex; align-items: center; gap: 8px; }
+.paint input[type="checkbox"] { accent-color: var(--accent); width: 16px; height: 16px; }
+.paint input[type="color"] { flex: 1; }
 
 .footer { margin-top: auto; padding: 10px 16px; color: var(--muted); font-size: 11px; }
 

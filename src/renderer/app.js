@@ -8,6 +8,7 @@ import { mountPicturePanel } from './ui/picture-panel.js';
 import { wireMedia } from './wiring/media-wiring.js';
 import { wireRecording } from './wiring/recording-wiring.js';
 import { offerRecovery } from './recording/recovery-prompt.js';
+import { wireOverlays } from './wiring/overlay-wiring.js';
 
 const $ = (selector) => document.querySelector(selector);
 const api = window.takeOne;
@@ -20,6 +21,7 @@ async function boot() {
   const picturePanel = mountPicturePanel(state);
   const images = createImageCache();
   const compositor = createCompositor($('#output'), () => sceneFromSettings(state.get()), createOverlayDrawer(images));
+  const overlays = wireOverlays({ state });
   const media = wireMedia({ state, compositor });
   const controller = wireRecording({
     state,
@@ -44,6 +46,7 @@ async function boot() {
   if (info.test) {
     window.__takeOneTest = {
       getState: state.get,
+      getSelectedId: overlays.actions.selectedId,
       cameraTrack: () => media.session.cameraTrack(),
       micTrack: () => media.session.micTrack(),
       frameCount: compositor.frameCount,
