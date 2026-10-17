@@ -37,16 +37,25 @@ function strokeGlow(ctx, o, colour, strength) {
 
 function strokeSweep(ctx, o, phase) {
   const perimeter = 2 * (o.w + o.h);
-  const streak = perimeter * 0.1;
+  const streak = perimeter * 0.08;
+  const base = ctx.globalAlpha;
   ctx.setLineDash([streak, perimeter / 2 - streak]);
   ctx.lineDashOffset = -phase * perimeter;
-  ctx.strokeStyle = '#ffffff';
+  ctx.lineCap = 'round';
+  // coloured glow around the streak, then a thin white-hot core
+  ctx.strokeStyle = o.color;
   ctx.shadowColor = o.color;
-  ctx.shadowBlur = o.thickness * 3;
-  ctx.lineWidth = o.thickness * 1.6;
+  ctx.shadowBlur = o.thickness * 4;
+  ctx.globalAlpha = base * 0.9;
+  ctx.lineWidth = o.thickness * 2.2;
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+  ctx.globalAlpha = base;
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = Math.max(2, o.thickness * 0.7);
   ctx.stroke();
   ctx.setLineDash([]);
-  ctx.shadowBlur = 0;
+  ctx.lineCap = 'butt';
 }
 
 export function drawLaser(ctx, o, timeMs) {
