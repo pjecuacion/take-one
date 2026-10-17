@@ -1,4 +1,6 @@
 // Where the camera bubble sits: its square box from { cx, cy, size }, and back again.
+import { bubbleLayout } from './bubble-layout.js';
+
 export const ROUNDED_RADIUS = 0.2; // corner radius of a rounded bubble, as a share of its side
 const MIN_SIZE = 0.15;
 
@@ -22,9 +24,10 @@ export function placeFromBox(box, out) {
   };
 }
 
-/** The bubble as an editor item (behind every overlay), or null when the camera fills the frame. */
+/** The bubble as an editor item (behind every overlay), or null when there's no bubble. */
 export function bubbleItem(settings, out) {
-  if (settings.bubble.shape === 'full') return null;
-  const box = bubbleBox(settings.bubblePlace[settings.format], out);
+  const { shape, place } = bubbleLayout(settings);
+  if (shape === 'full' || shape === 'none') return null;
+  const box = bubbleBox(place, out);
   return { id: 'camera', type: 'bubble', name: 'Camera', visible: true, opacity: 1, ...box };
 }

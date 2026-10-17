@@ -21,7 +21,7 @@ export function createCompositor(canvas, getScene, painters, { onFrameError } = 
       canvas.width = scene.out.w;
       canvas.height = scene.out.h;
     }
-    drawScene(ctx, frame, scene, painters, timeMs);
+    drawScene(ctx, { camera: frame, screen: null }, scene, painters, timeMs);
   }
 
   let reported = false;

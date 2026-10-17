@@ -52,8 +52,7 @@ export function normalizeBubble(v) {
   };
 }
 
-export function normalizePlace(v) {
+export function normalizePlace(v, d = defaultPlace()) {
   const p = isObject(v) ? v : {};
-  const d = defaultPlace();
   return { cx: clamp(p.cx, 0, 1, d.cx), cy: clamp(p.cy, 0, 1, d.cy), size: clamp(p.size, 0.15, 1, d.size) };
 }

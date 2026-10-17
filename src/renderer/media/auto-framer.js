@@ -1,10 +1,12 @@
 // Keeps the auto-frame aim gliding toward your face, and gives the scene its framing.
 import { autoZoom, panForFace, smoothToward } from '../scene/auto-frame.js';
+import { bubbleLayout } from '../scene/bubble-layout.js';
 import { OUTPUT_SIZES } from '../scene/camera-fit.js';
 
 /** The shape the camera picture is cropped to: the frame, or the square bubble (BUG-016). */
-const cropShape = (s) => (s.bubble.shape === 'full' ? OUTPUT_SIZES[s.format] : { w: 1, h: 1 });
-const zoomFor = (s) => autoZoom(s.framing.zoom, s.bubble.shape === 'full' ? s.format : 'square');
+const isFull = (s) => bubbleLayout(s).shape === 'full';
+const cropShape = (s) => (isFull(s) ? OUTPUT_SIZES[s.format] : { w: 1, h: 1 });
+const zoomFor = (s) => autoZoom(s.framing.zoom, isFull(s) ? s.format : 'square');
 
 export function createAutoFramer(tracker) {
   let pan = { panX: 0, panY: 0 }; // camera space

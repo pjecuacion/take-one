@@ -35,7 +35,8 @@ export function createCameraPainter({ images, getMask }) {
     const crop = cameraSourceRect(src, box, viewFraming(scene.framing, mirror));
     const drawCamera = (c, x, y, w, h) => drawCrop(c, frame, crop, x, y, w, h, mirror);
 
-    if (!full) bubblePainter.paintAround(ctx, frame, scene, src);
+    // In the screen modes the screen is what's around the bubble.
+    if (!full && scene.source === 'camera') bubblePainter.paintAround(ctx, frame, scene, src);
     ctx.save();
     if (!full) bubblePainter.clip(ctx, box, bubble.shape);
     const mask = background.mode !== 'none' ? getMask() : null;

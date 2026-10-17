@@ -1,17 +1,23 @@
 // Draws one output frame: the camera layer, then the visible overlays on top.
 import { cameraSourceRect, OUTPUT_SIZES } from './camera-fit.js';
+import { bubbleLayout } from './bubble-layout.js';
 import { drawCrop, frameSize, viewFraming } from './draw-crop.js';
+import { paintScreen } from './screen-painter.js';
 
 /** Everything the drawing needs, taken from settings. `framing` can be overridden by auto-frame. */
 export function sceneFromSettings(settings, framing = settings.framing) {
+  const { shape, place } = bubbleLayout(settings);
   return {
     out: OUTPUT_SIZES[settings.format],
+    format: settings.format,
+    source: settings.source,
+    screenFill: settings.screen.fill,
     framing,
     mirror: settings.mirror,
     overlays: settings.overlays[settings.format],
     background: settings.background,
-    bubble: settings.bubble,
-    place: settings.bubblePlace[settings.format],
+    bubble: { ...settings.bubble, shape },
+    place,
   };
 }
 
@@ -30,16 +36,18 @@ function drawNoCamera(ctx, out) {
 }
 
 /**
- * `frame` may be null (no camera yet); overlays still draw so they can be placed.
+ * frames = { camera, screen }; either may be null. Overlays always draw, so they can be placed.
+ * In the screen modes the screen goes first and the camera (if any) is the bubble on top.
  * painters: { camera(ctx, frame, scene, timeMs), overlay(ctx, overlay, timeMs) }.
  */
-export function drawScene(ctx, frame, scene, painters = {}, timeMs = 0) {
+export function drawScene(ctx, frames, scene, painters = {}, timeMs = 0) {
   const { camera = paintPlainCamera, overlay = () => {} } = painters;
-  const { out } = scene;
+  const { out, source = 'camera' } = scene;
   ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, out.w, out.h);
-  if (frame) camera(ctx, frame, scene, timeMs);
-  else drawNoCamera(ctx, out);
+  if (source !== 'camera') paintScreen(ctx, frames.screen, scene);
+  if (frames.camera && source !== 'screen') camera(ctx, frames.camera, scene, timeMs);
+  else if (source === 'camera') drawNoCamera(ctx, out);
   for (const o of scene.overlays) {
     if (o.visible) overlay(ctx, o, timeMs);
   }

@@ -1,5 +1,6 @@
 // Overlay commands on the current format's list, with undo. The selection lives here too.
 import { bubbleItem, placeFromBox } from '../scene/bubble.js';
+import { bubbleLayout } from '../scene/bubble-layout.js';
 import { OUTPUT_SIZES } from '../scene/camera-fit.js';
 import { layoutText } from '../scene/draw-text.js';
 import {
@@ -36,7 +37,10 @@ export function createOverlayActions({ state, history, measure, onSelect = () =>
     const current = bubble();
     if (!current) return;
     const place = placeFromBox({ ...current, ...patch }, out());
-    state.update((s) => ({ ...s, bubblePlace: { ...s.bubblePlace, [s.format]: place } }));
+    state.update((s) => {
+      const { key } = bubbleLayout(s); // camera mode and screen modes keep separate spots
+      return { ...s, [key]: { ...s[key], [s.format]: place } };
+    });
   }
 
   function restore(snapshot) {
