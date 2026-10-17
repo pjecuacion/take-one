@@ -4,10 +4,12 @@ import { closeMessage, showMessage } from '../ui/messages.js';
 
 const NOUN = { camera: 'camera', mic: 'microphone' };
 const KINDS = ['camera', 'mic'];
+const live = (track) => (track && track.readyState !== 'ended' ? track : null);
 
 export function createMediaSession({ state, onStreams, onDevices }) {
   let devices = { cameras: [], mics: [] };
   const streams = { camera: null, mic: null };
+  const latest = { camera: 0, mic: 0 }; // only the newest open() of each kind may win
   let locked = false;
 
   const listOf = (kind) => (kind === 'camera' ? devices.cameras : devices.mics);
@@ -28,19 +30,25 @@ export function createMediaSession({ state, onStreams, onDevices }) {
   }
 
   async function open(kind, device) {
-    stop(kind);
-    if (device) {
+    const mine = ++latest[kind];
+    stop(kind); // free the device first: some webcams can only be opened once
+    if (!device) {
+      problem(kind, { name: 'NotFoundError' });
+    } else {
       try {
-        streams[kind] = kind === 'camera'
+        const stream = kind === 'camera'
           ? await openCamera(device.id)
           : await openMic(device.id, state.get().noiseReduction);
+        if (mine !== latest[kind]) {
+          stream.getTracks().forEach((t) => t.stop()); // a newer pick replaced this one
+          return;
+        }
+        streams[kind] = stream;
         closeMessage(`media-${kind}`);
         state.update((s) => ({ ...s, [kind]: { id: device.id, label: device.label } }));
       } catch (err) {
-        problem(kind, err);
+        if (mine === latest[kind]) problem(kind, err);
       }
-    } else {
-      problem(kind, { name: 'NotFoundError' });
     }
     onDevices(devices, selected());
     onStreams(streams);
@@ -64,13 +72,13 @@ export function createMediaSession({ state, onStreams, onDevices }) {
     return open(kind, listOf(kind).find((d) => d.id === id) ?? pickDevice(listOf(kind), null).device);
   }
 
-  async function onPlugChange() {
+  /** Re-list devices and reopen any that died (unplugged, or ended during a take). */
+  async function recheck() {
     devices = await listDevices();
     onDevices(devices, selected());
     if (locked) return; // while recording, the recorder deals with an unplugged device
     for (const kind of KINDS) {
-      const track = streams[kind]?.getTracks()[0];
-      if (!track || track.readyState === 'ended') await choose(kind);
+      if (!live(streams[kind]?.getTracks()[0])) await choose(kind);
     }
   }
 
@@ -78,15 +86,18 @@ export function createMediaSession({ state, onStreams, onDevices }) {
     async start() {
       devices = await listDevices();
       for (const kind of KINDS) await choose(kind);
-      watchDevices(onPlugChange);
+      watchDevices(recheck);
     },
     pick: (kind, id) => open(kind, listOf(kind).find((d) => d.id === id)),
     setNoiseReduction(on) {
       state.update((s) => ({ ...s, noiseReduction: on }));
       return reopen('mic');
     },
-    setLocked(on) { locked = on; },
-    cameraTrack: () => streams.camera?.getVideoTracks()[0] ?? null,
-    micTrack: () => streams.mic?.getAudioTracks()[0] ?? null,
+    setLocked(on) {
+      locked = on;
+      if (!on) recheck(); // a device may have been unplugged or re-plugged during the take
+    },
+    cameraTrack: () => live(streams.camera?.getVideoTracks()[0]),
+    micTrack: () => live(streams.mic?.getAudioTracks()[0]),
   };
 }

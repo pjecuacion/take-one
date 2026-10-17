@@ -7,7 +7,7 @@ Write Pass/Fail and a note. Anything that fails becomes a bug in `docs/bugs/` wi
 |---|---|---|---|---|
 | 1 | Your webcam and mic show up | Open Take One. Both dropdowns show your real devices; the level bar moves when you talk. | | |
 | 2 | Picture quality | Record 10 s. The MP4 is 1920×1080, sharp, and plays in Windows Media Player, CapCut and Premiere. | | |
-| 3 | Sound stays in sync (10 minutes) | Clap at the start and at minute 10. In CapCut, the clap sound lines up with your hands both times. | | |
+| 3 | Sound stays in sync (10 minutes) | Clap at the start and at minute 10. In **both CapCut and Premiere**, the clap sound lines up with your hands both times. (The MP4 keeps the webcam's real frame timing, which some editors handle less well; if Premiere drifts, tell Claude: the fix is a constant-30-fps option at Stop.) | | |
 | 4 | Unplug the camera mid-take | Record, pull the USB cable. Message "Your camera was unplugged…"; the take up to that point is saved. | | |
 | 5 | Camera held by another app | Open OBS with your webcam, then start Take One. Message "Your camera is busy". Close OBS, press *Try again*. | | |
 | 6 | Windows privacy switch | Settings → Privacy → Camera → turn off desktop apps. Message "Windows is blocking the camera"; *Open settings* opens the right page. | | |

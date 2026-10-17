@@ -6,7 +6,7 @@ import { ensureFolder, freeBytes, isLowSpace } from './disk.js';
 import { finalizeRecording } from './finalize.js';
 import { trackFinalize } from './finalize-jobs.js';
 import { createRecordingSink } from './recording-sink.js';
-import { findUnfinished } from './recovery.js';
+import { findUnfinished, setAside } from './recovery.js';
 import { isUnfinishedRaw, isVideoFile } from './safe-path.js';
 
 async function checkFolder(folder) {
@@ -41,8 +41,10 @@ export function registerRecordingIpc() {
     return trackFinalize(finalizeRecording({ ...raw, expectedSec }));
   });
   ipcMain.handle('rec:check-folder', (_e, folder) => checkFolder(folder));
+  ipcMain.handle('rec:abort', (_e, id) => sink.abort(id));
   ipcMain.handle('rec:list-unfinished', (_e, folder) => findUnfinished(folder));
   ipcMain.handle('rec:recover', (_e, rawPath) => recover(rawPath));
+  ipcMain.handle('rec:set-aside', (_e, rawPath) => (isUnfinishedRaw(rawPath) ? setAside(rawPath) : null));
   ipcMain.handle('files:choose-folder', (event) => chooseFolder(event));
   ipcMain.handle('files:show', (_e, file) => {
     if (isVideoFile(file)) shell.showItemInFolder(file);

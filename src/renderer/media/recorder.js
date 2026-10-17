@@ -5,7 +5,11 @@ const TIMESLICE_MS = 1000;
 const VIDEO_BPS = 12_000_000;
 const AUDIO_BPS = 192_000;
 
-export function createRecorder({ videoTrack, audioTrack, type, api, folder, onWriteError }) {
+/**
+ * onWriteError: a chunk couldn't be written (disk full…).
+ * onRecorderError: the recorder broke or stopped by itself mid-take.
+ */
+export function createRecorder({ videoTrack, audioTrack, type, api, folder, onWriteError, onRecorderError }) {
   const stream = new MediaStream([videoTrack, audioTrack].filter(Boolean));
   const recorder = new MediaRecorder(stream, {
     mimeType: type.mimeType,
@@ -15,6 +19,7 @@ export function createRecorder({ videoTrack, audioTrack, type, api, folder, onWr
   });
   let id = null;
   let startedAt = 0;
+  let stopping = false;
   let writeError = null;
   let chain = Promise.resolve(); // appends run in order, one at a time
 
@@ -31,19 +36,33 @@ export function createRecorder({ videoTrack, audioTrack, type, api, folder, onWr
       });
   };
 
+  function startRecorder() {
+    return new Promise((resolve, reject) => {
+      recorder.onstart = resolve;
+      recorder.onerror = (e) => reject(e.error ?? new Error('The recorder failed to start.'));
+      recorder.start(TIMESLICE_MS);
+    });
+  }
+
   return {
     async start() {
       ({ id } = await api.begin(folder, type.ext));
-      await new Promise((resolve, reject) => {
-        recorder.onstart = resolve;
-        recorder.onerror = (e) => reject(e.error ?? new Error('The recorder failed to start.'));
-        recorder.start(TIMESLICE_MS);
-      });
+      try {
+        await startRecorder();
+      } catch (err) {
+        await api.abort(id).catch(() => {}); // close and remove the empty raw file
+        throw err;
+      }
       startedAt = performance.now();
+      recorder.onerror = (e) => onRecorderError?.(e.error ?? new Error('The recorder stopped working.'));
+      recorder.onstop = () => {
+        if (!stopping) onRecorderError?.(new Error('The recorder stopped by itself.'));
+      };
     },
     elapsedMs: () => (startedAt ? performance.now() - startedAt : 0),
     /** Stops, waits for the last chunk to reach disk, then tidies the file. */
     async stop() {
+      stopping = true;
       const elapsedSec = (performance.now() - startedAt) / 1000;
       if (recorder.state !== 'inactive') {
         await new Promise((resolve) => {

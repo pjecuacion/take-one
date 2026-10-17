@@ -1,8 +1,9 @@
 /*
  * Purpose: keyboard shortcuts for overlays (R12).
  * Expected: Delete/Backspace remove; arrows nudge 1 px (Shift 10); Ctrl+Z undo; Ctrl+Y and
- *   Ctrl+Shift+Z redo; Ctrl+D duplicate; Esc deselect; keys typed in a text box are left alone.
- * Related bug/lesson: none.
+ *   Ctrl+Shift+Z redo; Ctrl+D duplicate; Esc deselect; keys typed in a text box are left alone,
+ *   but sliders, checkboxes and colour pickers don't block shortcuts.
+ * Related bug/lesson: BUG-006.
  * Preconditions: none (pure functions).
  */
 import { expect, it } from 'vitest';
@@ -27,6 +28,16 @@ it('undo, redo, duplicate', () => {
 it('Esc deselects', () => expect(k('Escape')).toEqual({ type: 'deselect' }));
 it('typing in a text box is left alone', () => {
   expect(k('Delete', { targetTag: 'TEXTAREA' })).toBeNull();
-  expect(k('z', { ctrlKey: true, targetTag: 'INPUT' })).toBeNull();
+  expect(k('z', { ctrlKey: true, targetTag: 'INPUT', targetType: 'text' })).toBeNull();
+  expect(k('Delete', { targetTag: 'SELECT' })).toBeNull();
+});
+it('shortcuts still work after touching a slider, checkbox or colour (BUG-006)', () => {
+  expect(k('z', { ctrlKey: true, targetTag: 'INPUT', targetType: 'range' })).toEqual({ type: 'undo' });
+  expect(k('Delete', { targetTag: 'INPUT', targetType: 'checkbox' })).toEqual({ type: 'remove' });
+  expect(k('Escape', { targetTag: 'INPUT', targetType: 'color' })).toEqual({ type: 'deselect' });
+  expect(k('ArrowLeft', { targetTag: 'INPUT', targetType: 'checkbox' })).toEqual({ type: 'nudge', dx: -1, dy: 0 });
+});
+it('arrow keys on a slider move the slider, not the overlay', () => {
+  expect(k('ArrowLeft', { targetTag: 'INPUT', targetType: 'range' })).toBeNull();
 });
 it('other keys do nothing', () => expect(k('a')).toBeNull());

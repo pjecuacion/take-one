@@ -1,37 +1,35 @@
 // Holds the window open on close until the page has saved its settings and any running take.
-import { app, ipcMain } from 'electron';
-import { waitForFinalizes } from './finalize-jobs.js';
+import { ipcMain } from 'electron';
 
 const NO_ANSWER_MS = 5_000; // the page didn't acknowledge: close anyway
+const SAVE_LIMIT_MS = 10 * 60_000; // the page acknowledged but never finished: close anyway
 
 export function guardClose(win) {
   let allowed = false;
-  let noAnswerTimer = null;
+  let timer = null;
 
   const closeNow = () => {
     allowed = true;
-    clearTimeout(noAnswerTimer);
+    clearTimeout(timer);
     if (!win.isDestroyed()) win.close();
   };
+  const fromThisWindow = (event) => !win.isDestroyed() && event.sender === win.webContents;
 
   ipcMain.on('app:close-ack', (event) => {
-    if (event.sender === win.webContents) clearTimeout(noAnswerTimer);
+    if (!fromThisWindow(event)) return;
+    clearTimeout(timer);
+    timer = setTimeout(closeNow, SAVE_LIMIT_MS);
   });
   ipcMain.on('app:ready-to-quit', (event) => {
-    if (event.sender === win.webContents) closeNow();
+    if (fromThisWindow(event)) closeNow();
   });
   win.webContents.on('render-process-gone', () => { allowed = true; });
 
   win.on('close', (event) => {
     if (allowed) return;
     event.preventDefault();
-    if (noAnswerTimer) return; // already asked
+    if (timer) return; // already asked; waiting for the page
     win.webContents.send('app:closing');
-    noAnswerTimer = setTimeout(closeNow, NO_ANSWER_MS);
-  });
-
-  win.on('closed', async () => {
-    await waitForFinalizes();
-    app.quit();
+    timer = setTimeout(closeNow, NO_ANSWER_MS);
   });
 }

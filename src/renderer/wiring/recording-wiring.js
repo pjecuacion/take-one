@@ -25,7 +25,7 @@ export function wireRecording({ state, session, compositor, onLock }) {
   window.addEventListener('keydown', (event) => {
     if (event.key === 'F9') {
       event.preventDefault();
-      controller.press();
+      if (!event.repeat) controller.press(); // holding F9 must not start and stop takes
     } else if (event.key === 'Escape' && controller.phase() === 'countdown') {
       event.preventDefault();
       event.stopImmediatePropagation();

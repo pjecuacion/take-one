@@ -10,6 +10,7 @@ const UNPLUGGED = {
   mic: 'Your microphone was unplugged. We saved what was recorded.',
 };
 const DISK_PROBLEM = "Your disk is full or can't be written. We kept what was recorded.";
+const RECORDER_PROBLEM = 'Recording stopped unexpectedly. We saved what was recorded.';
 
 export function createRecordingController({ state, session, compositor, recordingType, bar, onLock, chooseFolder }) {
   const api = window.takeOne.recording;
@@ -69,10 +70,12 @@ export function createRecordingController({ state, session, compositor, recordin
         api,
         folder: state.get().outputFolder,
         onWriteError: () => dispatch({ type: 'failed', message: DISK_PROBLEM }),
+        onRecorderError: () => dispatch({ type: 'failed', message: RECORDER_PROBLEM }),
       });
       watchTracks();
       await recorder.start();
-      timer = setInterval(() => bar.setElapsed(formatElapsed(recorder.elapsedMs())), 250);
+      const live = recorder;
+      timer = setInterval(() => bar.setElapsed(formatElapsed(live.elapsedMs())), 250);
     } catch (err) {
       stopWatching();
       recorder = null;
@@ -82,9 +85,10 @@ export function createRecordingController({ state, session, compositor, recordin
   }
 
   async function stopRecording() {
-    clearInterval(timer);
     stopWatching();
-    await starting;
+    await starting; // Stop can arrive while the recorder is still starting
+    clearInterval(timer); // only now does the timer exist
+    timer = null;
     if (!recorder) return; // it never started; start-failed already went back to idle
     const result = await recorder.stop().catch((err) => ({ ok: false, reason: err.message }));
     recorder = null;

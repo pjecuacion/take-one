@@ -5,6 +5,7 @@ import { applyPathOverrides, applySwitches, imagesDir, SRC_DIR } from './paths.j
 import { handleAppProtocol, registerAppScheme } from './protocol.js';
 import { registerIpc } from './ipc.js';
 import { guardClose } from './close-guard.js';
+import { waitForFinalizes } from './finalize-jobs.js';
 
 let mainWindow = null;
 
@@ -60,5 +61,11 @@ if (!app.requestSingleInstanceLock()) {
   applySwitches(app);
   registerAppScheme();
   app.on('second-instance', focusMainWindow);
+  // With this listener Electron doesn't quit by itself, so a tidy-up (e.g. a recovery started
+  // just before closing) can finish writing its MP4 first.
+  app.on('window-all-closed', async () => {
+    await waitForFinalizes();
+    app.quit();
+  });
   app.whenReady().then(start);
 }

@@ -6,7 +6,7 @@
  */
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { isUnfinishedRaw, isVideoFile, resolveInside } from '../../src/main/safe-path.js';
+import { isUnfinishedRaw, isVideoFile, resolveAppUrl, resolveInside } from '../../src/main/safe-path.js';
 
 describe('resolveInside', () => {
   it('resolves a file inside the root', () => {
@@ -14,6 +14,25 @@ describe('resolveInside', () => {
   });
   it('refuses to escape the root', () => expect(resolveInside('C:/root', '../secret.txt')).toBeNull());
   it('refuses the root itself', () => expect(resolveInside('C:/root', '')).toBeNull());
+});
+
+describe('resolveAppUrl', () => {
+  const roots = { srcDir: 'C:/app/src', imagesDir: 'C:/data/overlay-images' };
+  it('maps each area to its folder', () => {
+    expect(resolveAppUrl('take-one', 'renderer/app.js', roots)).toBe(path.resolve('C:/app/src/renderer/app.js'));
+    expect(resolveAppUrl('take-one', 'images/a.png', roots)).toBe(path.resolve('C:/data/overlay-images/a.png'));
+    expect(resolveAppUrl('take-one', 'models/face.tflite', roots)).toBe(path.resolve('C:/app/assets/models/face.tflite'));
+    expect(resolveAppUrl('take-one', 'vendor/mediapipe/wasm/x.wasm', roots))
+      .toBe(path.resolve('C:/app/node_modules/@mediapipe/tasks-vision/wasm/x.wasm'));
+  });
+  it('an area cannot reach another source folder', () => {
+    expect(resolveAppUrl('take-one', 'renderer/../main/main.js', roots)).toBeNull();
+    expect(resolveAppUrl('take-one', 'shared/../preload/preload.cjs', roots)).toBeNull();
+  });
+  it('unknown areas and hosts get nothing', () => {
+    expect(resolveAppUrl('take-one', 'main/main.js', roots)).toBeNull();
+    expect(resolveAppUrl('images', 'a.png', roots)).toBeNull();
+  });
 });
 
 describe('file name checks', () => {

@@ -19,3 +19,12 @@ export async function findUnfinished(folder) {
   }
   return found.sort((a, b) => a.time - b.time).map((f) => f.full);
 }
+
+/** Move an unfinished raw file into .unfinished\set-aside so it's no longer offered (BUG-011). */
+export async function setAside(rawPath) {
+  const dir = path.join(path.dirname(rawPath), 'set-aside');
+  await fs.mkdir(dir, { recursive: true });
+  const target = path.join(dir, path.basename(rawPath));
+  await fs.rename(rawPath, target);
+  return target;
+}

@@ -13,9 +13,11 @@ contextBridge.exposeInMainWorld('takeOne', {
     begin: (folder, ext) => invoke('rec:begin', folder, ext),
     append: (id, bytes) => invoke('rec:append', id, bytes),
     finish: (id, expectedSec) => invoke('rec:finish', id, expectedSec),
+    abort: (id) => invoke('rec:abort', id),
     checkFolder: (folder) => invoke('rec:check-folder', folder),
     listUnfinished: (folder) => invoke('rec:list-unfinished', folder),
     recover: (rawPath) => invoke('rec:recover', rawPath),
+    setAside: (rawPath) => invoke('rec:set-aside', rawPath),
   },
   files: {
     chooseFolder: () => invoke('files:choose-folder'),

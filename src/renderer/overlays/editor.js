@@ -52,7 +52,9 @@ export function attachEditor(editCanvas, { actions, getScene }) {
   }
 
   function onKey(e) {
-    const command = keyToCommand({ key: e.key, ctrlKey: e.ctrlKey, shiftKey: e.shiftKey, targetTag: e.target.tagName });
+    const command = keyToCommand({
+      key: e.key, ctrlKey: e.ctrlKey, shiftKey: e.shiftKey, targetTag: e.target.tagName, targetType: e.target.type,
+    });
     if (!command) return;
     const selected = actions.selected();
     const needsSelection = !['undo', 'redo'].includes(command.type);

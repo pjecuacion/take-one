@@ -41,5 +41,13 @@ export function createRecordingSink(now = () => new Date()) {
       await handle.close();
       return { rawPath, folder, base };
     },
+
+    /** The recorder never started: close and remove the empty raw file (BUG-012). */
+    async abort(id) {
+      const { handle, rawPath } = entry(id);
+      open.delete(id);
+      await handle.close().catch(() => {});
+      await fs.rm(rawPath, { force: true }).catch(() => {});
+    },
   };
 }

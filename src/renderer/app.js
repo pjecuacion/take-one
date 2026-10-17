@@ -1,5 +1,6 @@
 // Entry point: loads settings, then wires the preview, overlays, devices and recording together.
 import { createState } from './state.js';
+import { closeSafely } from './app-closing.js';
 import { createCompositor } from './media/compositor.js';
 import { sceneFromSettings } from './scene/draw-scene.js';
 import { createOverlayDrawer } from './scene/draw-overlay.js';
@@ -48,11 +49,7 @@ async function boot() {
     },
   });
 
-  api.app.onClosing(async () => {
-    await controller.stopAndWait();
-    await state.flush();
-    api.app.readyToQuit();
-  });
+  api.app.onClosing(() => closeSafely([() => controller.stopAndWait(), () => state.flush()], api.app.readyToQuit));
 
   compositor.start(null);
   await media.start();

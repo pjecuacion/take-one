@@ -10,7 +10,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { beforeEach, expect, it } from 'vitest';
-import { finalizeRecording } from '../../src/main/finalize.js';
+import { finalizeRecording, removeRaw } from '../../src/main/finalize.js';
 import { makeClip } from './helpers/clips.js';
 import { probeVideo } from './helpers/probe.js';
 
@@ -54,6 +54,11 @@ it('junk raw → raw kept', async () => {
   const result = await finalizeRecording({ rawPath, folder, base: 'e', expectedSec: 3 });
   expect(result).toMatchObject({ ok: false, rawPath });
   expect(existsSync(rawPath)).toBe(true);
+});
+it('a raw file that cannot be deleted does not turn a good take into an error (BUG-009)', async () => {
+  const locked = async () => { const err = new Error('EPERM'); err.code = 'EPERM'; throw err; };
+  expect(await removeRaw('C:/nowhere/x.raw.webm', locked)).toBe(false);
+  expect(await removeRaw(path.join(folder, 'missing.raw.webm'))).toBe(true);
 });
 it('a name clash gets " (2)"', async () => {
   await fs.writeFile(path.join(folder, 'f.mp4'), 'an older take');

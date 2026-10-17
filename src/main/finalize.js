@@ -32,9 +32,20 @@ export async function finalizeRecording({ rawPath, folder, base, expectedSec = n
     : `ffmpeg couldn't tidy the file: ${lastLine(stderr)}`;
 
   if (reason) {
-    await fs.rm(file, { force: true });
+    await fs.rm(file, { force: true }).catch(() => {});
     return { ok: false, rawPath, reason };
   }
-  await fs.rm(rawPath, { force: true });
+  // The MP4 is good. If the raw can't be deleted (e.g. antivirus holds it), that's not a failure:
+  // it just stays in .unfinished and can be set aside later (BUG-009).
+  await removeRaw(rawPath);
   return { ok: true, file };
+}
+
+export async function removeRaw(rawPath, rm = fs.rm) {
+  try {
+    await rm(rawPath, { force: true, maxRetries: 5, retryDelay: 200 });
+    return true;
+  } catch {
+    return false;
+  }
 }
