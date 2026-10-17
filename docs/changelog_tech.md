@@ -1,5 +1,70 @@
 # Changelog (technical)
 
+## [0.3.0] - 2026-10-17
+
+### Files
+- **Main:**
+  - new `src/main/screen-capture.js`: `screen:list-sources`, `screen:choose`,
+    `app:hide-from-capture`, and a `setDisplayMediaRequestHandler` that answers with the chosen
+    source plus `audio: 'loopback'` when computer sound is on
+  - new `src/main/source-list.js`: `toSourceList()` (screens first, own windows dropped)
+  - `main.js`: permission `display-capture`; registers screen capture
+  - `prompter-window.js`: a new teleprompter window follows the content-protection state
+  - `paths.js`: two fake cameras (`device-count=2`), `usesFakeScreen()`, `TAKEONE_REAL_SCREEN`
+- **Preload:** `screen.list()`, `screen.choose(id, sound)`, `app.hideFromCapture(on)`.
+- **Shared:** new `settings-source.js` (`SOURCES`, `SCREEN_BUBBLE_PLACES`, `defaultScreen`,
+  `normalizeSource`, `normalizeScreen`); `settings-schema.js` adds `source`, `screen`,
+  `screenBubblePlace`; `settings-look.js` `normalizePlace(v, default)`.
+- **Renderer, media:**
+  - new `screen-session.js`, `audio-mix.js`
+  - `compositor.js` rewritten: `setCamera(track)` / `setScreen(track)`. Camera mode is paced by
+    the camera; with a screen, a 30 fps `setInterval` draws the newest screen and camera frames
+    (one of each is kept, older ones closed); otherwise a 15 fps idle preview.
+  - `media-session.js`: `setCameraWanted(on)`; a camera picked while it's off is remembered only
+  - `auto-framer.js` uses `bubbleLayout`
+- **Renderer, scene:** new `bubble-layout.js`, `screen-painter.js`; `draw-scene.js` takes
+  `{ camera, screen }` frames; `bubble.js` and `camera-painter.js` follow the source.
+- **Renderer, UI and wiring:** new `ui/source-panel.js`, `ui/screen-picker.js`,
+  `wiring/source-wiring.js`; `recording/controller.js` (preflight per source, screen-ended
+  message, `chooseScreen`), `take-messages.js` (`showNoScreen`), `recording-wiring.js`,
+  `media-wiring.js`, `overlays/actions.js`, `app.js` (`liveTracks`), `index.html`, `styles.css`.
+- **Review fixes and the warm-up:**
+  - new `src/renderer/recording/preflight.js` (`preflight`, `sourceReady`) and `track-watch.js`
+    (`watchTracks`), moved out of `controller.js`
+  - new `src/renderer/media/encoder-warmup.js`; `recorder.js` exports `recorderOptions(type)`
+  - `src/shared/settings-source.js` `isScreenSource()`, used by `bubble-layout.js`,
+    `draw-scene.js`, `source-panel.js`, `look-panel.js`, `app.js` and the record checks
+  - `source-wiring.js` rewritten: newest request wins, a lock during takes, `settled()`
+  - `look-panel.js` + `index.html`: bubble settings follow `bubbleLayout()`; `#bubble-around-rows`,
+    `#bubble-shape-hint`
+  - `audio-mix.js`: `set({ mic, computer })`, computer sound at `COMPUTER_LEVEL = 0.5`
+  - `main/source-list.js`: `displayMediaAnswer()`; own windows dropped by id
+- **Tests:** new `tests/unit/screen-layout.test.js`, `tests/unit/screen-sources.test.js`,
+  `tests/unit/audio-mix.test.js`, `tests/integration/screen.e2e.test.js`,
+  `tests/bugs/BUG-024`…`BUG-031`, `tests/regression/LESSON-004-recorder-ignores-frame-timestamps.e2e.test.js`;
+  `tests/unit/draw-scene.test.js` updated. Helpers: `largestFrameGap()` and `frameTimes()` in
+  `tests/integration/helpers/probe.js`; `startTake()` waits for the encoder warm-up.
+
+### Fixed
+- Before release, from the whole-branch review: BUG-024 (screen could change mid-take), BUG-025
+  (quick source switches), BUG-026 (lost during the countdown), BUG-027 (same screen again),
+  BUG-028 (bubble settings in the screen modes), BUG-029 (display-media handler never answered on
+  error), BUG-030 (own windows matched by title).
+- BUG-031 (since 0.1.0): the first take after start dropped about 0.7 s of frames while the H.264
+  encoder started; a warm-up recording at startup takes that hit instead.
+
+### API
+- `window.takeOne.screen.list(options)` returns `[{ id, name, kind: 'screen' | 'window', thumbnail }]`
+  (`{ thumbnails: false }` skips the thumbnails);
+  `screen.choose(id, sound)`; `app.hideFromCapture(on)`.
+- New IPC channels: `screen:list-sources`, `screen:choose`, `app:hide-from-capture`.
+- Compositor: `start(track)` is replaced by `setCamera(track)` and `setScreen(track)`.
+- `drawScene(ctx, frames, scene, painters, timeMs)` takes `frames = { camera, screen }`.
+
+### Migration
+- None needed. 0.2.x settings files gain `source: 'camera'`, `screen` and `screenBubblePlace`
+  with defaults when loaded.
+
 ## [0.2.0] - 2026-10-17
 
 ### Files

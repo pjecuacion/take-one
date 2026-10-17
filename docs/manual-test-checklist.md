@@ -22,3 +22,13 @@ Write Pass/Fail and a note. Anything that fails becomes a bug in `docs/bugs/` wi
 | 15 | Camera bubble | Choose Circle with a laser ring, drag and resize the bubble, record 10 s. The bubble and the ring are in the file, the blue selection box isn't. Try Auto-frame with the bubble. | | |
 | 16 | Teleprompter under the webcam | Press F8, put the window right under your webcam, paste a script, press F9. It scrolls at a speed you can read; ↑/↓ adjust it; it stops when you stop. Your eyes look close to the lens in the video. | | |
 | 17 | 1:1 and 4:5 takes | Record 5 s in each. The files are 1080×1080 and 1080×1350 and look right on your phone. | | |
+| 18 | Record a whole screen (0.3.0) | Choose **Screen + camera** → your main screen. Record 30 s while you scroll a web page and move windows. The MP4 is 1920×1080 and smooth, the bubble is bottom-right, and Take One itself is not in the video. | | |
+| 19 | Record one window | Choose a browser window instead. Record while another window partly covers it. Only that window is in the video. Then close it mid-take: "The screen or window you were recording went away", and the take is saved. | | |
+| 20 | Computer sound + mic | With headphones on, play a YouTube video and talk over it. Both your voice and the video's sound are in the MP4 and in sync. Untick **Include computer sound** and record again: only your voice. | | |
+| 21 | Teleprompter over the screen | In Screen + camera, press F8 and put the teleprompter over the screen you're recording. Record 10 s. The teleprompter is not in the video. | | |
+| 22 | 9:16 screen layout | Switch to 9:16 in Screen + camera. The screen sits at the top and the bubble below it. Record 10 s: the file is 1080×1920. | | |
+| 23 | Screen only | Choose **Screen only**: your webcam's light goes out. Record 10 s: no bubble, smooth picture. Switch back to Camera: the light comes back on. | | |
+| 24 | Dim room | In a dim room, record 30 s in Screen + camera while scrolling. The screen part stays smooth even if your camera looks a bit slower. | | |
+| 25 | Headphones plugged in mid-take | In Screen + camera with computer sound on, play music through your speakers and start recording. After 10 s plug in (or switch to) headphones. Is the music still in the video after the switch? If not, tell Claude. | | |
+| 26 | First take after opening | Open Take One, wait 3 seconds, record 5 s while waving. Play it: no freeze near the start. | | |
+| 27 | Unplug the camera in Screen + camera | Record in Screen + camera and pull the webcam's USB cable. The message says the screen is still recording; the take keeps going without the bubble. Plug it back in after Stop: the bubble returns. | | |

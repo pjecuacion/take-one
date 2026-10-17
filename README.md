@@ -7,6 +7,15 @@ MP4 that's ready to post or edit.
 ## What it does
 - **Camera and mic:** pick them from dropdowns. A live level bar shows your mic is working.
   Sound is natural (no "video call" filters); there's a *Reduce background noise* switch.
+- **Record your screen too:** choose **Camera**, **Screen + camera** or **Screen only** at the top.
+  - Pick a whole screen or one window from a list with little previews.
+  - **Computer sound** (what you hear) is recorded together with your mic, at half level so your
+    voice stays on top. Untick it if you don't want it. Wear headphones, or your mic also picks up
+    the speakers.
+  - Your camera becomes a bubble you drag and resize. Backgrounds, the laser ring and all overlays
+    still work. In 9:16 the screen sits at the top so your face fits below.
+  - Take One hides its own windows from the recording, so the teleprompter can sit over the screen.
+  - Screen recordings are 1080p and a steady 30 fps.
 - **Picture:** 16:9 (YouTube), 9:16 (Shorts/TikTok/Reels), 1:1 (square posts) or 4:5 (Instagram/X
   feed), plus mirror, zoom and position.
 - **Auto-frame:** the picture follows your face (works offline).
@@ -39,7 +48,7 @@ MP4 that's ready to post or edit.
   - A crash or closed window still leaves your take; the app offers to recover it next time.
 
 ## Install
-Run `dist\Take One Setup <version>.exe` (for example `Take One Setup 0.1.1.exe`). It installs just for you (no admin) and adds a desktop and
+Run `dist\Take One Setup <version>.exe` (for example `Take One Setup 0.3.0.exe`). It installs just for you (no admin) and adds a desktop and
 Start-menu shortcut. Windows may show a blue "Windows protected your PC" box because the app
 isn't signed: click **More info → Run anyway**.
 
@@ -64,6 +73,12 @@ node scripts/make-icon.js   # redraw build/icon.png
 - **"Windows is blocking the camera/microphone":** press *Open settings* and allow desktop apps.
 - **A take couldn't be finished:** the raw recording is kept in `<save folder>\.unfinished\`.
   The app offers to recover it at the next start.
+- **"The screen or window you were recording went away":** the window was closed (or the screen
+  unplugged). Your take is saved; choose what to record again.
+- **The window I'm recording froze or went black in the video:** it was probably minimised.
+  Windows can't capture a minimised window, so keep it open, or record the whole screen instead.
+- **A window shows up black:** some apps (often video players) block capture. Record the whole
+  screen instead.
 
 ## Credits
 - Video tidy-up: [FFmpeg](https://ffmpeg.org) via `ffmpeg-static` (GPL build; fine for personal use).

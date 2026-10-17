@@ -1,5 +1,31 @@
 # Changelog (plain English)
 
+## [0.3.0] - 2026-10-17
+
+### Added
+- **Record your screen:** choose **Camera**, **Screen + camera** or **Screen only** at the top of
+  the sidebar.
+  - Pick a whole screen or one window from a list with little previews. Take One remembers it.
+  - Your camera becomes a bubble you drag and resize over the screen. Backgrounds, the laser ring,
+    auto-frame and all overlays still work.
+  - In 9:16 and 4:5 the screen sits at the top, so your face fits below. A "gap colour" fills the
+    space around the screen.
+- **Computer sound:** what you hear is recorded together with your mic, at half level so your voice
+  stays on top. It's on by default; untick it to leave it out. A tip reminds you to wear headphones.
+- Take One **hides its own windows** from screen recordings, so the teleprompter can sit right
+  over the screen you're recording.
+- Screen recordings are **1080p and a steady 30 fps**, even when the screen doesn't change or your
+  webcam slows down in a dim room.
+- **Screen only** turns your camera off (its light goes out) until you switch back.
+- If the window you're recording is closed mid-take, the take is **saved** and you're told why.
+  If your camera is unplugged during a Screen + camera take, the screen keeps recording without
+  the bubble.
+- While you record, the screen choice is locked, like the camera and mic.
+
+### Fixed
+- The **first take after opening Take One** no longer freezes for about 0.7 s near the start. This
+  was there since 0.1.0 (BUG-031).
+
 ## [0.2.0] - 2026-10-17
 
 ### Added
