@@ -284,3 +284,78 @@ Integration tests record in real time, so each takes a few seconds. Unit tests m
 - `MediaStreamTrackProcessor` may be missing. The fallback in 3.2 covers that; Task 2 decides.
 - The fake camera isn't a real camera. The manual checklist covers the gap.
 - ffmpeg-static is a GPL build. That's fine for personal use; switch to an LGPL build before ever selling the app.
+
+## 6. Version 0.2.0 — shapes, backgrounds, teleprompter (agreed 2026-10-17)
+
+### 6.1 Requirements
+- **R34** Two more picture shapes:
+  - **1:1** (1080×1080)
+  - **4:5** (1080×1350)
+
+  Each shape keeps its own overlays and its own camera-bubble position.
+- **R35** Background, like Teams: **None · Blur · Picture · Colour · Green screen**.
+  - Any choice except None cuts you out of your room live, with MediaPipe's selfie segmenter
+    bundled with the app (offline). Edges are about Teams quality.
+  - Blur has a strength slider. Picture uses any PNG/JPG/WebP, copied into the app folder like
+    overlay images. Green screen is pure #00FF00, for one-click Chroma key in CapCut.
+- **R36** Camera shape: **Full · Circle · Rounded square**.
+  - Circle or rounded makes the camera a bubble. It is dragged and resized on the preview like an
+    overlay, always staying 1:1.
+  - Around the bubble: **Colour · Picture · Blurred camera**.
+  - Border: **None · Line** (colour, width) **· Laser ring** (rainbow / neon / sweep). The border
+    moves with the bubble.
+  - Background and shape combine: for example circle + Picture shows you cut out, in a circle, on
+    the picture.
+- **R37** The Laser frame overlay gets a **Rectangle / Circle** shape option.
+- **R38** Teleprompter, in a floating always-on-top window:
+  - **F8** or the Teleprompter button opens and closes it.
+  - Paste the script, or open a .txt/.md file.
+  - Big text with a reading line, plus speed 1–10, text size, see-through (40–100%) and mirror
+    (for teleprompter glass).
+  - Keys: **Space** play/pause, **↑/↓** speed, **Home** back to the start.
+  - It **starts scrolling when a take starts** (after the 3-2-1) and pauses at Stop.
+  - It remembers the script, its settings and the window position.
+  - It is never in the recording, and it closes with the main window.
+- **R39** If the person cut-out can't start, the app says so, sets Background back to None and
+  disables the background options (like auto-frame).
+- **R40** With a background effect on, the preview and recording keep up with a 1080p30 camera
+  on a typical PC. The cut-out runs on a 256×144 copy of each frame.
+
+**Not in 0.2.0:**
+- see-through video files
+- a virtual camera for other apps
+- moving (video) backgrounds
+- perfect hair edges
+
+**Next round** (picked by Prince): screen + camera, saved layouts, touch-up, auto-captions.
+
+### 6.2 Design
+- **Camera painter** (`scene/camera-painter.js`). Each frame it draws in this order:
+  1. the fill around the bubble (only when the shape isn't Full)
+  2. inside the camera box: the backdrop (when Background isn't None), then you
+  3. the border
+
+  "You" is the camera crop masked by the person mask; with Background None it's the plain camera
+  crop. Mirror flips the camera and blurred-camera layers only, never pictures or colours.
+- **Person mask** (`scene/person-mask.js`, `media/segmenter.js`):
+  - The segmenter runs synchronously on a 256×144 copy of each camera frame, before that frame is
+    drawn, so the cut-out never lags behind the picture.
+  - Confidence → alpha with smoothstep(0.3, 0.7), blended 50/50 with the previous frame to stop
+    flicker.
+  - The mask is drawn scaled up with smoothing, which gives soft edges.
+- **MediaPipe** is loaded once (`media/mediapipe.js`), shared by auto-frame and the cut-out.
+- **The camera bubble** is a pseudo-item with id `camera` in the editor:
+  - Selecting, dragging, resizing and nudging go through the overlay actions.
+  - Its position lives per format in `bubblePlace`, its look in `bubble`.
+  - It is drawn behind every overlay.
+- **Teleprompter:**
+  - A second window: frameless, always on top, resizable. It has its own page
+    (`renderer/prompter/`) and its own small preload.
+  - The main window tells it when a take starts and stops, through main (`prompter:recording`).
+  - Settings live in `prompter.json` (written by the page) and `prompter-window.json` (window
+    position, written by main), so the two never race.
+- **New settings:**
+  - `format` also allows `square` and `feed`; `overlays` gets matching lists.
+  - `background` = `{ mode, blur, picture, colour }`
+  - `bubble` = `{ shape, around, aroundColour, aroundPicture, border, borderColour, borderWidth, laserStyle }`
+  - `bubblePlace[format]` = `{ cx, cy, size }`, as fractions of the frame
