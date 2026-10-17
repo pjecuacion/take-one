@@ -45,25 +45,49 @@ Branch `change/v0.4-calm-autoframe`. Plans for earlier rounds are in `docs/tasks
 
 ## Tasks
 ### Task 1: Follow maths (R50)
-- [ ] `scene/auto-frame.js`: `panScale(src, out, zoom)`; `smoothToward` goes away.
-- [ ] New `scene/follow.js`: `FOLLOW_STYLES`, `startFollow()`,
+- [x] `scene/auto-frame.js`: `panScale(src, out, zoom)`; `smoothToward` goes away.
+- [x] New `scene/follow.js`: `FOLLOW_STYLES`, `startFollow()`,
   `followStep(state, target, scale, dtSec, style)`.
-- [ ] `media/auto-framer.js` uses them with the style from the settings.
-- [ ] Unit and bug tests (the bug test must fail first), then commit
+- [x] `media/auto-framer.js` uses them with the style from the settings.
+- [x] Unit and bug tests (the bug test must fail first), then commit
   `fix: calm auto-frame with a comfort zone (BUG-032)`.
 
 ### Task 2: Follow setting (R51)
-- [ ] `settings-schema.js`: `autoFrameFollow: 'calm'` (`calm` / `normal` / `quick`, repaired when
+- [x] `settings-schema.js`: `autoFrameFollow: 'calm'` (`calm` / `normal` / `quick`, repaired when
   unknown).
-- [ ] `index.html` and `ui/picture-panel.js`: the Follow row with three buttons.
-- [ ] Unit test for the setting's repair, the end-to-end test, then commit
+- [x] `index.html` and `ui/picture-panel.js`: the Follow row with three buttons.
+- [x] Unit test for the setting's repair, the end-to-end test, then commit
   `feat: Follow setting for auto-frame (Calm / Normal / Quick)`.
 
 ### Task 3: Release 0.4.0
-- [ ] Docs: requirements section 8, README, changelogs, BUG-032, checklist row 8.
-- [ ] Version 0.4.0, every test, installer. Upgrade the installed app once Take One is closed (Prince
+- [x] Docs: requirements section 8, README, changelogs, BUG-032, checklist row 8.
+- [x] Version 0.4.0, every test, installer. Upgrade the installed app once Take One is closed (Prince
   is testing it right now). Packaged checks.
-- [ ] Tag `v0.4.0` locally and merge into `main` locally. Ask before pushing. Board card. Review below.
+- [x] Tag `v0.4.0` locally and merge into `main` locally. Ask before pushing. Board card. Review below.
 
-## Review
-*(Filled in when done.)*
+## Review (2026-10-17)
+
+**Result:** R50 and R51 are built.
+- **Calmer by default:** auto-frame now ignores the face-finder's wobble and small moves. A clear
+  move is still followed, and then the picture settles.
+- **Follow choice:** Calm / Normal / Quick sits under the Auto-frame switch, shows only while
+  auto-frame is on, and is remembered after a restart.
+- **Measured with a 15% move in 16:9:**
+  - Calm waits 0.6 s and is done at 2.5 s
+  - Normal waits 0.23 s and is done at 1.7 s
+  - Quick waits 0.1 s and is done at 1.1 s
+  - all three end within 1.5–2% of the spot, with no jolt and no overshoot
+- **Tests:** 256 unit tests and 71 end-to-end tests pass. The installed copy is 0.4.0 and passes the
+  packaged checks.
+
+**What changed from the plan:**
+- Quick and Normal stop a little short of the exact spot (about 2%). That's inside their own
+  comfort zone, so they re-centre on the next small move. The tests check that every style ends
+  inside its zone, instead of exactly on the spot.
+- Turning auto-frame off resets the follow state, so turning it back on centres your face
+  precisely.
+
+**Open items:**
+- Prince's real-face check: checklist row 8, with Calm, Normal and Quick. If Calm still feels too
+  busy, or too slow, the zone and glide numbers are in `FOLLOW_STYLES` (`scene/follow.js`).
+- Pushing `main` and the tag `v0.4.0` waits for Prince's OK.
