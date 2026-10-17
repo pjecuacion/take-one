@@ -18,7 +18,9 @@ MP4 that's ready to post or edit.
   - Screen recordings are 1080p and a steady 30 fps.
 - **Picture:** 16:9 (YouTube), 9:16 (Shorts/TikTok/Reels), 1:1 (square posts) or 4:5 (Instagram/X
   feed), plus mirror, zoom and position.
-- **Auto-frame:** the picture follows your face (works offline).
+- **Auto-frame:** the picture follows your face (works offline). It stays still while you sit
+  still or move a little, and glides over when you clearly move. **Follow** sets how eagerly:
+  Calm (the default), Normal or Quick.
 - **Background, like Teams:**
   - Your room, Blur, Picture, Colour or Green screen. Anything but "Your room" cuts you out live
     (works offline).

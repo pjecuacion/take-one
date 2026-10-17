@@ -33,3 +33,4 @@
 | [BUG-029](BUG-029.md) | A failed screen list could leave the page waiting forever | Fixed in 0.3.0 | Low | 2026-10-17 |
 | [BUG-030](BUG-030.md) | Take One's windows were left out of the picker by title | Fixed in 0.3.0 | Low | 2026-10-17 |
 | [BUG-031](BUG-031.md) | The first take after opening Take One froze for about 0.7 s | Fixed in 0.3.0 | Medium | 2026-10-17 |
+| [BUG-032](BUG-032.md) | Auto-frame moved with every small movement | Fixed in 0.4.0 | Medium | 2026-10-17 |

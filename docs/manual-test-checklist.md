@@ -12,7 +12,7 @@ Write Pass/Fail and a note. Anything that fails becomes a bug in `docs/bugs/` wi
 | 5 | Camera held by another app | Open OBS with your webcam, then start Take One. Message "Your camera is busy". Close OBS, press *Try again*. | | |
 | 6 | Windows privacy switch | Settings → Privacy → Camera → turn off desktop apps. Message "Windows is blocking the camera"; *Open settings* opens the right page. | | |
 | 7 | Crash recovery | Record 20 s, end Take One in Task Manager. Reopen: "We found an unfinished recording" → *Recover* gives a playable MP4. | | |
-| 8 | Auto-frame | Turn on Auto-frame, move left and right. The status says "Following your face" and the picture glides after you, with no shaking when you sit still. | | |
+| 8 | Auto-frame (Follow, 0.4.0) | Turn on Auto-frame and talk normally for 30 s, nodding and gesturing. On **Calm** the picture stays still. Then lean or shift well to one side: it glides over smoothly and stops. Try **Normal** and **Quick**: each follows smaller moves, sooner. The status says "Following your face". | | |
 | 9 | Laser frame and overlays in the file | Add a laser frame, text and a shape, record 5 s. They're in the MP4; the blue selection box isn't. | | |
 | 10 | Portrait take | Switch to 9:16, frame yourself with zoom and position (or auto-frame), record. The MP4 is 1080×1920. | | |
 | 11 | Covered window | Record while reading a script in another window over Take One for 30 s. The video doesn't freeze. | | |

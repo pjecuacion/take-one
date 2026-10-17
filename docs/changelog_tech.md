@@ -1,5 +1,27 @@
 # Changelog (technical)
 
+## [0.4.0] - 2026-10-17
+
+### Files
+- New `src/renderer/scene/follow.js`: `FOLLOW_STYLES`, `startFollow()`,
+  `followStep(state, target, scale, dtSec, style)` (comfort zone, steadied aim, critically damped
+  spring).
+- `src/renderer/scene/auto-frame.js`: `panScale(src, out, zoom)`; `smoothToward()` removed.
+- `src/renderer/media/auto-framer.js`: one `followStep` per camera frame with the chosen style;
+  turning auto-frame off resets the follow state.
+- `src/shared/settings-schema.js`: `AUTO_FRAME_FOLLOWS`, setting `autoFrameFollow` (default `calm`).
+- `src/renderer/index.html`, `src/renderer/ui/picture-panel.js`: the Follow row (`#autoframe-follow`,
+  `#follow-calm|normal|quick`).
+- Tests: new `tests/unit/auto-frame-follow.test.js`, `tests/bugs/BUG-032-autoframe-moves-too-much.test.js`;
+  `tests/unit/auto-frame.test.js`, `tests/unit/settings-schema.test.js` and
+  `tests/integration/autoframe.e2e.test.js` updated.
+
+### API
+- None for the page or main process. `smoothToward()` is gone (it was only used by the auto-framer).
+
+### Migration
+- None needed. 0.3.x settings files gain `autoFrameFollow: 'calm'` when loaded.
+
 ## [0.3.0] - 2026-10-17
 
 ### Files

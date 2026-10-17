@@ -1,5 +1,17 @@
 # Changelog (plain English)
 
+## [0.4.0] - 2026-10-17
+
+### Added
+- **Follow** setting for auto-frame, under the Auto-frame switch: **Calm** (the default),
+  **Normal** or **Quick**. Calm keeps the picture still unless you clearly move; Quick follows
+  small moves sooner.
+
+### Fixed
+- **Auto-frame no longer moves with every small movement.** It stays still while you sit still,
+  nod or gesture, then glides over smoothly (no jolt, no overshoot) when you clearly move
+  (BUG-032).
+
 ## [0.3.0] - 2026-10-17
 
 ### Added

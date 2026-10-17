@@ -204,6 +204,9 @@ Each file has one job, aims for 50–150 lines, and is never over 200.
 | `renderer/ui/prop-fields.js` | which settings each overlay type has, and their controls |
 | `renderer/wiring/*.js` | connect media, recording, overlays and auto-frame to the UI |
 
+**Added in 0.4.0 (calmer auto-frame, section 8):** `renderer/scene/follow.js` decides how the
+auto-frame aim follows your face (comfort zone, steady face position, smooth glide).
+
 **Added in 0.3.0 (screen + camera, section 7):**
 
 | File | Job |
@@ -458,3 +461,38 @@ Integration tests record in real time, so each takes a few seconds. Unit tests m
 - **Tests:** in test mode the picker lists a "Test screen" served by Chromium's second fake camera
   (`device-count=2`). The real `getDisplayMedia` + loopback path gets a one-off check on this PC,
   with nothing saved, plus Prince's manual checklist.
+
+## 8. Version 0.4.0 — calmer auto-frame (agreed 2026-10-17)
+Prince, testing 0.3.0: "auto frame is moving a lot. are there sensitivity settings for that?"
+There were none, and auto-frame reacted to about 7 camera pixels (BUG-032).
+
+### 8.1 Requirements
+- **R50** Auto-frame keeps the picture still while you sit still or move a little.
+  - **Comfort zone:** it re-frames only when your face is clearly off its spot, measured as a share
+    of the picture, so it behaves the same in every shape. It then glides there and stops when close.
+  - **Steady face position:** the face-finder's own wobble never moves the picture.
+  - **Smooth glide:** the motion starts gently and never overshoots.
+  - **Turning it on:** the face is centred precisely.
+- **R51** A **Follow** choice under the Auto-frame switch, shown only while it's on, and remembered:
+  - **Calm** (default): re-frames when the face is 12% of the picture off; glides in about 0.9 s.
+  - **Normal:** 7%; about 0.6 s.
+  - **Quick:** 3%; about 0.3 s.
+
+### 8.2 Design
+- `scene/follow.js`: `FOLLOW_STYLES` and `followStep(state, target, scale, dtSec, style)`, a pure
+  function. The steps are:
+  1. The aim the face wants is averaged (0.25 s half-life).
+  2. It starts moving when that aim is more than `startAt` of the picture away, and stops when
+     within 1.5%.
+  3. It moves with a critically damped spring (as in Unity's SmoothDamp).
+- `scene/auto-frame.js` `panScale()` turns pan units into shares of the picture per axis.
+- `media/auto-framer.js` runs one step per camera frame, using the chosen style. Turning auto-frame
+  off resets it, so turning it back on centres the face again.
+- New setting `autoFrameFollow` (`calm` / `normal` / `quick`; default `calm`).
+- Measured with a 15% move in 16:9:
+
+  | Style | Waits | Done at | Ends |
+  |---|---|---|---|
+  | Calm | 0.6 s | 2.5 s | 1.4% off |
+  | Normal | 0.23 s | 1.7 s | 1.5% off |
+  | Quick | 0.1 s | 1.1 s | 2.1% off |
