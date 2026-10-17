@@ -1,5 +1,6 @@
-// Draws one output frame: the camera picture, then the visible overlays on top.
+// Draws one output frame: the camera layer, then the visible overlays on top.
 import { cameraSourceRect, OUTPUT_SIZES } from './camera-fit.js';
+import { drawCrop, frameSize, viewFraming } from './draw-crop.js';
 
 /** Everything the drawing needs, taken from settings. `framing` can be overridden by auto-frame. */
 export function sceneFromSettings(settings, framing = settings.framing) {
@@ -8,27 +9,16 @@ export function sceneFromSettings(settings, framing = settings.framing) {
     framing,
     mirror: settings.mirror,
     overlays: settings.overlays[settings.format],
+    background: settings.background,
+    bubble: settings.bubble,
+    place: settings.bubblePlace[settings.format],
   };
 }
 
-function frameSize(frame) {
-  return {
-    w: frame.displayWidth ?? frame.videoWidth ?? frame.width,
-    h: frame.displayHeight ?? frame.videoHeight ?? frame.height,
-  };
-}
-
-function drawCamera(ctx, frame, { out, framing, mirror }) {
-  // Framing is what the viewer sees, so a mirrored picture pans the other way in camera pixels.
-  const view = mirror ? { ...framing, panX: -(framing.panX ?? 0) } : framing;
-  const r = cameraSourceRect(frameSize(frame), out, view);
-  ctx.save();
-  if (mirror) {
-    ctx.translate(out.w, 0);
-    ctx.scale(-1, 1);
-  }
-  ctx.drawImage(frame, r.sx, r.sy, r.sw, r.sh, 0, 0, out.w, out.h);
-  ctx.restore();
+/** The plain camera filling the frame (used when no camera painter is given). */
+export function paintPlainCamera(ctx, frame, { out, framing, mirror }) {
+  const crop = cameraSourceRect(frameSize(frame), out, viewFraming(framing, mirror));
+  drawCrop(ctx, frame, crop, 0, 0, out.w, out.h, mirror);
 }
 
 function drawNoCamera(ctx, out) {
@@ -39,14 +29,18 @@ function drawNoCamera(ctx, out) {
   ctx.fillText('No camera picture', out.w / 2, out.h / 2);
 }
 
-/** `frame` may be null (no camera yet); overlays still draw so they can be placed. */
-export function drawScene(ctx, frame, scene, drawOverlay = () => {}, timeMs = 0) {
+/**
+ * `frame` may be null (no camera yet); overlays still draw so they can be placed.
+ * painters: { camera(ctx, frame, scene, timeMs), overlay(ctx, overlay, timeMs) }.
+ */
+export function drawScene(ctx, frame, scene, painters = {}, timeMs = 0) {
+  const { camera = paintPlainCamera, overlay = () => {} } = painters;
   const { out } = scene;
   ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, out.w, out.h);
-  if (frame) drawCamera(ctx, frame, scene);
+  if (frame) camera(ctx, frame, scene, timeMs);
   else drawNoCamera(ctx, out);
-  for (const overlay of scene.overlays) {
-    if (overlay.visible) drawOverlay(ctx, overlay, timeMs);
+  for (const o of scene.overlays) {
+    if (o.visible) overlay(ctx, o, timeMs);
   }
 }

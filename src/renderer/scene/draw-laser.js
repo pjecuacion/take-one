@@ -35,8 +35,26 @@ function strokeGlow(ctx, o, colour, strength) {
   ctx.stroke();
 }
 
+/** Rectangle (rounded) or circle/ellipse outline. */
+export function laserPath(ctx, o) {
+  if (o.shape === 'circle') {
+    ctx.beginPath();
+    ctx.ellipse(o.x + o.w / 2, o.y + o.h / 2, o.w / 2, o.h / 2, 0, 0, Math.PI * 2);
+  } else {
+    roundRectPath(ctx, o.x, o.y, o.w, o.h, o.radius);
+  }
+}
+
+/** Length of the outline, so the sweep streaks have a steady size (ellipse: Ramanujan's formula). */
+export function laserPerimeter(o) {
+  if (o.shape !== 'circle') return 2 * (o.w + o.h);
+  const a = o.w / 2;
+  const b = o.h / 2;
+  return Math.PI * (3 * (a + b) - Math.sqrt((3 * a + b) * (a + 3 * b)));
+}
+
 function strokeSweep(ctx, o, phase) {
-  const perimeter = 2 * (o.w + o.h);
+  const perimeter = laserPerimeter(o);
   const streak = perimeter * 0.08;
   const base = ctx.globalAlpha;
   ctx.setLineDash([streak, perimeter / 2 - streak]);
@@ -63,7 +81,7 @@ export function drawLaser(ctx, o, timeMs) {
   const colour = o.style === 'rainbow' ? rainbow(ctx, o, phase) : o.color;
   const pulse = o.style === 'neon' ? 0.7 + 0.3 * Math.sin(phase * TAU * 2) : 1;
   ctx.lineJoin = 'round';
-  roundRectPath(ctx, o.x, o.y, o.w, o.h, o.radius);
+  laserPath(ctx, o);
   strokeGlow(ctx, o, colour, o.glow * pulse);
   if (o.style === 'sweep') strokeSweep(ctx, o, phase);
 }

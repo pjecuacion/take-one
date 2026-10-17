@@ -56,6 +56,60 @@
         <button id="framing-reset" class="link">Reset picture</button>
       </section>
 
+      <section class="panel" id="look-panel">
+        <h2>Background</h2>
+        <label class="field"><span>Behind you</span>
+          <select id="bg-mode">
+            <option value="none">Your room</option>
+            <option value="blur">Blur</option>
+            <option value="picture">Picture</option>
+            <option value="colour">Colour</option>
+            <option value="green">Green screen</option>
+          </select>
+        </label>
+        <label class="field" data-bg="blur"><span>Blur</span><input type="range" id="bg-blur" min="0" max="1" step="0.05"></label>
+        <label class="field" data-bg="colour"><span>Colour</span><input type="color" id="bg-colour"></label>
+        <div class="field" data-bg="picture"><span>Picture</span><button id="bg-picture" class="pick">Choose picture…</button></div>
+        <span class="status-line" id="bg-status" hidden></span>
+
+        <h2>Camera shape</h2>
+        <label class="field"><span>Shape</span>
+          <select id="bubble-shape">
+            <option value="full">Fill the frame</option>
+            <option value="circle">Circle</option>
+            <option value="rounded">Rounded square</option>
+          </select>
+        </label>
+        <div class="bubble-only" id="bubble-options">
+          <label class="field"><span>Around it</span>
+            <select id="bubble-around">
+              <option value="colour">Colour</option>
+              <option value="picture">Picture</option>
+              <option value="blur">Blurred camera</option>
+            </select>
+          </label>
+          <label class="field" data-around="colour"><span>Colour</span><input type="color" id="bubble-around-colour"></label>
+          <div class="field" data-around="picture"><span>Picture</span><button id="bubble-around-picture" class="pick">Choose picture…</button></div>
+          <label class="field"><span>Border</span>
+            <select id="bubble-border">
+              <option value="none">None</option>
+              <option value="line">Line</option>
+              <option value="laser">Laser ring</option>
+            </select>
+          </label>
+          <label class="field" data-border="line laser"><span>Border colour</span><input type="color" id="bubble-border-colour"></label>
+          <label class="field" data-border="line laser"><span>Border width</span><input type="range" id="bubble-border-width" min="2" max="40" step="1"></label>
+          <label class="field" data-border="laser"><span>Laser style</span>
+            <select id="bubble-laser-style">
+              <option value="rainbow">Rainbow (RGB)</option>
+              <option value="neon">Neon pulse</option>
+              <option value="sweep">Light sweep</option>
+            </select>
+          </label>
+          <p class="empty-hint">Drag the bubble on the picture to move it. Pull a corner to resize.</p>
+        </div>
+      </section>
+
       <section class="panel" id="layers-panel">
         <h2>Overlays</h2>
         <div class="add-grid">

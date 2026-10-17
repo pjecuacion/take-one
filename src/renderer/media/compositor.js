@@ -4,7 +4,8 @@ import { drawScene } from '../scene/draw-scene.js';
 
 const IDLE_FPS = 15; // preview speed when there's no camera
 
-export function createCompositor(canvas, getScene, drawOverlay, { onFrameError } = {}) {
+/** painters: { camera, overlay } — see drawScene. */
+export function createCompositor(canvas, getScene, painters, { onFrameError } = {}) {
   const ctx = canvas.getContext('2d');
   const generator = new MediaStreamTrackGenerator({ kind: 'video' });
   const writer = generator.writable.getWriter();
@@ -20,7 +21,7 @@ export function createCompositor(canvas, getScene, drawOverlay, { onFrameError }
       canvas.width = scene.out.w;
       canvas.height = scene.out.h;
     }
-    drawScene(ctx, frame, scene, drawOverlay, timeMs);
+    drawScene(ctx, frame, scene, painters, timeMs);
   }
 
   let reported = false;

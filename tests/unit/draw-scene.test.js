@@ -27,10 +27,10 @@ const scene = (changes = {}, overlays = []) => ({
 it('mirror flips the camera only', () => {
   const ctx = fakeCtx();
   const drawn = [];
-  drawScene(ctx, frame, scene({ mirror: true }, [{ id: 'a', visible: true }]), (_c, o) => {
+  drawScene(ctx, frame, scene({ mirror: true }, [{ id: 'a', visible: true }]), { overlay: (_c, o) => {
     drawn.push(o.id);
     ctx.calls.push(['overlay']);
-  });
+  } });
   const names = ctx.calls.map((c) => c[0]);
   expect(ctx.calls).toContainEqual(['translate', 1920, 0]);
   expect(ctx.calls).toContainEqual(['scale', -1, 1]);
@@ -46,11 +46,11 @@ it('no mirror → no flip', () => {
 it('hidden overlays are skipped and order is kept', () => {
   const drawn = [];
   const overlays = [{ id: 'a', visible: true }, { id: 'b', visible: false }, { id: 'c', visible: true }];
-  drawScene(fakeCtx(), frame, scene({}, overlays), (_c, o) => drawn.push(o.id));
+  drawScene(fakeCtx(), frame, scene({}, overlays), { overlay: (_c, o) => drawn.push(o.id) });
   expect(drawn).toEqual(['a', 'c']);
 });
 it('no camera still draws overlays', () => {
   const drawn = [];
-  drawScene(fakeCtx(), null, scene({}, [{ id: 'a', visible: true }]), (_c, o) => drawn.push(o.id));
+  drawScene(fakeCtx(), null, scene({}, [{ id: 'a', visible: true }]), { overlay: (_c, o) => drawn.push(o.id) });
   expect(drawn).toEqual(['a']);
 });
