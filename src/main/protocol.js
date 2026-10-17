@@ -24,12 +24,16 @@ export function registerAppScheme() {
   ]);
 }
 
-/** app://take-one/<area>/… → folder on disk. Only these areas are reachable. */
+/**
+ * app://take-one/<area>/… → folder on disk. Only these areas are reachable. Overlay images use the
+ * same origin as the page on purpose: a cross-origin image would taint the canvas, and a tainted
+ * canvas can't become video frames (BUG-001).
+ */
 function pickFile(host, rel, { srcDir, imagesDir }) {
   const root = path.resolve(srcDir, '..');
-  if (host === 'images') return resolveInside(imagesDir, rel);
   if (host !== 'take-one') return null;
   if (/^(renderer|shared)\//.test(rel)) return resolveInside(srcDir, rel);
+  if (rel.startsWith('images/')) return resolveInside(imagesDir, rel.slice('images/'.length));
   if (rel.startsWith('vendor/mediapipe/')) {
     return resolveInside(path.join(root, 'node_modules', '@mediapipe', 'tasks-vision'), rel.slice('vendor/mediapipe/'.length));
   }

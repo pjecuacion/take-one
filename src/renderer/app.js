@@ -5,6 +5,7 @@ import { sceneFromSettings } from './scene/draw-scene.js';
 import { createOverlayDrawer } from './scene/draw-overlay.js';
 import { createImageCache } from './scene/image-cache.js';
 import { mountPicturePanel } from './ui/picture-panel.js';
+import { showMessage } from './ui/messages.js';
 import { offerRecovery } from './recording/recovery-prompt.js';
 import { wireAutoFrame } from './wiring/autoframe-wiring.js';
 import { wireMedia } from './wiring/media-wiring.js';
@@ -27,7 +28,13 @@ async function boot() {
     const s = state.get();
     return sceneFromSettings(s, framer ? framer.framing(s) : s.framing);
   };
-  const compositor = createCompositor($('#output'), getScene, createOverlayDrawer(images));
+  const compositor = createCompositor($('#output'), getScene, createOverlayDrawer(images), {
+    onFrameError: (err) => showMessage({
+      title: "The picture can't be recorded right now",
+      detail: `${err.message} Try removing the last overlay you added.`,
+      tone: 'error',
+    }),
+  });
   framer = wireAutoFrame({ state, compositor, picturePanel });
   overlays = wireOverlays({ state, images, getScene });
   const media = wireMedia({ state, compositor });

@@ -14,5 +14,5 @@ export async function importImage(srcPath, imagesDir) {
   await fs.writeFile(path.join(imagesDir, name), data, { flag: 'wx' }).catch((err) => {
     if (err.code !== 'EEXIST') throw err; // same picture already copied
   });
-  return { src: `app://images/${name}` };
+  return { src: `app://take-one/images/${name}` }; // same origin as the page (BUG-001)
 }

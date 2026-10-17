@@ -4,7 +4,7 @@ import { drawScene } from '../scene/draw-scene.js';
 
 const IDLE_FPS = 15; // preview speed when there's no camera
 
-export function createCompositor(canvas, getScene, drawOverlay) {
+export function createCompositor(canvas, getScene, drawOverlay, { onFrameError } = {}) {
   const ctx = canvas.getContext('2d');
   const generator = new MediaStreamTrackGenerator({ kind: 'video' });
   const writer = generator.writable.getWriter();
@@ -23,8 +23,17 @@ export function createCompositor(canvas, getScene, drawOverlay) {
     drawScene(ctx, frame, scene, drawOverlay, timeMs);
   }
 
+  let reported = false;
   function emit(frame) {
-    const out = new VideoFrame(canvas, { timestamp: frame.timestamp });
+    let out;
+    try {
+      out = new VideoFrame(canvas, { timestamp: frame.timestamp });
+    } catch (err) {
+      // Keep the preview alive and say so once, instead of silently stopping (BUG-001).
+      if (!reported) onFrameError?.(err);
+      reported = true;
+      return;
+    }
     writer.write(out).catch(() => out.close());
     frames += 1;
   }
