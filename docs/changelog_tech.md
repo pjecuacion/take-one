@@ -1,5 +1,47 @@
 # Changelog (technical)
 
+## [0.6.0] - 2026-11-29
+
+### Files
+- New `src/shared/voice-chain.js`: `VOICE_MODES`, `TARGET_LUFS` (−14), `NOISE_DELAY_SEC` (0.025),
+  `normalizeVoiceMode`, `voiceModeFor({ cleanUp, computerSound })`, `voiceFilters(mode)`,
+  `loudnessGainDb(lufs)` (capped −12…+24), `measureFilter(mode)`, `finalFilter(mode, gainDb)`,
+  `parseIntegratedLufs(stderr)`.
+  - Chain: `highpass=f=80`, `afftdn=nr=10:nf=-50:tn=1`, `asetpts=PTS-0.025/TB`, `atrim=start=0`,
+    `lowshelf=f=800:g=3`, `equalizer=f=2000:t=o:w=2.6:g=-3`, `highshelf=f=5000:g=3`,
+    `acompressor=threshold=-30dB:ratio=2.5:knee=6:attack=5:release=150`, then `volume=<gain>dB`
+    and `alimiter=limit=-2dB:level=0:latency=1`.
+- New `src/main/voice-cleanup.js`: `measureGainDb(rawPath, mode)` (an `ebur128` pass with
+  `-vn -f null`) and `cleanUpFilter(rawPath, rawInfo, voice)`.
+- `src/main/finalize.js`: `finalizeRecording({ ..., voice = 'off' }, { cleanUpFilter })`. It tidies
+  with the filter, then plainly if that fails. The result gains `voiceCleanUp`:
+  `'done' | 'skipped' | 'failed'`, left out when off.
+- `src/shared/ffmpeg-args.js`: `chooseTidy(info, { cleanSound })` (AAC with sound to clean →
+  `audio`); `tidyArgs(kind, input, output, audioFilter)` adds `-af` (never for `copy`).
+- `src/main/recording-ipc.js` and `src/preload/preload.cjs`: `rec:finish(id, expectedSec, voice)`,
+  `rec:recover(rawPath, voice)`.
+- Page:
+  - `src/renderer/app.js`: `liveTracks().voiceMode()`; recovery gets `loudness` or `off`.
+  - `src/renderer/media/recorder.js`: `createRecorder({ voice })`.
+  - `src/renderer/recording/controller.js`, `recovery-prompt.js` and `take-messages.js`:
+    `showSaved(file, warning, voiceCleanUp)`, with the "Saved without voice clean-up" note.
+  - `src/renderer/ui/device-panel.js`, `src/renderer/wiring/media-wiring.js` and `index.html`:
+    `#voice-toggle` and `#voice-hint`.
+- `src/shared/settings-schema.js`: setting `voiceCleanUp` (default `true`).
+- Tests:
+  - New: `tests/unit/voice-chain.test.js`, `tests/integration/voice-cleanup.node.test.js`,
+    `tests/regression/LESSON-007-noise-filter-delay.test.js`,
+    `tests/integration/voice.e2e.test.js`, and helper `tests/integration/helpers/audio.js`.
+  - Updated: `tests/unit/ffmpeg-info.test.js`, `tests/unit/settings-schema.test.js`, and
+    `tests/integration/packaged.e2e.test.js` (the take reports `voiceCleanUp: 'done'`).
+
+### API
+- IPC `rec:finish` and `rec:recover` take an optional last argument `voice`
+  (`'voice' | 'loudness' | 'off'`). Leaving it out, or an unknown value, behaves like 0.5.0.
+
+### Migration
+- None needed. 0.5.x settings files gain `voiceCleanUp: true` when loaded.
+
 ## [0.5.0] - 2026-11-29
 
 ### Files

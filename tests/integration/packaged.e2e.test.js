@@ -3,7 +3,8 @@
  * Expected: dist/win-unpacked/Take One.exe starts, records 2 s, and the bundled ffmpeg is found
  *   inside app.asar.unpacked, so the take becomes an H.264 + AAC MP4; auto-frame's MediaPipe
  *   files and face model, and the background cut-out model, load from inside the asar; a
- *   Screen + camera take (0.3.0) records too; --teleprompter opens only the teleprompter (0.5.0).
+ *   Screen + camera take (0.3.0) records too; --teleprompter opens only the teleprompter (0.5.0);
+ *   the voice clean-up runs, not just its plain fallback (0.6.0).
  * Related bug/lesson: none.
  * Preconditions: `npm run dist` has been run; otherwise this test is skipped.
  */
@@ -17,11 +18,11 @@ import { recordFor } from './helpers/ui.js';
 // TAKEONE_PACKAGED_EXE can point at an installed copy instead of the build folder.
 const EXE = process.env.TAKEONE_PACKAGED_EXE || path.join(ROOT, 'dist', 'win-unpacked', 'Take One.exe');
 
-test('the packaged app records a good MP4', async () => {
+test('the packaged app records a good MP4, with the voice clean-up (0.6.0)', async () => {
   test.skip(!fs.existsSync(EXE), 'Run `npm run dist` first to build dist/win-unpacked.');
   const { app, page } = await launchApp({ executablePath: EXE, seedSettings: { countdown: false } });
   const result = await recordFor(page, 2000);
-  expect(result.ok).toBe(true);
+  expect(result).toMatchObject({ ok: true, voiceCleanUp: 'done' });
   const info = await probeVideo(result.file);
   expect(info.video).toMatchObject({ codec: 'h264', width: 1920, height: 1080 });
   expect(info.audio).toMatchObject({ codec: 'aac' });

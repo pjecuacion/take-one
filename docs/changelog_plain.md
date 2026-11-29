@@ -1,5 +1,21 @@
 # Changelog (plain English)
 
+## [0.6.0] - 2026-11-29
+
+### Added
+- **Clean up my voice** (Camera and mic panel, on by default): after you press Stop, Take One
+  makes your voice sound like your OBS setup and as loud as other YouTube videos. Your Fifine AM8
+  takes were about 12 dB too quiet before.
+  - It cuts low rumble and steady hiss or fan noise, adds your OBS EQ (a bit more bass and treble,
+    a bit less middle), evens out loud and soft parts, and sets the loudness to YouTube's level
+    without clipping.
+  - Your lips and voice stay in time.
+  - It adds about 2–3 seconds to the save for every 3 minutes of video.
+  - Screen recordings with computer sound, and recovered takes, only get the loudness, so music
+    and game sound aren't changed.
+  - If anything goes wrong, the take is still saved, just without the clean-up, and the message
+    says so.
+
 ## [0.5.0] - 2026-11-29
 
 ### Added

@@ -101,7 +101,41 @@ rounds are in `docs/tasks/archive/`.
 - [x] End-to-end test, then commit `feat: Clean up my voice switch`.
 
 ### Task 3: Release 0.6.0
-- [ ] Docs: requirements section 10, README, changelogs, checklist row 30.
-- [ ] Version 0.6.0 and every test.
-- [ ] Installer: upgrade the installed app (if Take One is closed), then the packaged checks.
-- [ ] Tag, push, PR, merge, push the tag. Board card. Review below.
+- [x] Docs: requirements section 10, README, changelogs, checklist row 30.
+- [x] Version 0.6.0 and every test.
+- [x] Installer: upgrade the installed app (if Take One is closed), then the packaged checks.
+- [x] Tag, push, PR, merge, push the tag. Board card. Review below.
+
+## Review (2026-11-29)
+
+**Result:** R54–R58 are built, and the installed copy is now 0.6.0.
+- **Clean up my voice:** on by default in the Camera and mic panel.
+- **Prince's real 3-minute AM8 take**, through the real save step:
+  - it went from −26.3 to **−14.2 LUFS**, with true peak −1.7 dBFS
+  - the save took 10.3 s, most of it the AAC encoding that every take already needs
+  - the original file was not touched
+- **Lip sync:** a beep keeps its place within 5 ms, also when the sound starts late. Without the
+  25 ms fix the test fails (checked by setting the fix to 0).
+- **Never lose a take:** a broken filter still saves the take plainly and says so.
+- **Tests:**
+  - 296 unit and integration tests and 77 end-to-end tests pass.
+  - The build and the installed copy pass the 5 packaged checks, which now also check that the
+    clean-up really ran.
+  - Both teleprompter shortcuts survived the upgrade.
+
+**What changed from the plan:**
+- **Peak limit −2 dB instead of −1.5 dB.** At −1.5 the saved file's true peak was exactly −1.0
+  dBFS, because AAC adds a little. It costs about 0.2 dB of loudness (LESSON-008).
+- **The end-to-end test checks safe peaks, not −14.** Chromium's fake mic only beeps, which is too
+  spiky to reach −14 safely.
+  - I also tried bringing every take to −26 LUFS before the compressor. It changed nothing (beep
+    −21.9, real take −14.1 both ways), so I didn't add it.
+  - The −14 itself is tested with a steady sound, and with a real voice on checklist row 30.
+- **The clean-up choice is in `voiceModeFor` (`voice-chain.js`)** instead of a separate
+  `voice-mode.js`, so R56 has a unit test without an extra file.
+
+**Open items:**
+- Prince's real check: checklist row 30 (loudness next to a YouTube video, no pumping or watery
+  pauses, lip sync on a clap).
+- Very spiky sound (claps, loud laughs) can come out a little quieter than −14. That's on purpose:
+  safe peaks win over the loudness target.
