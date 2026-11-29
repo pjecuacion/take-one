@@ -12,6 +12,12 @@ files:
   - "!node_modules/onnxruntime-node/bin/napi-v6/darwin/**"
   - "!node_modules/onnxruntime-node/bin/napi-v6/linux/**"
   - "!node_modules/onnxruntime-node/bin/napi-v6/win32/arm64/**"
+# The licence and the bundled parts' notices go next to Take One.exe (R74)
+extraFiles:
+  - from: LICENSE
+    to: LICENSE.txt
+  - from: THIRD-PARTY-NOTICES.md
+    to: THIRD-PARTY-NOTICES.md
 asarUnpack:
   - node_modules/ffmpeg-static/**
   - node_modules/onnxruntime-node/bin/** # its .node file loads onnxruntime.dll and DirectML.dll beside it

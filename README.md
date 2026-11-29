@@ -2,7 +2,10 @@
 
 A small Windows app for recording yourself on camera, without OBS and CapCut.
 Open it, pick your camera and mic, add a few overlays, press **Record** (or **F9**), and get an
-MP4 that's ready to post or edit.
+MP4 that's ready to post or edit. **Take One Enhance** makes a phone video sound like it was
+recorded on a good microphone, with an AI voice model that runs on your own PC.
+
+Free and open source (MIT). Website: https://takeone.princeapps.app
 
 ## What it does
 - **Camera and mic:** pick them from dropdowns. A live level bar shows your mic is working.
@@ -76,14 +79,17 @@ MP4 that's ready to post or edit.
   - A crash or closed window still leaves your take; the app offers to recover it next time.
 
 ## Install
-Run `dist\Take One Setup <version>.exe` (for example `Take One Setup 0.9.0.exe`). It installs just
-for you (no admin) and adds desktop and Start-menu shortcuts for **Take One**, **Take One
+Download **[Take-One-Setup.exe](https://github.com/pjecuacion/take-one/releases/latest/download/Take-One-Setup.exe)**
+(the newest version; every version is on the [releases page](https://github.com/pjecuacion/take-one/releases))
+and run it. Windows 10 or 11, 64-bit. It installs just for you (no admin) and adds desktop and Start-menu shortcuts for **Take One**, **Take One
 Teleprompter** and **Take One Enhance**, plus **Send to → Take One Enhance** (the old
 "Take One Clean-up" shortcuts are removed). Windows may show a blue "Windows protected your PC" box because the app
 isn't signed: click **More info → Run anyway**.
 
 ## Develop
 ```
+git clone https://github.com/pjecuacion/take-one.git
+cd take-one
 npm install
 npx electron --version      # if this fails, run: node node_modules/electron/install.js
 npm start                   # run the app
@@ -91,7 +97,7 @@ npm start -- --teleprompter # just the teleprompter (what the second shortcut do
 npm start -- --clean-up     # just the Enhance window (add file paths to enhance them)
 npm test                    # unit + Node integration tests (Vitest)
 npm run test:e2e            # end-to-end tests (Playwright drives the real app with a fake camera)
-npm run dist                # build the installer into dist/
+npm run dist                # build the installer into dist/ (Take One Setup <version>.exe)
 node scripts/make-icon.js   # redraw build/icon.png
 ```
 
@@ -120,8 +126,16 @@ node scripts/make-icon.js   # redraw build/icon.png
 - **A window shows up black:** some apps (often video players) block capture. Record the whole
   screen instead.
 
+Found a bug or have an idea? Open an [issue](https://github.com/pjecuacion/take-one/issues).
+Pull requests are welcome: keep them small, with a test, and run `npm test` first.
+
+## Licence
+Take One is free and open source under the [MIT licence](LICENSE). It ships with parts under
+their own licences (FFmpeg is GPL-3.0); see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+
 ## Credits
-- Video tidy-up: [FFmpeg](https://ffmpeg.org) via `ffmpeg-static` (GPL build; fine for personal use).
+- Video tidy-up: [FFmpeg](https://ffmpeg.org) via `ffmpeg-static` (GPL-3.0 build, run as a separate
+  program; see the notices for its source).
 - AI voice model: [Sidon](https://github.com/sarulab-speech/Sidon) v0.1 (MIT) as ONNX
   ([soniqo/Sidon-ONNX](https://huggingface.co/soniqo/Sidon-ONNX), MIT), run with
   [ONNX Runtime](https://onnxruntime.ai) (MIT). Downloaded on first use, not bundled.

@@ -1,5 +1,27 @@
 # Changelog (technical)
 
+## [0.9.2] - 2026-11-30
+
+### Files
+- New `LICENSE` (MIT) and `THIRD-PARTY-NOTICES.md` (bundled parts, models, licences, FFmpeg source).
+- `electron-builder.yml`: `extraFiles` copies `LICENSE` → `LICENSE.txt` and the notices next to
+  `Take One.exe`.
+- `package.json`: `license` MIT (was UNLICENSED), `homepage`, `repository`, `bugs`.
+- README (download link, build from source, licence), requirements §13 (R74, R75),
+  `tests/fixtures/sidon-frontend-1s.json` (note no longer names a local folder).
+- Tests: new `tests/unit/open-source-licence.test.js`.
+- Docs: 0.9 plan moved to `docs/tasks/archive/0.9-plan.md`; new `docs/tasks/todo.md`.
+
+### Release
+- Assets: `Take-One-Setup-0.9.2.exe` and the same file as `Take-One-Setup.exe` (R75).
+- The GitHub repo `pjecuacion/take-one` goes from private to public.
+
+### API
+- None.
+
+### Migration
+- None.
+
 ## [0.9.1] - 2026-11-30
 
 ### Files

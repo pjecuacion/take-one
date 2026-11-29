@@ -1,5 +1,14 @@
 # Changelog (plain English)
 
+## [0.9.2] - 2026-11-30
+
+### Changed
+- Take One is now free and open source (MIT licence). Anyone can download it, read the code,
+  change it and share it. The code is on GitHub: https://github.com/pjecuacion/take-one
+- The installer now puts the licence and a list of the parts Take One uses (and their licences)
+  next to the app.
+- Every release now also has `Take-One-Setup.exe`, so one link always downloads the newest version.
+
 ## [0.9.1] - 2026-11-30
 
 ### Fixed

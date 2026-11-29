@@ -682,3 +682,11 @@ you know phone mics arent really the best". An overnight shoot-out of AI voice m
 - Enhancing while recording, or Take One's own takes after Stop (0.6.0 stays).
 - Music, several speakers or singing in Pro mic (use **Has music**).
 - Choosing the model or its strength; Mac and ARM Windows.
+
+## 13. Version 0.9.2 — free and open source (agreed 2026-11-30)
+- **R74** Take One is free and open source under the MIT licence, in a public GitHub repo. The
+  installer puts `LICENSE.txt` and `THIRD-PARTY-NOTICES.md` next to `Take One.exe`; the notices
+  name every bundled part and model with its licence, and where to get FFmpeg's source (GPL-3.0).
+- **R75** Every release has the installer under its versioned name and as `Take-One-Setup.exe`,
+  so `https://github.com/pjecuacion/take-one/releases/latest/download/Take-One-Setup.exe` always
+  gets the newest version (the Prince Apps page links to it).
