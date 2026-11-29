@@ -2,7 +2,8 @@
  * Purpose: reading duration and streams from `ffmpeg -i` output, and choosing the tidy-up.
  * Expected: real ffmpeg output (fixtures) parses to the right codecs, size and length; junk
  *   parses to nulls; H.264+AAC is copied, H.264+Opus converts audio, anything else re-encodes;
- *   sound to clean up is re-encoded with its filter next to the audio settings (0.6.0).
+ *   sound to clean up is re-encoded with its filter next to the audio settings (0.6.0); album art
+ *   in a sound file is marked as a cover (0.7.0).
  * Related bug/lesson: none.
  * Preconditions: fixtures in tests/unit/fixtures (made with the bundled ffmpeg 6.1).
  */
@@ -24,6 +25,10 @@ describe('parseFfmpegInfo', () => {
     expect(parseFfmpegInfo(fixture('vp9-opus'))).toMatchObject({ video: { codec: 'vp9', width: 1920 }, audio: { codec: 'opus' } });
   });
   it('video only → audio null', () => expect(parseFfmpegInfo(fixture('video-only')).audio).toBeNull());
+  it("marks an MP3's album art as a cover, not a video (0.7.0)", () => {
+    expect(parseFfmpegInfo(fixture('mp3-cover'))).toMatchObject({ video: { codec: 'mjpeg', cover: true }, audio: { codec: 'mp3' } });
+    expect(parseFfmpegInfo(fixture('h264-aac')).video.cover).toBe(false);
+  });
   it('junk → all null', () => expect(parseFfmpegInfo(fixture('junk'))).toEqual({ durationSec: null, video: null, audio: null }));
   it('Duration: N/A → null', () => expect(parseFfmpegInfo('  Duration: N/A, start: 0').durationSec).toBeNull());
 });

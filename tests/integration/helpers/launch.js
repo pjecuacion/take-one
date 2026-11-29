@@ -71,3 +71,21 @@ export function runRawCopy({ dataDir, outputDir }, timeoutMs = 10_000, extraArgs
     child.once('exit', (code) => { clearTimeout(timer); resolve(code); });
   });
 }
+
+/**
+ * Start Take One as just the clean-up window (the "Take One Clean-up" shortcut and Send to, R59),
+ * with these files. env: extra environment variables (e.g. TAKEONE_TEST_CLEANUP_FILES).
+ */
+export async function launchCleanUp({ files = [], dataDir, outputDir, executablePath, env = {} } = {}) {
+  dataDir ??= await makeTempDir('takeone-data-');
+  outputDir ??= await makeTempDir('takeone-out-');
+  const app = await electron.launch({
+    args: [...(executablePath ? [] : [ROOT]), '--clean-up', ...files],
+    executablePath,
+    cwd: ROOT,
+    env: { ...testEnv({ dataDir, outputDir }), ...env },
+  });
+  const win = await app.firstWindow();
+  await win.waitForFunction(() => window.__cleanUpReady === true, null, { timeout: 30_000 });
+  return { app, win, dataDir, outputDir };
+}

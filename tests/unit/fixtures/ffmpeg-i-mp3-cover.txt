@@ -1,0 +1,9 @@
+[mjpeg @ 000001a3ecd68a40] EOI missing, emulating
+Input #0, mp3, from 'cover.mp3':
+  Metadata:
+    encoder         : Lavf60.16.100
+  Duration: 00:00:02.04, start: 0.025056, bitrate: 70 kb/s
+  Stream #0:0: Audio: mp3, 44100 Hz, mono, fltp, 64 kb/s
+  Stream #0:1: Video: mjpeg (Baseline), yuvj444p(pc, bt470bg/unknown/unknown), 300x300 [SAR 1:1 DAR 1:1], 90k tbr, 90k tbn (attached pic)
+    Metadata:
+      comment         : Other
