@@ -1,5 +1,5 @@
-// Picture controls: shape (16:9, 9:16, 1:1, 4:5), mirror, auto-frame (and how it follows), zoom
-// and position.
+// Picture controls: shape (16:9, 9:16, 1:1, 4:5), mirror, grid lines, auto-frame (and how it
+// follows), zoom and position.
 import { AUTO_FRAME_FOLLOWS } from '../../shared/settings-schema.js';
 import { OUTPUT_SIZES } from '../scene/camera-fit.js';
 
@@ -11,6 +11,7 @@ export function mountPicturePanel(state) {
   const follows = Object.fromEntries(AUTO_FRAME_FOLLOWS.map((f) => [f, $(`#follow-${f}`)]));
   const el = {
     mirror: $('#mirror-toggle'),
+    grid: $('#grid-toggle'),
     auto: $('#autoframe-toggle'),
     zoom: $('#zoom'),
     panX: $('#pan-x'),
@@ -24,6 +25,7 @@ export function mountPicturePanel(state) {
 
   for (const [format, button] of Object.entries(formats)) button.addEventListener('click', () => set({ format }));
   el.mirror.addEventListener('change', () => set({ mirror: el.mirror.checked }));
+  el.grid.addEventListener('change', () => set({ grid: el.grid.checked })); // works while recording too
   el.auto.addEventListener('change', () => set({ autoFrame: el.auto.checked }));
   for (const [follow, button] of Object.entries(follows)) {
     button.addEventListener('click', () => set({ autoFrameFollow: follow }));
@@ -39,6 +41,7 @@ export function mountPicturePanel(state) {
       button.disabled = locked;
     }
     el.mirror.checked = s.mirror;
+    el.grid.checked = s.grid;
     el.auto.checked = s.autoFrame && autoAvailable;
     el.auto.disabled = !autoAvailable;
     $('#autoframe-follow').hidden = !el.auto.checked;
