@@ -93,8 +93,8 @@ rounds are in `docs/tasks/archive/`.
 
 ## Tasks
 ### Task 1: The clean-up (R55–R58)
-- [ ] `voice-chain.js`, `voice-cleanup.js`, `ffmpeg-args.js`, `finalize.js`, `recording-ipc.js`.
-- [ ] Unit, integration and LESSON-007 tests, then commit `feat: voice clean-up in the Stop tidy-up`.
+- [x] `voice-chain.js`, `voice-cleanup.js`, `ffmpeg-args.js`, `finalize.js`, `recording-ipc.js`.
+- [x] Unit, integration and LESSON-007 tests, then commit `feat: voice clean-up in the Stop tidy-up`.
 
 ### Task 2: The switch and the page (R54, R56)
 - [ ] Settings, device panel, `app.js`, recorder, controller, recovery prompt, preload, Saved message.

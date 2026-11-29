@@ -1,7 +1,8 @@
 /*
  * Purpose: reading duration and streams from `ffmpeg -i` output, and choosing the tidy-up.
  * Expected: real ffmpeg output (fixtures) parses to the right codecs, size and length; junk
- *   parses to nulls; H.264+AAC is copied, H.264+Opus converts audio, anything else re-encodes.
+ *   parses to nulls; H.264+AAC is copied, H.264+Opus converts audio, anything else re-encodes;
+ *   sound to clean up is re-encoded with its filter next to the audio settings (0.6.0).
  * Related bug/lesson: none.
  * Preconditions: fixtures in tests/unit/fixtures (made with the bundled ffmpeg 6.1).
  */
@@ -42,5 +43,19 @@ describe('tidy-up', () => {
   it('full re-encodes to H.264 + AAC', () => {
     const args = tidyArgs('full', 'in.webm', 'out.mp4');
     expect(args).toEqual(expect.arrayContaining(['libx264', 'aac', '192k']));
+  });
+  it('sound to clean up is re-encoded, but the H.264 video is still copied (R55)', () => {
+    const clean = { cleanSound: true };
+    expect(chooseTidy({ video: { codec: 'h264' }, audio: { codec: 'aac' } }, clean)).toBe('audio');
+    expect(chooseTidy({ video: { codec: 'h264' }, audio: null }, clean)).toBe('copy');
+    expect(chooseTidy({ video: { codec: 'vp9' }, audio: { codec: 'opus' } }, clean)).toBe('full');
+  });
+  it('puts the sound filter with the audio settings, before the output', () => {
+    const args = tidyArgs('audio', 'in.webm', 'out.mp4', 'volume=3dB');
+    const at = args.indexOf('-af');
+    expect(args[at + 1]).toBe('volume=3dB');
+    expect(at).toBeGreaterThan(args.indexOf('-c:a'));
+    expect(args.slice(-3)).toEqual(['-movflags', '+faststart', 'out.mp4']);
+    expect(tidyArgs('audio', 'in.webm', 'out.mp4')).not.toContain('-af');
   });
 });
