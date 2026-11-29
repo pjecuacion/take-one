@@ -1,5 +1,6 @@
 // Entry point: loads settings, then wires the preview, sources, overlays, devices and recording.
 import { isScreenSource } from '../shared/settings-source.js';
+import { voiceModeFor } from '../shared/voice-chain.js';
 import { createState } from './state.js';
 import { closeSafely } from './app-closing.js';
 import { createAudioMix } from './media/audio-mix.js';
@@ -34,17 +35,21 @@ function frameErrorMessage(err) {
 /** Everything the record controller needs to know about the live tracks. */
 function liveTracks({ state, media, source }) {
   const mix = createAudioMix();
+  const computerTrack = () => {
+    const s = state.get();
+    return isScreenSource(s.source) && s.screen.sound ? source.screen.audioTrack() : null;
+  };
   return {
     cameraTrack: () => media.session.cameraTrack(),
     micTrack: () => media.session.micTrack(),
     screenTrack: () => (isScreenSource(state.get().source) ? source.screen.videoTrack() : null),
     screenReady: () => source.settled(),
     audioTrack() {
-      const s = state.get();
-      const computer = isScreenSource(s.source) && s.screen.sound ? source.screen.audioTrack() : null;
+      const computer = computerTrack();
       const mic = media.session.micTrack();
       return computer ? mix.set({ mic, computer }) : mic;
     },
+    voiceMode: () => voiceModeFor({ cleanUp: state.get().voiceCleanUp, computerSound: Boolean(computerTrack()) }),
   };
 }
 
@@ -87,7 +92,9 @@ async function boot() {
   api.app.onClosing(() => closeSafely([() => controller.stopAndWait(), () => state.flush()], api.app.readyToQuit));
 
   await media.start();
-  offerRecovery(state.get().outputFolder); // before the screen, which may take a moment to open
+  // Before the screen, which may take a moment to open. A recovered take may have had computer
+  // sound, so it only gets the loudness part of the clean-up (R56).
+  offerRecovery(state.get().outputFolder, voiceModeFor({ cleanUp: state.get().voiceCleanUp, computerSound: true }));
   await source.start();
 
   if (info.test) {

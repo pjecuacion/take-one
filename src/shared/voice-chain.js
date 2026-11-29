@@ -17,9 +17,19 @@ const VOICE_STEPS = [
   'lowshelf=f=800:g=3', 'equalizer=f=2000:t=o:w=2.6:g=-3', 'highshelf=f=5000:g=3',
   'acompressor=threshold=-30dB:ratio=2.5:knee=6:attack=5:release=150', // evens out loud and soft
 ];
-const LIMITER = 'alimiter=limit=-1.5dB:level=0:latency=1'; // peaks under −1.5 dB, no added delay
+const LIMITER = 'alimiter=limit=-2dB:level=0:latency=1'; // peaks under −2 dB (−1 after AAC), no delay
 
 export const normalizeVoiceMode = (mode) => (VOICE_MODES.includes(mode) ? mode : 'off');
+
+/**
+ * The clean-up a take gets (R56): all of it only when the sound is just your mic. Takes with
+ * computer sound get only the loudness (EQ and hiss reduction would change the music or game);
+ * pass computerSound: true for a recovered take too, since it may have had some.
+ */
+export function voiceModeFor({ cleanUp, computerSound }) {
+  if (!cleanUp) return 'off';
+  return computerSound ? 'loudness' : 'voice';
+}
 
 /** The steps before the gain: all of them for 'voice', none otherwise. */
 export function voiceFilters(mode) {

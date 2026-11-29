@@ -29,7 +29,7 @@ rounds are in `docs/tasks/archive/`.
   2. reduce steady hiss and fan noise (about 10 dB), with its 25 ms delay taken back out
   3. your OBS EQ: bass +3 dB (below ~800 Hz), middle −3 dB, treble +3 dB (above ~5 kHz)
   4. a gentle compressor that evens out loud and soft parts
-  5. loudness set to −14 LUFS (YouTube), with peaks kept under −1.5 dB
+  5. loudness set to −14 LUFS (YouTube), with peaks kept under −2 dB (under −1 dB after AAC)
 - **R56** Some takes get only step 5:
   - **Takes with computer sound:** EQ and hiss reduction would change the music or game sound.
   - **Recovered takes:** Take One can't tell whether they had computer sound.
@@ -97,8 +97,8 @@ rounds are in `docs/tasks/archive/`.
 - [x] Unit, integration and LESSON-007 tests, then commit `feat: voice clean-up in the Stop tidy-up`.
 
 ### Task 2: The switch and the page (R54, R56)
-- [ ] Settings, device panel, `app.js`, recorder, controller, recovery prompt, preload, Saved message.
-- [ ] End-to-end test, then commit `feat: Clean up my voice switch`.
+- [x] Settings, device panel, `app.js`, recorder, controller, recovery prompt, preload, Saved message.
+- [x] End-to-end test, then commit `feat: Clean up my voice switch`.
 
 ### Task 3: Release 0.6.0
 - [ ] Docs: requirements section 10, README, changelogs, checklist row 30.

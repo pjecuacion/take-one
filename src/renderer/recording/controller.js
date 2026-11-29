@@ -66,6 +66,7 @@ export function createRecordingController({
       recorder = createRecorder({
         videoTrack: compositor.outputTrack,
         audioTrack: session.audioTrack?.() ?? session.micTrack(),
+        voice: session.voiceMode?.() ?? 'off',
         type: recordingType,
         api,
         folder: state.get().outputFolder,
@@ -100,7 +101,7 @@ export function createRecordingController({
     lastResult = result;
     bar.setElapsed('00:00');
     if (result.ok) {
-      say.showSaved(result.file, rs.error);
+      say.showSaved(result.file, rs.error, result.voiceCleanUp);
       dispatch({ type: 'saved' });
     } else {
       say.showSaveFailed(result);

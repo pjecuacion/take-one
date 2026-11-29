@@ -20,6 +20,7 @@ export function defaultSettings(outputFolder) {
     camera: { id: null, label: null },
     mic: { id: null, label: null },
     noiseReduction: false,
+    voiceCleanUp: true, // after Stop: YouTube loudness, less rumble and hiss, the OBS EQ (R54)
     format: 'landscape',
     mirror: false, // the preview is the recording: mirrored would flip any writing behind you
     grid: true, // 3×3 guide lines, in the preview only (R53)
@@ -69,6 +70,7 @@ export function normalizeSettings(raw, outputFolder) {
     camera: device(raw.camera),
     mic: device(raw.mic),
     noiseReduction: bool(raw.noiseReduction, d.noiseReduction),
+    voiceCleanUp: bool(raw.voiceCleanUp, d.voiceCleanUp),
     format: FORMATS.includes(raw.format) ? raw.format : d.format,
     mirror: bool(raw.mirror, d.mirror),
     grid: bool(raw.grid, d.grid),

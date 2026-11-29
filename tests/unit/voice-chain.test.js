@@ -3,14 +3,15 @@
  * Expected: 'voice' runs rumble cut, hiss reduction (with its delay taken back out), the OBS EQ and
  *   the compressor; 'loudness' only sets the level; 'off' and unknown modes do nothing; the gain
  *   brings a take to −14 LUFS but is capped at −12…+24 dB; ffmpeg's loudness summary is read
- *   correctly, including a silent take.
+ *   correctly, including a silent take; only mic-only takes get the full clean-up, takes with
+ *   computer sound (and recovered takes) only the loudness.
  * Related bug/lesson: LESSON-007 (the hiss filter's 25 ms delay).
  * Preconditions: none (pure functions).
  */
 import { describe, expect, it } from 'vitest';
 import {
   finalFilter, loudnessGainDb, measureFilter, NOISE_DELAY_SEC, normalizeVoiceMode, parseIntegratedLufs,
-  TARGET_LUFS, voiceFilters,
+  TARGET_LUFS, voiceFilters, voiceModeFor,
 } from '../../src/shared/voice-chain.js';
 
 describe('modes', () => {
@@ -27,6 +28,13 @@ describe('modes', () => {
     const chain = voiceFilters('voice').join(',');
     expect(chain).toContain(`asetpts=PTS-${NOISE_DELAY_SEC}/TB`);
     expect(chain).toMatch(/lowshelf=f=800:g=3,equalizer=f=2000:[^,]*g=-3,highshelf=f=5000:g=3/);
+  });
+
+  it('only a mic-only take gets the full clean-up (R56)', () => {
+    expect(voiceModeFor({ cleanUp: true, computerSound: false })).toBe('voice');
+    expect(voiceModeFor({ cleanUp: true, computerSound: true })).toBe('loudness');
+    expect(voiceModeFor({ cleanUp: false, computerSound: false })).toBe('off');
+    expect(voiceModeFor({ cleanUp: false, computerSound: true })).toBe('off');
   });
 
   it('loudness and off have no voice steps', () => {
@@ -60,8 +68,8 @@ describe('filters', () => {
   });
 
   it('adds the gain and a limiter with no added delay', () => {
-    expect(finalFilter('loudness', 12.3)).toBe('volume=12.3dB,alimiter=limit=-1.5dB:level=0:latency=1');
-    expect(finalFilter('voice', 5)).toBe(`${voiceFilters('voice').join(',')},volume=5dB,alimiter=limit=-1.5dB:level=0:latency=1`);
+    expect(finalFilter('loudness', 12.3)).toBe('volume=12.3dB,alimiter=limit=-2dB:level=0:latency=1');
+    expect(finalFilter('voice', 5)).toBe(`${voiceFilters('voice').join(',')},volume=5dB,alimiter=limit=-2dB:level=0:latency=1`);
   });
 
   it('does nothing when off, or when loudness-only has no measurement', () => {
