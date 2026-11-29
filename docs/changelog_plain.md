@@ -1,5 +1,12 @@
 # Changelog (plain English)
 
+## [0.8.0] - 2026-11-29
+
+### Added
+- **Clean up a phone video or file…** in Take One's Camera and mic panel, under *Clean up my
+  voice*. It opens the Take One Clean-up window, so you don't need the separate shortcut or
+  Send to when Take One is already open.
+
 ## [0.7.0] - 2026-11-29
 
 ### Added

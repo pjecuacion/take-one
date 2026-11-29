@@ -109,6 +109,7 @@ select:disabled, input:disabled, button:disabled { opacity: 0.5; cursor: default
 .layer-row button { background: none; border: 0; width: 24px; height: 24px; border-radius: 4px; cursor: pointer; color: var(--muted); }
 .layer-row button:hover { background: var(--border); color: var(--text); }
 .empty-hint { margin: 0; color: var(--muted); }
+#cleanup-btn { margin-top: 2px; }
 
 #props .actions { display: flex; gap: 14px; }
 .paint { display: flex; align-items: center; gap: 8px; }

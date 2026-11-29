@@ -106,4 +106,10 @@ sound of phone videos".
   - A second start gets its arguments reordered (LESSON-009).
   - A stopped ffmpeg holds its output file until it exits (LESSON-010).
   - Files Send to can't clean are now listed with the reason instead of being dropped silently.
-- **Left for later:** a clean-up button in the recorder window; choosing the sound track.
+- **Left for later:** choosing the sound track.
+
+## 0.8.0 (2026-11-29)
+Prince asked "so I can't open it from my Take One app UI?", so the non-goal "a clean-up button
+inside the recorder window" was dropped: R66 adds a **Clean up a phone video or file…** link
+under *Clean up my voice*. It only opens the window; the camera is already Take One's, so
+there's no clash. Test: `cleanup-window.e2e.test.js` (the button opens one window).

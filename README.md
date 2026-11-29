@@ -45,7 +45,8 @@ MP4 that's ready to post or edit.
     the recorder. Your camera and mic stay free for OBS, Zoom, YouTube Create or any other app.
     It uses the same script, and it's hidden from screen recordings and screen sharing.
 - **Clean up a phone video (or any file):** right-click a video or sound file → **Send to → Take
-  One Clean-up** (or drop it on the **Take One Clean-up** shortcut).
+  One Clean-up**, drop it on the **Take One Clean-up** shortcut, or press **Clean up a phone video
+  or file…** under *Clean up my voice* in Take One.
   - You get `<name> (clean).mp4` next to it, with the same clean-up as *Clean up my voice*. Your
     original isn't changed, and the picture is copied exactly (portrait stays portrait).
   - Choose **Just my voice**, or **Has music or other sound** for loudness only.
@@ -68,7 +69,7 @@ MP4 that's ready to post or edit.
   - A crash or closed window still leaves your take; the app offers to recover it next time.
 
 ## Install
-Run `dist\Take One Setup <version>.exe` (for example `Take One Setup 0.7.0.exe`). It installs just
+Run `dist\Take One Setup <version>.exe` (for example `Take One Setup 0.8.0.exe`). It installs just
 for you (no admin) and adds desktop and Start-menu shortcuts for **Take One**, **Take One
 Teleprompter** and **Take One Clean-up**, plus **Send to → Take One Clean-up**. Windows may show a blue "Windows protected your PC" box because the app
 isn't signed: click **More info → Run anyway**.

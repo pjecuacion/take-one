@@ -17,6 +17,8 @@ export function wireMedia({ state, compositor }) {
   });
   panel.setNoise(state.get().noiseReduction);
   panel.setVoice(state.get().voiceCleanUp);
+  // The same clean-up for files you already have, in its own window (R66).
+  document.querySelector('#cleanup-btn').addEventListener('click', () => window.takeOne.cleanUp.open());
 
   function onStreams() {
     const mic = session.micTrack();

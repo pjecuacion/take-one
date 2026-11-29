@@ -1,5 +1,20 @@
 # Changelog (technical)
 
+## [0.8.0] - 2026-11-29
+
+### Files
+- `src/renderer/index.html`: `#cleanup-btn` (a link under `#voice-hint`); `styles.css` spacing.
+- `src/renderer/wiring/media-wiring.js`: the button calls `window.takeOne.cleanUp.open()`.
+- `src/preload/preload.cjs`: `cleanUp.open()` → IPC `cleanup:open`.
+- `src/main/cleanup-window.js`: handles `cleanup:open` (opens or focuses the window).
+- Tests: `tests/integration/cleanup-window.e2e.test.js` (the button opens one window).
+
+### API
+- New IPC `cleanup:open` (no arguments).
+
+### Migration
+- None.
+
 ## [0.7.0] - 2026-11-29
 
 ### Files
