@@ -95,8 +95,8 @@ Board card "Take One 0.5.0: teleprompter on its own + 3×3 grid". Branch
 - [x] Unit and end-to-end tests, then commit `feat: 3x3 grid lines in the preview`.
 
 ### Task 2: Teleprompter on its own (R52)
-- [ ] `start-mode.js`, `main.js`, `prompter-window.js`.
-- [ ] Unit and end-to-end tests, then commit `feat: teleprompter on its own (--teleprompter)`.
+- [x] `start-mode.js`, `main.js`, `prompter-window.js`.
+- [x] Unit and end-to-end tests, then commit `feat: teleprompter on its own (--teleprompter)`.
 
 ### Task 3: The shortcut
 - [ ] `build/installer.nsh` and `electron-builder.yml`.

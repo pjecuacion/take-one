@@ -1,5 +1,6 @@
 // The teleprompter: a small always-on-top window. The main window opens it and tells it when a
-// take starts and stops. Its settings and window position are kept in two separate files.
+// take starts and stops; the "Take One Teleprompter" shortcut opens it on its own (R52). Its
+// settings and window position are kept in two separate files.
 import { BrowserWindow, dialog, ipcMain, screen } from 'electron';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -46,13 +47,14 @@ export function createPrompter(app, getMainWindow, hiddenFromCapture = () => fal
   let win = null;
   let opening = null; // F8 pressed twice quickly must not open two windows
 
-  function open() {
+  /** focus: take the keyboard (on its own, R52). From Take One it stays with the main window (BUG-015). */
+  function open({ focus = false } = {}) {
     if (win) return win.focus();
-    opening ??= createWindow().finally(() => { opening = null; });
+    opening ??= createWindow(focus).finally(() => { opening = null; });
     return opening;
   }
 
-  async function createWindow() {
+  async function createWindow(focus) {
     win = new BrowserWindow({
       ...placeOnScreen(await place.load()),
       minWidth: 320, minHeight: 140, frame: false, alwaysOnTop: true, show: false,
@@ -67,7 +69,7 @@ export function createPrompter(app, getMainWindow, hiddenFromCapture = () => fal
     win.setOpacity((await settings.load()).opacity);
     win.webContents.on('will-navigate', (e) => e.preventDefault());
     win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
-    win.once('ready-to-show', () => win.showInactive()); // keep the keyboard in the main window (BUG-015)
+    win.once('ready-to-show', () => (focus ? win.show() : win.showInactive()));
     win.on('close', () => place.saveSync(win.getBounds()));
     win.on('closed', () => { win = null; });
     return win.loadURL('app://take-one/renderer/prompter/index.html');
@@ -82,5 +84,5 @@ export function createPrompter(app, getMainWindow, hiddenFromCapture = () => fal
   ipcMain.on('prompter:opacity', (_e, value) => win?.setOpacity(normalizePrompter({ opacity: value }).opacity));
   ipcMain.on('prompter:close', () => close());
   ipcMain.on('prompter:record', () => getMainWindow()?.webContents.send('app:press-record'));
-  return { close, isOpen: () => Boolean(win) };
+  return { open, close, isOpen: () => Boolean(win) };
 }
