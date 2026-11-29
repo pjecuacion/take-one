@@ -1,5 +1,5 @@
-// The clean-up window (R59–R64): files come from dropping, Choose files…, Send to or a shortcut,
-// and are cleaned one at a time with the chosen mode.
+// The Take One Enhance window (R59–R64, R67): files come from dropping, Choose files…, Send to or a
+// shortcut, and are enhanced or cleaned one at a time with the chosen mode.
 import { createQueue } from './queue.js';
 import { renderRow } from './row-view.js';
 
@@ -27,8 +27,9 @@ async function cleanNext() {
   const item = running ? null : queue.next();
   if (!item) return;
   running = true;
-  draw(queue.update(item.id, { state: 'working', fraction: 0 }));
-  const result = await api.run(item.file, settings.mode)
+  const { mode } = settings; // a change of mode counts from the next file
+  draw(queue.update(item.id, { state: 'working', fraction: 0, mode }));
+  const result = await api.run(item.file, mode)
     .catch((err) => ({ ok: false, reason: String(err?.message ?? err) }));
   draw(queue.update(item.id, result.ok
     ? { state: 'done', output: result.file, fraction: 1 }
@@ -76,9 +77,9 @@ wireMode();
 wireDrop();
 $('#choose').addEventListener('click', choose);
 $('#choose-more').addEventListener('click', choose);
-api.onProgress((file, fraction) => {
+api.onProgress((file, fraction, stage) => {
   const item = queue.working();
-  if (item && item.file === file) draw(queue.update(item.id, { fraction }));
+  if (item && item.file === file) draw(queue.update(item.id, { fraction, stage }));
 });
 api.onFiles(addFiles); // listen first, so files sent right after the hand-over aren't missed
 addFiles(await api.takeWaiting());

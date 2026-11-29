@@ -2,21 +2,14 @@
 // next to the original, check that, then give it its real name. The original is only ever read.
 import { existsSync } from 'node:fs';
 import fs from 'node:fs/promises';
-import path from 'node:path';
-import { checkCleaned, cleanArgs, cleanBase, planCleanUp } from '../shared/file-cleanup-plan.js';
-import { uniqueName } from '../shared/file-names.js';
+import { checkCleaned, cleanArgs, planCleanUp } from '../shared/file-cleanup-plan.js';
 import { finalFilter } from '../shared/voice-chain.js';
+import { freeName } from './copy-name.js';
+import { enhanceFile } from './enhance/enhance-file.js';
 import { probe, runFfmpeg } from './ffmpeg.js';
 import { measureGainDb } from './voice-cleanup.js';
 
 const lastLine = (text) => text.trim().split(/\r?\n/).pop() || 'unknown error';
-
-/** A free name next to the original: "<name> (clean).mp4", then "<name> (clean) (2).mp4", … */
-function freeName(input, ext) {
-  const dir = path.dirname(input);
-  const taken = (name) => existsSync(path.join(dir, name)) || existsSync(path.join(dir, `${name}.part`));
-  return path.join(dir, uniqueName(cleanBase(input), ext, taken));
-}
 
 /** onProgress(0…1) for one pass that covers [start, start + 0.5] of the whole job. */
 function halfOf(onProgress, durationSec, start) {
@@ -32,12 +25,14 @@ async function cleanInto(part, { input, plan, info, filter, run }) {
 }
 
 /**
- * mode: 'voice' (the full clean-up) or 'loudness' (loudness only, for files with music, R62).
- * onProgress(fraction): measuring is the first half, cleaning the second (R63).
+ * mode: 'studio' (Pro mic (AI), R67: handed to enhanceFile with `enhancer`), 'voice' (the light
+ * clean-up) or 'loudness' (loudness only, for files with music, R62).
+ * onProgress(fraction, stage): measuring is the first half, cleaning the second (R63).
  * signal: stops the job; the promise then rejects and no .part file is left.
  * Resolves { ok: true, file } or { ok: false, reason }.
  */
-export async function cleanUpFile(input, { mode = 'voice', onProgress = () => {}, signal } = {}) {
+export async function cleanUpFile(input, { mode = 'voice', onProgress = () => {}, signal, enhancer } = {}) {
+  if (mode === 'studio') return enhanceFile(input, { enhancer, onProgress, signal });
   const info = await probe(input);
   const plan = planCleanUp(input, info);
   if (plan.reason) return { ok: false, reason: plan.reason };

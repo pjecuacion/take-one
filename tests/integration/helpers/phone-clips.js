@@ -23,13 +23,14 @@ const SOUNDS = { aac: ['-c:a', 'aac'], opus: ['-c:a', 'libopus'], wav: ['-c:a', 
  * A phone-like video. picture: 'h264' | 'hevc' | 'vp9'; audio: 'aac' | 'opus' | null (no sound);
  * rotate: degrees, stored as a flag like phones do for portrait; the sound is a tone at levelDb
  * (or a beep at beepAt) over light hiss, as in audio.js. The default level is about −33 LUFS,
- * a quiet phone recording (the tone itself starts at −18 dBFS).
+ * a quiet phone recording (the tone itself starts at −18 dBFS). audioDelay: the sound starts this
+ * many seconds after the picture.
  */
-export async function makePhoneVideo(file, { seconds = 4, picture = 'h264', audio = 'aac', rotate = 0, levelDb = -12, beepAt = null } = {}) {
+export async function makePhoneVideo(file, { seconds = 4, picture = 'h264', audio = 'aac', rotate = 0, levelDb = -12, beepAt = null, audioDelay = 0 } = {}) {
   const plain = rotate ? `${file}.plain${file.slice(file.lastIndexOf('.'))}` : file;
   await ffmpeg([
     '-f', 'lavfi', '-i', `testsrc2=size=320x240:rate=30:d=${seconds}`,
-    '-f', 'lavfi', '-i', soundSource({ seconds, levelDb, beepAt }),
+    '-itsoffset', String(audioDelay), '-f', 'lavfi', '-i', soundSource({ seconds, levelDb, beepAt }),
     '-map', '0:v', ...(audio ? ['-map', '1:a', ...SOUNDS[audio]] : []),
     ...PICTURES[picture], plain,
   ]);

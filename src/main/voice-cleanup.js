@@ -3,11 +3,16 @@
 import { finalFilter, loudnessGainDb, measureFilter, normalizeVoiceMode, parseIntegratedLufs } from '../shared/voice-chain.js';
 import { runFfmpeg } from './ffmpeg.js';
 
+/** The loudness (LUFS) of `file`'s sound after `filter` (which ends with the meter), or null. */
+export async function measureLufs(file, filter, run = runFfmpeg) {
+  const args = ['-hide_banner', '-nostdin', '-nostats', '-i', file, '-vn', '-af', filter, '-f', 'null', '-'];
+  const { code, stderr } = await run(args);
+  return code === 0 ? parseIntegratedLufs(stderr) : null;
+}
+
 /** The gain in dB for `mode`, or null if the take couldn't be measured. */
 export async function measureGainDb(rawPath, mode, run = runFfmpeg) {
-  const args = ['-hide_banner', '-nostdin', '-nostats', '-i', rawPath, '-vn', '-af', measureFilter(mode), '-f', 'null', '-'];
-  const { code, stderr } = await run(args);
-  return code === 0 ? loudnessGainDb(parseIntegratedLufs(stderr)) : null;
+  return loudnessGainDb(await measureLufs(rawPath, measureFilter(mode), run));
 }
 
 /** The tidy-up's audio filter for this take, or null (clean-up off, or no sound to clean). */

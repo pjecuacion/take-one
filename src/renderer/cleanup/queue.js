@@ -2,7 +2,7 @@
 // No page or IPC code here, so it's easy to test.
 import { accepts, fileName } from '../../shared/file-cleanup-plan.js';
 
-const NOT_ACCEPTED = 'Take One can only clean up videos and sound files.';
+const NOT_ACCEPTED = 'Take One can only enhance videos and sound files.';
 const isActive = (item) => item.state === 'waiting' || item.state === 'working';
 
 export function createQueue() {
@@ -35,12 +35,19 @@ export function createQueue() {
   return { add, next, update, working, all: () => items };
 }
 
+const percent = (text, fraction) => (fraction > 0 ? `${text} ${Math.floor(fraction * 100)}%` : text);
+
+/** What's happening to a file being worked on: the model download (once), enhancing or cleaning. */
+function workingText(item) {
+  if (item.stage === 'download') return percent('Getting the AI voice model (one time only)…', item.fraction);
+  return percent(item.mode === 'studio' ? 'Enhancing…' : 'Cleaning up…', item.fraction);
+}
+
 /** What the row says about the file. */
 export function statusText(item) {
   if (item.state === 'waiting') return 'Waiting…';
-  if (item.state === 'working') {
-    return item.fraction > 0 ? `Cleaning up… ${Math.floor(item.fraction * 100)}%` : 'Cleaning up…';
-  }
+  if (item.state === 'working') return workingText(item);
   if (item.state === 'done') return `Saved as ${fileName(item.output)}`;
-  return `Not cleaned: ${item.reason}`;
+  const cleaned = item.mode === 'voice' || item.mode === 'loudness'; // otherwise Pro mic, the default
+  return `${cleaned ? 'Not cleaned' : 'Not enhanced'}: ${item.reason}`;
 }

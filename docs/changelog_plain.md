@@ -1,5 +1,22 @@
 # Changelog (plain English)
 
+## [0.9.0] - 2026-11-30
+
+### Added
+- **Pro mic (AI)**: make a phone video sound like it was recorded on a good microphone. An AI
+  voice model rebuilds your voice: background noise and room echo go, and the thin phone sound
+  becomes fuller and clearer. Then it's set to YouTube loudness. It's the new first choice in the
+  window, and it saves `<name> (enhanced).mp4` next to the original.
+- The first time you use it, Take One downloads the AI voice model once (about 1 GB, with a
+  progress bar). After that it works without the internet. A 1-minute clip takes a few seconds.
+
+### Changed
+- **Take One Clean-up is now Take One Enhance**: the window, the desktop and Start-menu shortcuts,
+  Send to, and the link in Take One (**Enhance a phone video or file…**). The old Clean-up
+  shortcuts are removed when you install 0.9.0.
+- The old choices are still there: **Light clean-up** (was *Just my voice*) and **Has music or
+  other sound**. They still save `<name> (clean).mp4`.
+
 ## [0.8.0] - 2026-11-29
 
 ### Added

@@ -8,8 +8,13 @@ files:
   - src/**/*
   - assets/**/*
   - package.json
+  # ONNX Runtime (the AI voice model) ships every system's files; Windows x64 only is needed (−160 MB)
+  - "!node_modules/onnxruntime-node/bin/napi-v6/darwin/**"
+  - "!node_modules/onnxruntime-node/bin/napi-v6/linux/**"
+  - "!node_modules/onnxruntime-node/bin/napi-v6/win32/arm64/**"
 asarUnpack:
   - node_modules/ffmpeg-static/**
+  - node_modules/onnxruntime-node/bin/** # its .node file loads onnxruntime.dll and DirectML.dll beside it
 win:
   target: nsis
   icon: build/icon.png
@@ -19,6 +24,6 @@ nsis:
   createDesktopShortcut: always
   createStartMenuShortcut: true
   shortcutName: Take One
-  include: build/installer.nsh # adds the "Take One Teleprompter" and "Take One Clean-up" shortcuts
+  include: build/installer.nsh # adds the "Take One Teleprompter" and "Take One Enhance" shortcuts
   artifactName: ${productName} Setup ${version}.${ext}
   deleteAppDataOnUninstall: false

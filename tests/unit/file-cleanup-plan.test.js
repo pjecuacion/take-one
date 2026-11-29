@@ -11,7 +11,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  accepts, checkCleaned, cleanArgs, cleanBase, normalizeCleanUpSettings, planCleanUp, progressSeconds,
+  accepts, checkCleaned, cleanArgs, cleanBase, CLEANUP_MODES, copySuffix, normalizeCleanUpSettings, planCleanUp,
+  progressSeconds,
 } from '../../src/shared/file-cleanup-plan.js';
 
 const phone = { durationSec: 60, video: { codec: 'h264', cover: false }, audio: { codec: 'aac' } };
@@ -35,6 +36,12 @@ describe('which files are taken', () => {
     expect(cleanBase('D:/phone/20261130_101500.mp4')).toBe('20261130_101500 (clean)');
     expect(cleanBase('C:\\a.b.c.mov')).toBe('a.b.c (clean)');
   });
+
+  it('calls a Pro mic copy "(enhanced)" and the others "(clean)" (R68)', () => {
+    expect(cleanBase('C:\\Videos\\My video.mp4', copySuffix('studio'))).toBe('My video (enhanced)');
+    expect(copySuffix('voice')).toBe('clean');
+    expect(copySuffix('loudness')).toBe('clean');
+  });
 });
 
 describe('what the cleaned copy becomes', () => {
@@ -57,7 +64,7 @@ describe('what the cleaned copy becomes', () => {
   });
 
   it('refuses files it cannot clean, saying why', () => {
-    expect(planCleanUp('C:\\a.txt', phone).reason).toMatch(/only clean up videos and sound/);
+    expect(planCleanUp('C:\\a.txt', phone).reason).toMatch(/only enhance videos and sound/);
     expect(planCleanUp('C:\\a.mp4', { durationSec: null, video: null, audio: null }).reason).toMatch(/can't read/);
     expect(planCleanUp('C:\\a.mp4', { ...phone, audio: null }).reason).toMatch(/no sound/);
   });
@@ -108,8 +115,10 @@ it('reads the last position from progress lines', () => {
   expect(progressSeconds('')).toBeNull();
 });
 
-it('remembers only a valid mode, and "Just my voice" by default', () => {
-  expect(normalizeCleanUpSettings(undefined)).toEqual({ mode: 'voice' });
+it('remembers only a valid mode, and "Pro mic (AI)" by default (R67)', () => {
+  expect(CLEANUP_MODES).toEqual(['studio', 'voice', 'loudness']);
+  expect(normalizeCleanUpSettings(undefined)).toEqual({ mode: 'studio' });
+  expect(normalizeCleanUpSettings({ mode: 'voice' })).toEqual({ mode: 'voice' });
   expect(normalizeCleanUpSettings({ mode: 'loudness' })).toEqual({ mode: 'loudness' });
-  expect(normalizeCleanUpSettings({ mode: 'off' })).toEqual({ mode: 'voice' });
+  expect(normalizeCleanUpSettings({ mode: 'off' })).toEqual({ mode: 'studio' });
 });
