@@ -496,3 +496,40 @@ There were none, and auto-frame reacted to about 7 camera pixels (BUG-032).
   | Calm | 0.6 s | 2.5 s | 1.4% off |
   | Normal | 0.23 s | 1.7 s | 1.5% off |
   | Quick | 0.1 s | 1.1 s | 2.1% off |
+
+## 9. Version 0.5.0 — teleprompter on its own, 3×3 grid (agreed 2026-11-29)
+Prince asked for "a standalone teleprompter mode" and "a toggle, the grid lines, like a 3x3
+guidance lines. I want that enabled." Agreed: one app with a second shortcut, not a separate app,
+so there's one copy of the teleprompter code and one installer.
+
+### 9.1 Requirements
+- **R52** The teleprompter on its own:
+  - The installer adds a **Take One Teleprompter** shortcut (desktop and Start menu) that starts
+    Take One with `--teleprompter`.
+  - Only the teleprompter window opens. The recorder window doesn't, so the camera and mic are
+    never opened and stay free for other apps.
+  - Same script and settings as the teleprompter inside Take One.
+  - It gets the keyboard right away (Space plays and pauses) and is hidden from screen recordings
+    and screen sharing.
+  - Closing it closes Take One.
+  - The shortcut while Take One is open opens Take One's teleprompter. Starting Take One while
+    only the teleprompter is open adds the recorder window; from then on the teleprompter follows
+    the recorder (scrolls with takes, hidden from capture only in the screen modes, and closes
+    with it).
+- **R53** **Grid lines (3×3)** switch in the Picture panel:
+  - On by default, also for settings from older versions, and remembered.
+  - Two up-and-down and two across lines at thirds of the picture, in every shape.
+  - Only in the preview, never in the video. It shows while recording and can be switched then.
+
+### 9.2 Design
+- `src/main/start-mode.js`: `PROMPTER_ONLY_FLAG` and `wantsPrompterOnly(argv)`.
+- `src/main/main.js`: `start()` opens either the recorder window (`openMainWindow()`) or only the
+  teleprompter. `second-instance` opens what the second start asked for. `mainWindow` is `null`
+  once that window closes.
+- `src/main/prompter-window.js`: `open({ focus })`; with `focus` the window uses `show()` instead
+  of `showInactive()`. It's hidden from capture whenever there's no recorder window.
+- `build/installer.nsh` (`customInstall` / `customUnInstall`): the two shortcuts, with the app's
+  AppUserModelID so they share Take One's taskbar button.
+- Grid: setting `grid` (default `true`); `src/renderer/overlays/guide-grid.js` (`thirdsLines`,
+  `drawGrid`), drawn by `selection-layer.js` on the see-through `#edit-layer` (never the output
+  canvas), under the selection box.

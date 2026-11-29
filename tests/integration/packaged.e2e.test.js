@@ -3,14 +3,14 @@
  * Expected: dist/win-unpacked/Take One.exe starts, records 2 s, and the bundled ffmpeg is found
  *   inside app.asar.unpacked, so the take becomes an H.264 + AAC MP4; auto-frame's MediaPipe
  *   files and face model, and the background cut-out model, load from inside the asar; a
- *   Screen + camera take (0.3.0) records too.
+ *   Screen + camera take (0.3.0) records too; --teleprompter opens only the teleprompter (0.5.0).
  * Related bug/lesson: none.
  * Preconditions: `npm run dist` has been run; otherwise this test is skipped.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { test, expect } from '@playwright/test';
-import { closeApp, launchApp, ROOT } from './helpers/launch.js';
+import { closeApp, launchApp, launchPrompterOnly, ROOT } from './helpers/launch.js';
 import { probeVideo } from './helpers/probe.js';
 import { recordFor } from './helpers/ui.js';
 
@@ -63,5 +63,14 @@ test('auto-frame starts in the packaged app (MediaPipe and model load from the a
   await page.waitForTimeout(2000);
   await expect(page.locator('.message', { hasText: "Auto-frame couldn't start" })).toHaveCount(0);
   await expect(page.locator('#autoframe-toggle')).toBeChecked();
+  await closeApp(app);
+});
+
+test('the packaged app starts as just the teleprompter with --teleprompter (0.5.0)', async () => {
+  test.skip(!fs.existsSync(EXE), 'Run `npm run dist` first to build dist/win-unpacked.');
+  const { app, prompter } = await launchPrompterOnly({ executablePath: EXE });
+  expect(await prompter.title()).toBe('Teleprompter');
+  await prompter.waitForTimeout(1500);
+  expect(app.windows()).toHaveLength(1);
   await closeApp(app);
 });

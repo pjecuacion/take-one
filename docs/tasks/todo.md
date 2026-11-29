@@ -99,11 +99,35 @@ Board card "Take One 0.5.0: teleprompter on its own + 3×3 grid". Branch
 - [x] Unit and end-to-end tests, then commit `feat: teleprompter on its own (--teleprompter)`.
 
 ### Task 3: The shortcut
-- [ ] `build/installer.nsh` and `electron-builder.yml`.
-- [ ] Build the installer, then commit `feat: Take One Teleprompter shortcut`.
+- [x] `build/installer.nsh` and `electron-builder.yml`.
+- [x] Build the installer, then commit `feat: Take One Teleprompter shortcut`.
 
 ### Task 4: Release 0.5.0
-- [ ] Docs: requirements section 9, README, changelogs, checklist rows 28 and 29.
-- [ ] Version 0.5.0 and every test.
-- [ ] Installer: upgrade the installed app once Take One is closed, then the packaged checks.
-- [ ] Tag `v0.5.0`, push, PR, merge, push the tag. Board card. Review below.
+- [x] Docs: requirements section 9, README, changelogs, checklist rows 28 and 29.
+- [x] Version 0.5.0 and every test.
+- [x] Installer: upgrade the installed app once Take One is closed, then the packaged checks.
+- [x] Tag `v0.5.0`, push, PR, merge, push the tag. Board card. Review below.
+
+## Review (2026-11-29)
+
+**Result:** R52 and R53 are built, and the installed copy is now 0.5.0.
+- **Teleprompter on its own:** the **Take One Teleprompter** shortcut (desktop and Start menu,
+  `Take One.exe --teleprompter`) opens only the teleprompter:
+  - the recorder page never loads, so the camera and mic stay free
+  - it takes the keyboard and is hidden from capture
+  - Space scrolls the script, and closing it ends the app
+  - a second start opens whatever that start asks for, either way round
+- **Grid lines (3×3):** on by default under Picture, drawn only on the see-through layer. A
+  recorded take was checked pixel by pixel on the grid lines: no lines in the MP4. The choice is
+  remembered.
+- **Tests:** 269 unit tests and 76 end-to-end tests pass. The installed 0.5.0 passes the 5
+  packaged checks, and both new shortcuts point at `Take One.exe --teleprompter`.
+
+**What changed from the plan:**
+- Once the recorder window opens next to a teleprompter that was started on its own, the
+  teleprompter follows the recorder's rules: hidden from capture only in the screen modes, and
+  closes with it. This keeps one set of rules and means the recorder opens at most once per run.
+
+**Open items:**
+- Prince's real checks: checklist rows 28 (OBS keeps the camera while the teleprompter is open)
+  and 29 (grid).

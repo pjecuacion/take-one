@@ -1,5 +1,19 @@
 # Changelog (plain English)
 
+## [0.5.0] - 2026-11-29
+
+### Added
+- **Teleprompter on its own:** a new **Take One Teleprompter** shortcut (desktop and Start menu)
+  opens just the teleprompter, without the recorder. Your camera and mic stay free, so you can
+  read your script while recording in OBS, Zoom, YouTube Create or any other app.
+  - It uses the same script and settings as the teleprompter inside Take One.
+  - Space plays and pauses straight away.
+  - It's hidden from screen recordings and screen sharing.
+  - If Take One is already open, the shortcut opens its teleprompter instead.
+- **Grid lines (3×3)** in the Picture panel: guide lines at the thirds of the picture to help you
+  line yourself up. On by default, only in the preview (never in the video), and you can switch
+  them off.
+
 ## [0.4.0] - 2026-10-17
 
 ### Added

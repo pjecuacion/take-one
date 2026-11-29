@@ -18,6 +18,9 @@ MP4 that's ready to post or edit.
   - Screen recordings are 1080p and a steady 30 fps.
 - **Picture:** 16:9 (YouTube), 9:16 (Shorts/TikTok/Reels), 1:1 (square posts) or 4:5 (Instagram/X
   feed), plus mirror, zoom and position.
+- **Grid lines (3×3):** guide lines at the thirds of the picture to help you line yourself up.
+  They're on by default, show only in the preview (never in the video), and switch off under
+  Picture.
 - **Auto-frame:** the picture follows your face (works offline). It stays still while you sit
   still or move a little, and glides over when you clearly move. **Follow** sets how eagerly:
   Calm (the default), Normal or Quick.
@@ -32,6 +35,9 @@ MP4 that's ready to post or edit.
 - **Teleprompter (F8):** a floating window you put right under your webcam.
   - It scrolls your script while you record and stops when you stop. It's never in the video.
   - Space plays and pauses, ↑/↓ change the speed, Home goes back to the start.
+  - **On its own:** the **Take One Teleprompter** shortcut opens just the teleprompter, without
+    the recorder. Your camera and mic stay free for OBS, Zoom, YouTube Create or any other app.
+    It uses the same script, and it's hidden from screen recordings and screen sharing.
 - **Overlays, drawn live on the picture:**
   - text (with a background bar and outline)
   - box, square, rounded square, circle, triangle, star, arrow
@@ -50,8 +56,9 @@ MP4 that's ready to post or edit.
   - A crash or closed window still leaves your take; the app offers to recover it next time.
 
 ## Install
-Run `dist\Take One Setup <version>.exe` (for example `Take One Setup 0.3.0.exe`). It installs just for you (no admin) and adds a desktop and
-Start-menu shortcut. Windows may show a blue "Windows protected your PC" box because the app
+Run `dist\Take One Setup <version>.exe` (for example `Take One Setup 0.5.0.exe`). It installs just
+for you (no admin) and adds desktop and Start-menu shortcuts for **Take One** and **Take One
+Teleprompter**. Windows may show a blue "Windows protected your PC" box because the app
 isn't signed: click **More info → Run anyway**.
 
 ## Develop
@@ -59,6 +66,7 @@ isn't signed: click **More info → Run anyway**.
 npm install
 npx electron --version      # if this fails, run: node node_modules/electron/install.js
 npm start                   # run the app
+npm start -- --teleprompter # just the teleprompter (what the second shortcut does)
 npm test                    # unit + Node integration tests (Vitest)
 npm run test:e2e            # end-to-end tests (Playwright drives the real app with a fake camera)
 npm run dist                # build the installer into dist/
