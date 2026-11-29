@@ -102,3 +102,20 @@
 - **Also found:** with the limiter at −1.5 dB, the saved file's true peak was exactly −1.0 dBFS,
   because AAC adds a little. The limit is now −2 dB, which keeps it under YouTube's −1.
 - Test: `tests/integration/voice.e2e.test.js` (peaks on the fake mic).
+
+## LESSON-009 — a second start gets its arguments reordered (2026-11-29)
+- **Guess:** files sent to Take One while it's open arrive after `--clean-up`, in the order given.
+- **Result:** in the `second-instance` event, Chromium puts the switches first: run from source,
+  `electron . --clean-up a.mp4` arrived as `[electron.exe, --clean-up, …switches, E:\Git\take-one,
+  a.mp4]`, so the app folder showed up as a file it "couldn't clean".
+- **Rule:** never read start arguments by position. `filesToCleanUp(argv, appPath)` skips
+  `argv[0]`, switches and the app folder (`app.getAppPath()`), wherever they are.
+- Test: `tests/unit/start-mode.test.js` ("works whatever the order") and
+  `tests/integration/cleanup-window.e2e.test.js` (Send to while open).
+
+## LESSON-010 — a stopped ffmpeg still holds its output file for a moment (2026-11-29)
+- **Guess:** after stopping ffmpeg with an AbortSignal, the half-made file can be deleted at once.
+- **Result:** Node reports the stop (`error`) before ffmpeg has exited, and Windows keeps the file
+  locked until it has, so the delete failed quietly and a `.part` file was left behind.
+- **Rule:** `runFfmpeg` rejects a stopped run only on `close`, after ffmpeg has exited.
+- Test: `tests/integration/file-cleanup.node.test.js` ("stopping halfway leaves nothing behind").

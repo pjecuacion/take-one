@@ -8,7 +8,7 @@ const run = promisify(execFile);
 const SR = 48000;
 
 /** The sound part: a tone (all the time, or only as a beep from beepAt for 0.5 s) over hiss. */
-function soundSource({ seconds, levelDb, beepAt }) {
+export function soundSource({ seconds, levelDb, beepAt }) {
   const gate = beepAt == null ? '' : `,volume=enable='not(between(t,${beepAt},${beepAt + 0.5}))':volume=0`;
   const tone = levelDb == null ? 'volume=0' : `volume=${levelDb}dB${gate}`;
   return `sine=f=300:r=${SR}:d=${seconds},${tone}[t];`

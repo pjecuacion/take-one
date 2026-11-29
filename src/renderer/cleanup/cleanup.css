@@ -1,0 +1,46 @@
+:root {
+  --bg: #0f1115;
+  --panel: #161920;
+  --panel-2: #1d212a;
+  --border: #2a2f3a;
+  --text: #e8eaf0;
+  --muted: #9aa3b2;
+  --accent: #e11d48;
+  --ok: #22c55e;
+  --warn: #f59e0b;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); }
+body { font: 13px/1.4 "Segoe UI", system-ui, sans-serif; display: flex; flex-direction: column; user-select: none; }
+button, input { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+.muted { color: var(--muted); }
+
+.top { padding: 14px 18px 10px; background: var(--panel); border-bottom: 1px solid var(--border); }
+.top h1 { margin: 0 0 4px; font-size: 16px; }
+.hint { margin: 0 0 10px; color: var(--muted); }
+.mode { border: 0; margin: 0; padding: 0; display: flex; gap: 18px; flex-wrap: wrap; }
+.mode label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.mode input { accent-color: var(--accent); margin: 0; }
+
+.drop { flex: 1; min-height: 0; overflow: auto; padding: 14px 18px; border: 2px dashed transparent; }
+.drop.over { border-color: var(--accent); background: rgba(225, 29, 72, 0.06); }
+.empty { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 8px; }
+.empty p:first-child { font-size: 16px; margin: 0; }
+button { background: var(--panel-2); border: 1px solid var(--border); border-radius: 6px; padding: 5px 12px; cursor: pointer; }
+button:hover { background: #262b36; }
+.choose { background: var(--accent); border-color: var(--accent); font-weight: 600; padding: 8px 18px; }
+.choose:hover { background: #be123c; }
+
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.row { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; }
+.row .name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row .status { color: var(--muted); grid-column: 1; }
+.row .actions { grid-column: 2; grid-row: 1 / span 2; display: flex; gap: 6px; }
+.row progress { grid-column: 1 / -1; width: 100%; height: 6px; accent-color: var(--accent); }
+.row[data-state="done"] .status { color: var(--ok); }
+.row[data-state="failed"] .status { color: var(--warn); user-select: text; }
+
+.bottom { padding: 10px 18px; background: var(--panel); border-top: 1px solid var(--border); display: flex; justify-content: flex-end; }

@@ -1,5 +1,19 @@
 # Changelog (plain English)
 
+## [0.7.0] - 2026-11-29
+
+### Added
+- **Take One Clean-up:** clean up the sound of a video you recorded on your phone (or any video
+  or sound file) with the same clean-up as your Take One recordings.
+  - Right-click the file → **Send to → Take One Clean-up**, drop it on the new **Take One
+    Clean-up** desktop shortcut, or open that shortcut and drop files on the window.
+  - It saves `<name> (clean).mp4` next to the original. Your original isn't changed, and the
+    picture is copied exactly as it was (portrait videos stay portrait).
+  - **Just my voice** (the default) gets the full clean-up; **Has music or other sound** only
+    sets the loudness, so the music isn't changed.
+  - One file at a time, with a progress bar. Close the window to stop; nothing half-made is left.
+  - It doesn't use the camera or mic, so it works while OBS or another app has them.
+
 ## [0.6.0] - 2026-11-29
 
 ### Added

@@ -44,6 +44,12 @@ MP4 that's ready to post or edit.
   - **On its own:** the **Take One Teleprompter** shortcut opens just the teleprompter, without
     the recorder. Your camera and mic stay free for OBS, Zoom, YouTube Create or any other app.
     It uses the same script, and it's hidden from screen recordings and screen sharing.
+- **Clean up a phone video (or any file):** right-click a video or sound file → **Send to → Take
+  One Clean-up** (or drop it on the **Take One Clean-up** shortcut).
+  - You get `<name> (clean).mp4` next to it, with the same clean-up as *Clean up my voice*. Your
+    original isn't changed, and the picture is copied exactly (portrait stays portrait).
+  - Choose **Just my voice**, or **Has music or other sound** for loudness only.
+  - It doesn't use the camera or mic, so OBS can keep them. An hour of video takes a few minutes.
 - **Overlays, drawn live on the picture:**
   - text (with a background bar and outline)
   - box, square, rounded square, circle, triangle, star, arrow
@@ -62,9 +68,9 @@ MP4 that's ready to post or edit.
   - A crash or closed window still leaves your take; the app offers to recover it next time.
 
 ## Install
-Run `dist\Take One Setup <version>.exe` (for example `Take One Setup 0.5.0.exe`). It installs just
-for you (no admin) and adds desktop and Start-menu shortcuts for **Take One** and **Take One
-Teleprompter**. Windows may show a blue "Windows protected your PC" box because the app
+Run `dist\Take One Setup <version>.exe` (for example `Take One Setup 0.7.0.exe`). It installs just
+for you (no admin) and adds desktop and Start-menu shortcuts for **Take One**, **Take One
+Teleprompter** and **Take One Clean-up**, plus **Send to → Take One Clean-up**. Windows may show a blue "Windows protected your PC" box because the app
 isn't signed: click **More info → Run anyway**.
 
 ## Develop
@@ -73,6 +79,7 @@ npm install
 npx electron --version      # if this fails, run: node node_modules/electron/install.js
 npm start                   # run the app
 npm start -- --teleprompter # just the teleprompter (what the second shortcut does)
+npm start -- --clean-up     # just the clean-up window (add file paths to clean them)
 npm test                    # unit + Node integration tests (Vitest)
 npm run test:e2e            # end-to-end tests (Playwright drives the real app with a fake camera)
 npm run dist                # build the installer into dist/
@@ -91,6 +98,8 @@ node scripts/make-icon.js   # redraw build/icon.png
   The app offers to recover it at the next start.
 - **"Saved without voice clean-up":** the take is safe, with its sound as recorded. If it keeps
   happening, untick *Clean up my voice* and tell us.
+- **A file says "Not cleaned":** the reason is next to it. Take One needs a video or sound file
+  with sound in it; your original is never changed.
 - **"The screen or window you were recording went away":** the window was closed (or the screen
   unplugged). Your take is saved; choose what to record again.
 - **The window I'm recording froze or went black in the video:** it was probably minimised.

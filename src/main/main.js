@@ -1,5 +1,5 @@
-// Starts Take One: one secure window (or only the teleprompter, R52), the app:// protocol and
-// the IPC handlers.
+// Starts Take One: one secure window (or only the teleprompter, R52, or only the clean-up window,
+// R59), the app:// protocol and the IPC handlers.
 import { app, BrowserWindow, session } from 'electron';
 import path from 'node:path';
 import { applyPathOverrides, applySwitches, imagesDir, SRC_DIR, usesFakeScreen } from './paths.js';
@@ -9,10 +9,12 @@ import { registerIpc } from './ipc.js';
 import { guardClose } from './close-guard.js';
 import { waitForFinalizes } from './finalize-jobs.js';
 import { createPrompter } from './prompter-window.js';
-import { wantsPrompterOnly } from './start-mode.js';
+import { createCleanUp } from './cleanup-window.js';
+import { filesToCleanUp, wantsCleanUp, wantsPrompterOnly } from './start-mode.js';
 
 let mainWindow = null;
 let prompter = null;
+let cleanUp = null;
 
 function createWindow() {
   const win = new BrowserWindow({
@@ -55,11 +57,17 @@ function openMainWindow() {
   });
 }
 
-/** Take One started again (e.g. a shortcut) while it's open: show what that shortcut asks for. */
+/** Opens what this start asks for: the clean-up window (R59), the teleprompter (R52) or Take One. */
+function openFor(argv) {
+  if (wantsCleanUp(argv, app.getAppPath())) cleanUp.open(filesToCleanUp(argv, app.getAppPath()));
+  else if (wantsPrompterOnly(argv)) prompter.open({ focus: true });
+  else openMainWindow();
+}
+
+/** Take One started again (a shortcut, or Send to) while it's open. */
 function onSecondStart(_event, argv) {
   if (!prompter) return; // still starting up
-  if (wantsPrompterOnly(argv)) prompter.open({ focus: true });
-  else openMainWindow();
+  openFor(argv);
 }
 
 const ALLOWED = new Set(['media', 'display-capture']); // camera, mic and screen recording only
@@ -77,8 +85,8 @@ async function start() {
   const capture = registerScreenCapture({ isTest: usesFakeScreen() });
   // On its own, the teleprompter is always hidden from screen recordings and screen sharing.
   prompter = createPrompter(app, () => mainWindow, () => !mainWindow || capture.isHidden());
-  if (wantsPrompterOnly(process.argv)) prompter.open({ focus: true });
-  else openMainWindow();
+  cleanUp = createCleanUp(app);
+  openFor(process.argv);
 }
 
 applyPathOverrides(app);

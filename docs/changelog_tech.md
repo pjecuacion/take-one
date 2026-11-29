@@ -1,5 +1,43 @@
 # Changelog (technical)
 
+## [0.7.0] - 2026-11-29
+
+### Files
+- New `src/shared/file-cleanup-plan.js`: `VIDEO_EXTS`, `SOUND_EXTS`, `accepts`, `fileName`,
+  `cleanBase`, `normalizeCleanUpSettings`, `planCleanUp(file, info)` (`{ kind, ext, format, hevc }`
+  or `{ reason }`), `cleanArgs(plan, input, output, filter)` (`-map 0:v:0 -c:v copy`, `-tag:v hvc1`
+  for HEVC in MP4, `-map 0:a:0 -c:a aac -b:a 192k -af <filter>`, `-n`, no `+faststart`),
+  `checkCleaned(plan, original, cleaned)` (±1 s), `progressSeconds(text)`.
+- New `src/main/file-cleanup.js`: `cleanUpFile(input, { mode, onProgress, signal })` →
+  `{ ok: true, file }` or `{ ok: false, reason }`; rejects when stopped.
+- New `src/main/cleanup-window.js`: `createCleanUp(app)` → `{ open(files) }`; IPC
+  `cleanup:load|save|take-waiting|choose|run|show|play`, events `cleanup:files`,
+  `cleanup:progress`; settings file `cleanup.json` (`{ mode: 'voice' | 'loudness' }`); test
+  override `TAKEONE_TEST_CLEANUP_FILES` for Choose files….
+- New `src/preload/cleanup-preload.cjs` (`window.cleanUp`) and `src/renderer/cleanup/`
+  (`index.html`, `cleanup.css`, `cleanup.js`, `queue.js`, `row-view.js`).
+- `src/main/ffmpeg.js`: `runFfmpeg(args, { onProgress, signal })`. With `onProgress` it adds
+  `-progress pipe:1 -nostats`; when stopped it rejects only after ffmpeg has exited.
+- `src/shared/ffmpeg-info.js`: `video.cover` is true for album art (`(attached pic)`).
+- `src/main/start-mode.js`: `CLEAN_UP_FLAG`, `filesToCleanUp(argv, appPath)`,
+  `wantsCleanUp(argv, appPath)`. `src/main/main.js`: `openFor(argv)` for the first and second start.
+- `build/installer.nsh`: generic `addLink`/`removeLink` macros; "Take One Clean-up.lnk"
+  (`--clean-up`) on the desktop, in the Start menu and in `$SENDTO`.
+- Tests:
+  - New: `tests/unit/file-cleanup-plan.test.js`, `tests/unit/cleanup-queue.test.js`,
+    `tests/integration/file-cleanup.node.test.js`, `tests/integration/cleanup-window.e2e.test.js`,
+    and helper `tests/integration/helpers/phone-clips.js`.
+  - Updated: `tests/unit/start-mode.test.js`, `tests/unit/ffmpeg-info.test.js` (+ fixture
+    `ffmpeg-i-mp3-cover.txt`), `tests/integration/packaged.e2e.test.js`, helpers `launch.js`
+    (`launchCleanUp`) and `audio.js` (`soundSource` exported).
+
+### API
+- New start flag `--clean-up [files…]`. A video or sound file passed without the flag also opens
+  the clean-up window.
+
+### Migration
+- None. The installer adds the new shortcuts; uninstalling removes them.
+
 ## [0.6.0] - 2026-11-29
 
 ### Files
