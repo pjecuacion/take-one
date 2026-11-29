@@ -17,12 +17,21 @@ export const accepts = (file) => [...VIDEO_EXTS, ...SOUND_EXTS].includes(extOf(f
 /** The file name without its folder. */
 export const fileName = (file) => String(file).split(/[\\/]/).pop();
 
-/** "C:\Videos\My video.mp4" → "My video (clean)". */
-export const cleanBase = (file) => `${fileName(file).replace(/\.[^.]*$/, '')} (clean)`;
+/** "C:\Videos\My video.mp4" → "My video (clean)", or "My video (enhanced)" for Pro mic (R68). */
+export const cleanBase = (file, suffix = 'clean') => `${fileName(file).replace(/\.[^.]*$/, '')} (${suffix})`;
 
-/** The one clean-up setting, kept between starts (R62). */
+/**
+ * studio: Pro mic (AI) (R67); voice: the light clean-up (filters only, R59); loudness: files with
+ * music or other sound (R62). The first is the default.
+ */
+export const CLEANUP_MODES = ['studio', 'voice', 'loudness'];
+
+/** What the copy is called after: "(enhanced)" for Pro mic, "(clean)" for the others. */
+export const copySuffix = (mode) => (mode === 'studio' ? 'enhanced' : 'clean');
+
+/** The one setting, kept between starts (R62). */
 export function normalizeCleanUpSettings(raw) {
-  return { mode: raw?.mode === 'loudness' ? 'loudness' : 'voice' };
+  return { mode: CLEANUP_MODES.includes(raw?.mode) ? raw.mode : CLEANUP_MODES[0] };
 }
 
 /**
@@ -30,9 +39,9 @@ export function normalizeCleanUpSettings(raw) {
  * when the file can't be cleaned. info: probe() of the file.
  */
 export function planCleanUp(file, info) {
-  if (!accepts(file)) return { reason: 'Take One can only clean up videos and sound files.' };
+  if (!accepts(file)) return { reason: 'Take One can only enhance videos and sound files.' };
   if (!info?.audio && !info?.video) return { reason: "Take One can't read this file." };
-  if (!info.audio) return { reason: 'This file has no sound to clean up.' };
+  if (!info.audio) return { reason: 'This file has no sound to enhance.' };
   const picture = info.video && !info.video.cover ? info.video : null; // an MP3's album cover isn't a video
   if (!picture) return { kind: 'sound', ext: 'm4a', format: 'mp4', hevc: false };
   const mp4 = MP4_PICTURES.includes(picture.codec);

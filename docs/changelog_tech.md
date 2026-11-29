@@ -1,5 +1,50 @@
 # Changelog (technical)
 
+## [0.9.0] - 2026-11-30
+
+### Files
+- New `src/shared/enhance-plan.js`: `ENHANCE_RATE` (48000), `STAGES`, `stageFraction`,
+  `decodeArgs` (`-map 0:a:0 -af aresample=async=1:first_pts=0 -ac 1 -ar 48000 -c:a pcm_f32le`),
+  `enhancedArgs(plan, input, sound, output, filter)` (picture copied, sound from input 1).
+- New `src/shared/studio-chain.js`: `STUDIO_LEVEL_LUFS` (−26), `STUDIO_STEPS` (high-pass, EQ,
+  `acompressor` 2:1), `preGainDb`, `studioMeasureFilter`, `studioFinalFilter`.
+- New `src/main/enhance/`: `enhance-file.js` (`enhanceFile(input, { enhancer, onProgress,
+  signal })`), `index.js` (`createEnhancer(app)`), `sidon-enhancer.js` (`createSidonEnhancer`,
+  `runWorker`, `runWithFallback`, `TRIES = ['dml', 'dml', 'cpu']`), `model-files.js` (`MODEL`
+  pinned to soniqo/Sidon-ONNX@a6dce244 fp32 with SHA-256s, `modelDirFor`, `isModelReady`,
+  `markChecked`), `download.js` (`downloadModel`, `.part` + SHA-256, one retry, 30 s no-data
+  guard), `fake-enhancer.js`.
+- New `src/main/enhance/worker/`: `sidon-worker.js` (forked with `ELECTRON_RUN_AS_NODE=1`; IPC
+  `progress` / `done` / `error`), `sidon-model.js` (`loadSidon`, `pieceStarts`, `blendWeight`,
+  `enhanceSound`), `frontend.js` + `fft.js` (Kaldi 80-mel w2v-BERT features), `wav.js`.
+- New `src/main/copy-name.js`: `freeName(input, ext, suffix)` (moved out of `file-cleanup.js`).
+- `src/main/file-cleanup.js`: `cleanUpFile(..., { mode: 'studio', enhancer })` calls
+  `enhanceFile`. `src/main/voice-cleanup.js`: new `measureLufs(file, filter)`.
+- `src/shared/file-cleanup-plan.js`: `CLEANUP_MODES = ['studio', 'voice', 'loudness']` (default
+  `studio`), `copySuffix(mode)`, `cleanBase(file, suffix)`; new reason texts.
+  `src/shared/voice-chain.js`: `LIMITER` exported.
+- `src/main/cleanup-window.js`, `src/preload/cleanup-preload.cjs`, `src/renderer/cleanup/*`:
+  Enhance wording, the Pro mic radio, `cleanup:progress` carries a stage (`download` / `enhance`).
+- `src/renderer/index.html`: `#cleanup-btn` text. `build/installer.nsh`: "Take One Enhance.lnk"
+  (desktop, Start menu, Send to); `removeOldLinks` deletes "Take One Clean-up.lnk".
+- `electron-builder.yml`: `asarUnpack` `node_modules/onnxruntime-node/bin/**`; darwin, linux and
+  win32/arm64 binaries left out.
+- `package.json`: dependency `onnxruntime-node` 1.31.1 (exact).
+- Tests: new `tests/unit/{enhance-plan,sidon-frontend,sidon-pieces,sidon-wav,studio-chain}`,
+  `tests/integration/{enhance-file,model-download,sidon-enhancer,sidon-real}.node.test.js`,
+  `tests/integration/helpers/fake-sidon-worker.js`, `tests/fixtures/sidon-frontend-1s.json`;
+  `packaged.e2e.test.js` runs the real model from the build; `launch.js` sets
+  `TAKEONE_FAKE_ENHANCER=1`; `phone-clips.js` `audioDelay`.
+
+### API
+- `cleanup:progress` is now `(file, fraction, stage)`; settings `mode` may be `studio`.
+- New env `TAKEONE_FAKE_ENHANCER=1` (test mode only) swaps in the stand-in model.
+
+### Migration
+- None for settings (an unknown mode falls back to `studio`). The installer removes the old
+  "Take One Clean-up" shortcuts. The model downloads to `%APPDATA%\Take One\models\` on first
+  use (about 985 MB) and is kept on uninstall like other data.
+
 ## [0.8.0] - 2026-11-29
 
 ### Files

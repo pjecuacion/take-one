@@ -17,7 +17,7 @@ const VOICE_STEPS = [
   'lowshelf=f=800:g=3', 'equalizer=f=2000:t=o:w=2.6:g=-3', 'highshelf=f=5000:g=3',
   'acompressor=threshold=-30dB:ratio=2.5:knee=6:attack=5:release=150', // evens out loud and soft
 ];
-const LIMITER = 'alimiter=limit=-2dB:level=0:latency=1'; // peaks under −2 dB (−1 after AAC), no delay
+export const LIMITER = 'alimiter=limit=-2dB:level=0:latency=1'; // peaks under −2 dB (−1 after AAC), no delay
 
 export const normalizeVoiceMode = (mode) => (VOICE_MODES.includes(mode) ? mode : 'off');
 

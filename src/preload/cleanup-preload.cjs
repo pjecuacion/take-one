@@ -1,4 +1,4 @@
-// The clean-up window's small, fixed API on window.cleanUp (R59–R64).
+// The Take One Enhance window's small, fixed API on window.cleanUp (R59–R64, R67).
 const { contextBridge, ipcRenderer, webUtils } = require('electron');
 
 const invoke = (channel, ...args) => ipcRenderer.invoke(channel, ...args);
@@ -13,5 +13,5 @@ contextBridge.exposeInMainWorld('cleanUp', {
   play: (file) => invoke('cleanup:play', file),
   pathOf: (file) => webUtils.getPathForFile(file), // a dropped File → its full path
   onFiles: (callback) => ipcRenderer.on('cleanup:files', (_event, files) => callback(files)),
-  onProgress: (callback) => ipcRenderer.on('cleanup:progress', (_event, file, fraction) => callback(file, fraction)),
+  onProgress: (callback) => ipcRenderer.on('cleanup:progress', (_event, file, fraction, stage) => callback(file, fraction, stage)),
 });

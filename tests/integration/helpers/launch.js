@@ -19,6 +19,7 @@ export function testEnv({ dataDir, outputDir }) {
     TAKEONE_OUTPUT_DIR: outputDir,
     TAKEONE_FAKE_MEDIA: '1',
     TAKEONE_TEST: '1',
+    TAKEONE_FAKE_ENHANCER: '1', // the stand-in for the AI voice model (R72)
   };
 }
 
@@ -73,7 +74,7 @@ export function runRawCopy({ dataDir, outputDir }, timeoutMs = 10_000, extraArgs
 }
 
 /**
- * Start Take One as just the clean-up window (the "Take One Clean-up" shortcut and Send to, R59),
+ * Start Take One as just the Enhance window (the "Take One Enhance" shortcut and Send to, R59),
  * with these files. env: extra environment variables (e.g. TAKEONE_TEST_CLEANUP_FILES).
  */
 export async function launchCleanUp({ files = [], dataDir, outputDir, executablePath, env = {} } = {}) {

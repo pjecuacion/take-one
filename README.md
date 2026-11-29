@@ -44,13 +44,20 @@ MP4 that's ready to post or edit.
   - **On its own:** the **Take One Teleprompter** shortcut opens just the teleprompter, without
     the recorder. Your camera and mic stay free for OBS, Zoom, YouTube Create or any other app.
     It uses the same script, and it's hidden from screen recordings and screen sharing.
-- **Clean up a phone video (or any file):** right-click a video or sound file → **Send to → Take
-  One Clean-up**, drop it on the **Take One Clean-up** shortcut, or press **Clean up a phone video
-  or file…** under *Clean up my voice* in Take One.
-  - You get `<name> (clean).mp4` next to it, with the same clean-up as *Clean up my voice*. Your
-    original isn't changed, and the picture is copied exactly (portrait stays portrait).
-  - Choose **Just my voice**, or **Has music or other sound** for loudness only.
-  - It doesn't use the camera or mic, so OBS can keep them. An hour of video takes a few minutes.
+- **Enhance a phone video (or any file):** right-click a video or sound file → **Send to → Take
+  One Enhance**, drop it on the **Take One Enhance** shortcut, or press **Enhance a phone video or
+  file…** under *Clean up my voice* in Take One.
+  - **Pro mic (AI)** (the default, for talking): an AI voice model (Sidon) rebuilds your voice so
+    a phone sounds like a good microphone: no background noise or room echo, fuller and clearer.
+    Then it's set to YouTube loudness. You get `<name> (enhanced).mp4` next to the original.
+  - The first time, Take One downloads the AI voice model once (about 1 GB). After that it works
+    offline. A 1-minute clip takes a few seconds on the graphics card (longer without one).
+  - **Light clean-up** is the older recipe, and **Has music or other sound** only sets the
+    loudness; both make `<name> (clean).mp4`.
+  - Your original isn't changed, and the picture is copied exactly (portrait stays portrait).
+    It doesn't use the camera or mic, so OBS can keep them.
+  - Listen once before you upload: on a very noisy or echoey clip the AI can blur a word now and
+    then. If it does, use **Light clean-up** for that clip.
 - **Overlays, drawn live on the picture:**
   - text (with a background bar and outline)
   - box, square, rounded square, circle, triangle, star, arrow
@@ -69,9 +76,10 @@ MP4 that's ready to post or edit.
   - A crash or closed window still leaves your take; the app offers to recover it next time.
 
 ## Install
-Run `dist\Take One Setup <version>.exe` (for example `Take One Setup 0.8.0.exe`). It installs just
+Run `dist\Take One Setup <version>.exe` (for example `Take One Setup 0.9.0.exe`). It installs just
 for you (no admin) and adds desktop and Start-menu shortcuts for **Take One**, **Take One
-Teleprompter** and **Take One Clean-up**, plus **Send to → Take One Clean-up**. Windows may show a blue "Windows protected your PC" box because the app
+Teleprompter** and **Take One Enhance**, plus **Send to → Take One Enhance** (the old
+"Take One Clean-up" shortcuts are removed). Windows may show a blue "Windows protected your PC" box because the app
 isn't signed: click **More info → Run anyway**.
 
 ## Develop
@@ -80,7 +88,7 @@ npm install
 npx electron --version      # if this fails, run: node node_modules/electron/install.js
 npm start                   # run the app
 npm start -- --teleprompter # just the teleprompter (what the second shortcut does)
-npm start -- --clean-up     # just the clean-up window (add file paths to clean them)
+npm start -- --clean-up     # just the Enhance window (add file paths to enhance them)
 npm test                    # unit + Node integration tests (Vitest)
 npm run test:e2e            # end-to-end tests (Playwright drives the real app with a fake camera)
 npm run dist                # build the installer into dist/
@@ -99,8 +107,12 @@ node scripts/make-icon.js   # redraw build/icon.png
   The app offers to recover it at the next start.
 - **"Saved without voice clean-up":** the take is safe, with its sound as recorded. If it keeps
   happening, untick *Clean up my voice* and tell us.
-- **A file says "Not cleaned":** the reason is next to it. Take One needs a video or sound file
-  with sound in it; your original is never changed.
+- **A file says "Not enhanced" or "Not cleaned":** the reason is next to it. Take One needs a
+  video or sound file with sound in it; your original is never changed.
+- **"Couldn't download the AI voice model":** check the internet and try again; files already
+  downloaded are kept. **Light clean-up** works without the model.
+- **"The AI voice model stopped":** it's tried on the graphics card twice, then on the processor.
+  If even that fails, use **Light clean-up** and tell us.
 - **"The screen or window you were recording went away":** the window was closed (or the screen
   unplugged). Your take is saved; choose what to record again.
 - **The window I'm recording froze or went black in the video:** it was probably minimised.
@@ -110,6 +122,9 @@ node scripts/make-icon.js   # redraw build/icon.png
 
 ## Credits
 - Video tidy-up: [FFmpeg](https://ffmpeg.org) via `ffmpeg-static` (GPL build; fine for personal use).
+- AI voice model: [Sidon](https://github.com/sarulab-speech/Sidon) v0.1 (MIT) as ONNX
+  ([soniqo/Sidon-ONNX](https://huggingface.co/soniqo/Sidon-ONNX), MIT), run with
+  [ONNX Runtime](https://onnxruntime.ai) (MIT). Downloaded on first use, not bundled.
 - Face finding and the person cut-out: [MediaPipe](https://developers.google.com/mediapipe) Tasks
   Vision with the BlazeFace short-range and selfie segmenter models (Apache-2.0), bundled in
   `assets/models/`.

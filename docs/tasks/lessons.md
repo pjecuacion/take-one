@@ -119,3 +119,40 @@
   locked until it has, so the delete failed quietly and a `.part` file was left behind.
 - **Rule:** `runFfmpeg` rejects a stopped run only on `close`, after ffmpeg has exited.
 - Test: `tests/integration/file-cleanup.node.test.js` ("stopping halfway leaves nothing behind").
+
+## LESSON-011 — a WAV can't say when its sound starts (2026-11-30)
+- **Guess:** taking a phone video's sound out as a WAV for the AI model, then putting the model's
+  WAV back with the picture, keeps lips and voice in time.
+- **Experiment:** a test video whose sound starts 0.25 s after the picture
+  (`tests/integration/enhance-file.node.test.js`, "keeps lips and voice in time").
+- **Result:** without help, the voice came back 0.228 s early: the WAV starts at its first sound,
+  and the put-back WAV starts at the video's 0 s. With `aresample=async=1:first_pts=0` when reading
+  the sound (silence before late sound, gaps filled), it's within 5 ms.
+- **Rule:** any sound that leaves the video and comes back (model, WAV, raw PCM) is read with
+  `first_pts=0`, and the sync test always includes sound that starts late.
+- Test: `tests/integration/enhance-file.node.test.js` (fails with the filter taken out: checked).
+
+## LESSON-012 — picking the AI voice model by a shoot-out, not by its demo page (2026-11-30)
+- **Guess:** any of the well-known speech-restoration models (Resemble Enhance, LavaSR, Sidon)
+  makes a phone sound like a studio mic, so pick the easiest to run.
+- **Experiment:** `E:\enhance-lab`: Prince's real phone clip plus his AM8 take made to sound like
+  a phone (near and in a room), through every model and the 0.7 recipe. `judge/judge.py` scores
+  UTMOS and DNSMOS (quality), voice match, Whisper words, sync and drift, and the tone gap to
+  the real AM8; spectrograms were looked at too.
+- **Result:** only Sidon was good on every clip (phone UTMOS 3.99, raw 2.56, 0.7 recipe 2.26).
+  Resemble garbled the room clip (119% of words changed, 140 ms late); LavaSR changed the voice
+  (match 0.56) and stayed dull. Sidon as ONNX in Node sounded the same as PyTorch, needs no
+  Python and runs 10 minutes in 16 s on DirectML. Its own tone is boxy and dull, so an EQ after it
+  halves the tone gap to the AM8 (4.0 → 1.9 dB). A gentle 2:1 compressor costs about 0.05 UTMOS
+  and evens out phrases (LRA 10.7 → 8.4 LU), like the 0.6 recipe Prince likes, so it stays.
+- **Also:** Whisper's word score on a 28 s clip is noise (the same Sidon sound with only a
+  different EQ went from 6% to 12%); compare the actual words instead. On the noisy room clip
+  Sidon did blur a few word sounds ("raced" → "raised", "clip" → "click"), so Light clean-up
+  stays one click away and the README says to listen once.
+- **Also:** in the installer build a first model download once sat at 0% with no connection; it
+  worked on every retry. A download with no data for 30 s is now dropped and tried once more.
+- **Rule:** pick models by scores on our own clips (real and made-up) plus a look at the words
+  and spectrograms; run anything that touches the graphics driver in its own process.
+- Tests: `tests/unit/sidon-frontend.test.js` (matches the Python numbers),
+  `tests/integration/sidon-real.node.test.js`, `tests/integration/model-download.node.test.js`
+  (stall and retry: both fail with the retry taken out, checked).

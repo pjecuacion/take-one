@@ -107,9 +107,9 @@ describe('files it refuses', () => {
     await makePhoneVideo(at('mute.mp4'), { audio: null });
     await fs.writeFile(at('broken.mp4'), 'this is not a video');
     await fs.writeFile(at('notes.txt'), 'hello');
-    expect(await cleanUpFile(at('mute.mp4'))).toEqual({ ok: false, reason: 'This file has no sound to clean up.' });
+    expect(await cleanUpFile(at('mute.mp4'))).toEqual({ ok: false, reason: 'This file has no sound to enhance.' });
     expect(await cleanUpFile(at('broken.mp4'))).toEqual({ ok: false, reason: "Take One can't read this file." });
-    expect((await cleanUpFile(at('notes.txt'))).reason).toMatch(/only clean up videos and sound files/);
+    expect((await cleanUpFile(at('notes.txt'))).reason).toMatch(/only enhance videos and sound files/);
     expect((await cleanUpFile(at('gone.mp4'))).ok).toBe(false);
     expect(await listing()).toEqual(['broken.mp4', 'mute.mp4', 'notes.txt']);
   });

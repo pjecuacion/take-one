@@ -637,3 +637,48 @@ so the app, installer, ffmpeg and clean-up recipe are shared. Plan: `docs/tasks/
 - Trimming or any change to the picture.
 - Getting files off the phone, or watching a folder.
 - EQ sliders or presets; choosing which sound track to clean.
+
+## 12. Version 0.9.0 — Enhance: make a phone sound like a pro mic (built 2026-11-30)
+Prince: "not just clean-up. i want it enhanced" and "i want it to sound like a professional mic.
+you know phone mics arent really the best". An overnight shoot-out of AI voice models
+(`E:\enhance-lab`, LESSON-012) picked Sidon. Plan: `docs/tasks/todo.md`.
+
+### 12.1 Requirements
+- **R67** The clean-up window is now **Take One Enhance** (window, shortcuts, Send to and Take
+  One's **Enhance a phone video or file…** link). Its first, default mode is **Pro mic (AI)**; the
+  old modes stay as **Light clean-up** (R62's voice recipe) and **Has music or other sound**. The
+  AI copy is `<name> (enhanced).mp4` (sound files `.m4a`), never overwriting (R60).
+- **R68** Pro mic keeps everything else R60–R64 promise: the picture bit for bit, the original
+  untouched, lips in time within 5 ms (also when the phone's sound starts late, LESSON-011), and a
+  stop or failure leaves nothing behind.
+- **R69** The voice is rebuilt by Sidon v0.1 (MIT) as ONNX (soniqo/Sidon-ONNX, full precision),
+  run by ONNX Runtime inside Take One: no Python. Long files go in 20 s pieces blended in the
+  feature domain; the model's 9 ms delay is taken out.
+- **R70** The model (about 1 GB) downloads once, on first use, from one pinned revision; every
+  file must match its SHA-256 before it's used. The row shows "Getting the AI voice model (one
+  time only)… N%". No internet, a damaged file or a download that stalls for 30 s (after one
+  retry) gives a plain reason; whole files already downloaded are kept.
+- **R71** After the model: an EQ toward Prince's AM8 tone (more bass and air, less boxy), a
+  gentle compressor (2:1), then YouTube loudness (−14 LUFS) and peaks under −1 dB after AAC.
+- **R72** The model runs in its own process for each file, on the graphics card (DirectML),
+  tried twice, then on the processor. A crash there never closes Take One; the row says "Not
+  enhanced: The AI voice model stopped: …". Tests use a stand-in (`TAKEONE_FAKE_ENHANCER=1`).
+- **R73** Windows x64 only. The installer carries ONNX Runtime for Windows x64 only (unpacked
+  from the asar); the model is not in the installer.
+
+### 12.2 Design
+- `src/shared/enhance-plan.js`: `ENHANCE_RATE`, `STAGES` (decode, model, level, measure, save),
+  `stageFraction`, `decodeArgs` (mono 48 kHz float, `aresample=async=1:first_pts=0`), `enhancedArgs`.
+- `src/shared/studio-chain.js`: `STUDIO_STEPS`, `preGainDb` (to −26 LUFS first), the measure and
+  final filters (R71).
+- `src/main/enhance/`: `enhance-file.js` (`enhanceFile`), `index.js` (`createEnhancer`),
+  `sidon-enhancer.js` (`runWorker`, `runWithFallback`, `TRIES`), `model-files.js` (`MODEL`,
+  `isModelReady`), `download.js` (`downloadModel`), `fake-enhancer.js`.
+- `src/main/enhance/worker/`: `sidon-worker.js` (the process), `sidon-model.js` (sessions, pieces,
+  blending, vocoder windows), `frontend.js` + `fft.js` (the speech features), `wav.js`.
+- The model lives in `<data folder>\models\sidon-onnx-fp32-a6dce24\` with a `checked.json`.
+
+### 12.3 Not in 0.9.0
+- Enhancing while recording, or Take One's own takes after Stop (0.6.0 stays).
+- Music, several speakers or singing in Pro mic (use **Has music**).
+- Choosing the model or its strength; Mac and ARM Windows.

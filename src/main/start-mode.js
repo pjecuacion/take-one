@@ -6,7 +6,7 @@ import { accepts } from '../shared/file-cleanup-plan.js';
 /** The "Take One Teleprompter" shortcut starts Take One with this. */
 export const PROMPTER_ONLY_FLAG = '--teleprompter';
 
-/** The "Take One Clean-up" shortcut (and Send to) starts Take One with this, then the files. */
+/** The "Take One Enhance" shortcut (and Send to) starts Take One with this, then the files. */
 export const CLEAN_UP_FLAG = '--clean-up';
 
 /** argv: process.argv, or the arguments a second copy was started with. */

@@ -1,9 +1,11 @@
-// The "Take One Clean-up" window (R59–R64): cleans up the sound of videos and sound files, one at
-// a time. It never opens the camera or mic. Its one setting (R62) is kept in cleanup.json.
+// The "Take One Enhance" window (R59–R64, R67): enhances or cleans up the sound of videos and
+// sound files, one at a time. It never opens the camera or mic. Its one setting (R62) is kept in
+// cleanup.json. (It was "Take One Clean-up" before 0.9.0; the code keeps that name.)
 import { BrowserWindow, dialog, ipcMain, shell } from 'electron';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { accepts, normalizeCleanUpSettings, SOUND_EXTS, VIDEO_EXTS } from '../shared/file-cleanup-plan.js';
+import { createEnhancer } from './enhance/index.js';
 import { cleanUpFile } from './file-cleanup.js';
 import { trackFinalize } from './finalize-jobs.js';
 import { createJsonStore } from './json-store.js';
@@ -16,7 +18,7 @@ async function chooseFiles(win) {
     return process.env.TAKEONE_TEST_CLEANUP_FILES.split(path.delimiter);
   }
   const result = await dialog.showOpenDialog(win, {
-    title: 'Choose videos or sound files to clean up',
+    title: 'Choose videos or sound files to enhance',
     properties: ['openFile', 'multiSelections'],
     filters: [{ name: 'Videos and sound files', extensions: [...VIDEO_EXTS, ...SOUND_EXTS] }],
   });
@@ -26,7 +28,7 @@ async function chooseFiles(win) {
 function createWindow() {
   const win = new BrowserWindow({
     width: 640, height: 480, minWidth: 460, minHeight: 320,
-    title: 'Take One Clean-up', backgroundColor: '#0f1115', autoHideMenuBar: true,
+    title: 'Take One Enhance', backgroundColor: '#0f1115', autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(SRC_DIR, 'preload', 'cleanup-preload.cjs'),
       contextIsolation: true, nodeIntegration: false, sandbox: true,
@@ -45,6 +47,7 @@ export function createCleanUp(app) {
   let pageReady = false;
   let waiting = []; // files that arrived before the page could take them
   let stop = null; // stops the file being cleaned when the window closes
+  const enhancer = createEnhancer(app); // the AI voice model for Pro mic (R67)
 
   function hand(files) {
     if (!files.length) return;
@@ -73,10 +76,10 @@ export function createCleanUp(app) {
     if (!usable(file) || !existsSync(file)) return { ok: false, reason: "Take One can't find this file." };
     const controller = new AbortController();
     stop = controller;
-    const onProgress = (fraction) => {
-      if (!event.sender.isDestroyed()) event.sender.send('cleanup:progress', file, fraction);
+    const onProgress = (fraction, stage = 'clean') => {
+      if (!event.sender.isDestroyed()) event.sender.send('cleanup:progress', file, fraction, stage);
     };
-    const job = cleanUpFile(file, { mode, onProgress, signal: controller.signal })
+    const job = cleanUpFile(file, { mode, onProgress, signal: controller.signal, enhancer })
       .catch((err) => ({ ok: false, reason: controller.signal.aborted ? 'Stopped.' : `Something went wrong: ${err.message}` }))
       .finally(() => { if (stop === controller) stop = null; });
     return trackFinalize(job); // the app waits for the .part file to be tidied before quitting

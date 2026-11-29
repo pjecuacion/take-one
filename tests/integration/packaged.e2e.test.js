@@ -4,14 +4,17 @@
  *   inside app.asar.unpacked, so the take becomes an H.264 + AAC MP4; auto-frame's MediaPipe
  *   files and face model, and the background cut-out model, load from inside the asar; a
  *   Screen + camera take (0.3.0) records too; --teleprompter opens only the teleprompter (0.5.0);
- *   the voice clean-up runs, not just its plain fallback (0.6.0); --clean-up <file> cleans a
- *   phone video with the bundled ffmpeg (0.7.0).
+ *   the voice clean-up runs, not just its plain fallback (0.6.0); --clean-up <file> enhances a
+ *   phone video with the bundled ffmpeg (0.7.0, 0.9.0); the real AI voice model starts in its own
+ *   process from inside the asar and ONNX Runtime loads from app.asar.unpacked (0.9.0).
  * Related bug/lesson: none.
- * Preconditions: `npm run dist` has been run; otherwise this test is skipped.
+ * Preconditions: `npm run dist` has been run; otherwise these tests are skipped. The real-model
+ *   test also needs the model in Take One's data folder (Pro mic used once); otherwise skipped.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { test, expect } from '@playwright/test';
+import { MODEL, modelDirFor } from '../../src/main/enhance/model-files.js';
 import { closeApp, launchApp, launchCleanUp, launchPrompterOnly, makeTempDir, ROOT } from './helpers/launch.js';
 import { makePhoneVideo } from './helpers/phone-clips.js';
 import { probeVideo } from './helpers/probe.js';
@@ -78,14 +81,32 @@ test('the packaged app starts as just the teleprompter with --teleprompter (0.5.
   await closeApp(app);
 });
 
-test('the packaged app cleans up a phone video with --clean-up (0.7.0)', async () => {
+test('the packaged app enhances a phone video with --clean-up (0.7.0, 0.9.0)', async () => {
   test.skip(!fs.existsSync(EXE), 'Run `npm run dist` first to build dist/win-unpacked.');
   const folder = await makeTempDir('takeone-phone-');
   const input = await makePhoneVideo(path.join(folder, 'phone.mp4'), { rotate: 90 });
   const { app, win } = await launchCleanUp({ executablePath: EXE, files: [input] });
   await expect(win.locator('.row')).toHaveAttribute('data-state', 'done', { timeout: 30_000 });
-  const info = await probeVideo(path.join(folder, 'phone (clean).mp4'));
+  const info = await probeVideo(path.join(folder, 'phone (enhanced).mp4')); // the stand-in model
   expect(info.video).toMatchObject({ codec: 'h264' });
+  expect(info.audio).toMatchObject({ codec: 'aac' });
+  await closeApp(app);
+});
+
+const REAL_MODEL = modelDirFor(path.join(process.env.APPDATA ?? '', 'Take One'));
+
+test('the packaged app runs the real AI voice model (0.9.0)', async () => {
+  test.setTimeout(180_000);
+  test.skip(!fs.existsSync(EXE), 'Run `npm run dist` first to build dist/win-unpacked.');
+  test.skip(!fs.existsSync(path.join(REAL_MODEL, 'checked.json')), 'Use Pro mic once in Take One to get the model.');
+  const dataDir = await makeTempDir('takeone-data-');
+  fs.mkdirSync(path.join(dataDir, 'models'));
+  fs.symlinkSync(REAL_MODEL, modelDirFor(dataDir, MODEL), 'junction'); // no second 1 GB copy
+  const folder = await makeTempDir('takeone-phone-');
+  const input = await makePhoneVideo(path.join(folder, 'phone.mp4'), { seconds: 4 });
+  const { app, win } = await launchCleanUp({ executablePath: EXE, dataDir, files: [input], env: { TAKEONE_FAKE_ENHANCER: '0' } });
+  await expect(win.locator('.row')).toHaveAttribute('data-state', 'done', { timeout: 120_000 });
+  const info = await probeVideo(path.join(folder, 'phone (enhanced).mp4'));
   expect(info.audio).toMatchObject({ codec: 'aac' });
   await closeApp(app);
 });

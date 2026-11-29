@@ -33,7 +33,7 @@ contextBridge.exposeInMainWorld('takeOne', {
     choose: (id, sound) => invoke('screen:choose', id, sound),
   },
   cleanUp: {
-    open: () => invoke('cleanup:open'), // the Take One Clean-up window (R66)
+    open: () => invoke('cleanup:open'), // the Take One Enhance window (R66)
   },
   prompter: {
     toggle: () => invoke('prompter:toggle'),
