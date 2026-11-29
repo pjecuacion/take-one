@@ -18,10 +18,10 @@ page plan is in the princeapps repo (`docs/tasks/todo.md`).
 - [x] `package.json`: `license` MIT, `homepage`, `repository`, `bugs`.
 - [x] README: free and open source, download link, build from source, licence; requirement R74.
 - [x] Version 0.9.2 (the installer changes), both changelogs.
-- [ ] Tests, build, PR, merge, tag `v0.9.2`, release with the installer under its versioned name
+- [x] Tests, build, PR, merge, tag `v0.9.2`, release with the installer under its versioned name
       and a fixed name `Take-One-Setup.exe` (so `releases/latest/download/Take-One-Setup.exe`
       always gets the newest one).
-- [ ] Make `pjecuacion/take-one` public (it was PRIVATE), with homepage and topics.
+- [x] Make `pjecuacion/take-one` public (it was PRIVATE), with homepage and topics.
 
 Non-goals: code signing (the "Windows protected your PC" box stays for now), a Mac version,
 contribution rules beyond a short README note.
@@ -41,3 +41,11 @@ contribution rules beyond a short README note.
   caught it; rebuilt after `npm ci` (LESSON-013). Not released.
 - Seen once, not reproduced: the real-model test took over 3 minutes in one full run (BUG-034,
   open). A no-progress guard for the AI step is proposed there.
+
+## Review (after release)
+- Released https://github.com/pjecuacion/take-one/releases/tag/v0.9.2 with both
+  `Take-One-Setup-0.9.2.exe` and `Take-One-Setup.exe` (SHA-256 `66707612…7829`, in the notes).
+- The repo is public (old setting: PRIVATE), with homepage https://takeone.princeapps.app and
+  topics. Logged out, the repo page and `releases/latest/download/Take-One-Setup.exe` both work.
+- PR #7 was merged before GitHub had started its secret check; the check then passed on that
+  commit. Next time wait for the check to appear before merging.
