@@ -1,5 +1,5 @@
 {
- "about": "Sidon front-end on a made-up 1 s signal (see the test), from E:/enhance-lab/sidon-onnx/sidon_frontend.py",
+ "about": "Sidon front-end on a made-up 1 s signal (see the test), from a reference Python version of the front-end (not in this repo)",
  "prepared_len": 16000,
  "prepared_head": [
   -0.20288854,

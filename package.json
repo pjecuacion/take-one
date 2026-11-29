@@ -1,13 +1,21 @@
 {
   "name": "take-one",
   "productName": "Take One",
-  "version": "0.9.1",
+  "version": "0.9.2",
   "description": "Simple webcam recorder with live overlays.",
   "private": true,
   "type": "module",
   "main": "src/main/main.js",
   "author": "Prince Ecuacion",
-  "license": "UNLICENSED",
+  "license": "MIT",
+  "homepage": "https://takeone.princeapps.app",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/pjecuacion/take-one.git"
+  },
+  "bugs": {
+    "url": "https://github.com/pjecuacion/take-one/issues"
+  },
   "scripts": {
     "start": "electron .",
     "test": "vitest run",
