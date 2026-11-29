@@ -82,6 +82,7 @@ export function createCleanUp(app) {
     return trackFinalize(job); // the app waits for the .part file to be tidied before quitting
   }
 
+  ipcMain.handle('cleanup:open', () => open()); // the button in Take One's window (R66)
   ipcMain.handle('cleanup:load', () => settings.load());
   ipcMain.handle('cleanup:save', (_e, value) => settings.save(value));
   ipcMain.handle('cleanup:take-waiting', () => {

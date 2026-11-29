@@ -32,6 +32,9 @@ contextBridge.exposeInMainWorld('takeOne', {
     list: (options) => invoke('screen:list-sources', options), // { thumbnails: false } skips them
     choose: (id, sound) => invoke('screen:choose', id, sound),
   },
+  cleanUp: {
+    open: () => invoke('cleanup:open'), // the Take One Clean-up window (R66)
+  },
   prompter: {
     toggle: () => invoke('prompter:toggle'),
     recording: (state) => ipcRenderer.send('prompter:recording', state),

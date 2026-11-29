@@ -9,6 +9,7 @@
  *   - Choose files… works; a file it can't clean is listed with the reason.
  *   - The "Has music" choice is remembered.
  *   - The clean-up shortcut while Take One is open adds the clean-up window.
+ *   - Take One's "Clean up a phone video or file…" button opens it, once (R66, 0.8.0).
  *   - Closing the window halfway stops and leaves no half-made file.
  * Related bug/lesson: none.
  * Preconditions: fake media, temp folders; test files made with the bundled ffmpeg.
@@ -86,6 +87,19 @@ test('the clean-up shortcut while Take One is open adds the clean-up window', as
   expect(await win.title()).toBe('Take One Clean-up');
   expect(first.app.windows()).toHaveLength(2);
   await closeApp(first.app);
+});
+
+test("Take One's button opens the clean-up window, and only one (0.8.0)", async () => {
+  const { app, page } = await launchApp();
+  const opened = app.waitForEvent('window');
+  await page.click('#cleanup-btn');
+  const win = await opened;
+  await win.waitForFunction(() => window.__cleanUpReady === true);
+  expect(await win.title()).toBe('Take One Clean-up');
+  await page.click('#cleanup-btn'); // again: brings the same window forward
+  await page.waitForTimeout(500);
+  expect(app.windows()).toHaveLength(2);
+  await closeApp(app);
 });
 
 test('closing the window halfway stops and leaves no half-made file', async () => {

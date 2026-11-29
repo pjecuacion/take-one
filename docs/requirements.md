@@ -611,6 +611,9 @@ so the app, installer, ffmpeg and clean-up recipe are shared. Plan: `docs/tasks/
   half-made copy. Only the first sound track is cleaned (phones record one).
 - **R65** (follow-up) Tune the recipe on a real phone clip; if the AM8 EQ doesn't suit a phone
   mic, files get a phone version.
+- **R66** (0.8.0) Take One's window has a **Clean up a phone video or file…** link under the
+  *Clean up my voice* switch. It opens the clean-up window (or brings it forward). Prince asked
+  for it on 2026-11-29: "so I can't open it from my Take One app UI?"
 
 ### 11.2 Design
 - `src/shared/file-cleanup-plan.js` (pure): `VIDEO_EXTS`, `SOUND_EXTS`, `accepts(file)`,
@@ -627,9 +630,10 @@ so the app, installer, ffmpeg and clean-up recipe are shared. Plan: `docs/tasks/
   `wantsCleanUp(argv, appPath)`. Positions don't matter (LESSON-009).
 - `build/installer.nsh`: the shortcut on the desktop, in the Start menu and in Send to; all three
   are removed on uninstall.
+- R66: `#cleanup-btn` in `index.html`, wired in `media-wiring.js` to `window.takeOne.cleanUp.open()`
+  (IPC `cleanup:open`).
 
 ### 11.3 Not in 0.7.0
 - Trimming or any change to the picture.
 - Getting files off the phone, or watching a folder.
-- A clean-up button inside the recorder window.
 - EQ sliders or presets; choosing which sound track to clean.
