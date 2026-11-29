@@ -582,3 +582,54 @@ latest take measured −26.3 LUFS, about 12 dB quieter than YouTube's −14. Pla
 - AI noise removal. Pick the NVIDIA Broadcast mic in the Mic list for that.
 - Cleaning the voice separately from computer sound.
 - Changing videos already recorded.
+
+## 11. Version 0.7.0 — clean up the sound of a phone video or any file (agreed 2026-11-29)
+Prince liked the 0.6.0 clean-up and said: "I was gonna record stuff on my phone and enhance the
+audio using this app." It's a mode of Take One with its own shortcut, like the teleprompter (R52),
+so the app, installer, ffmpeg and clean-up recipe are shared. Plan: `docs/tasks/archive/0.7-plan.md`
+(`docs/tasks/todo.md` while it's being built).
+
+### 11.1 Requirements
+- **R59** A **Take One Clean-up** shortcut (desktop and Start menu) opens a small window with no
+  camera and no mic. Files come in by:
+  - dropping them on the window, or **Choose files…**
+  - dropping them on the shortcut, or right-click → **Send to → Take One Clean-up**
+  - If Take One is already open, they go to its clean-up window. A video dropped on the Take One
+    shortcut opens the clean-up window too.
+- **R60** It takes videos (MP4, MOV, M4V, MKV, WebM) and sound files (M4A, MP3, WAV, AAC). The
+  cleaned copy goes next to the original as `<name> (clean).mp4` (sound files: `.m4a`). The
+  original is never changed, and no file is ever overwritten (`(clean) (2)` and so on).
+- **R61** Only the sound changes. The picture is copied bit for bit, with its rotation (portrait
+  phone videos stay portrait). HEVC is tagged `hvc1` so Windows players and CapCut read it.
+  Pictures an MP4 can't hold (e.g. VP9) go into an `.mkv`. An MP3's album art is left out.
+- **R62** A remembered choice: **Just my voice** (the default, the full R55 clean-up) or **Has
+  music or other sound** (loudness only, R56). Each file uses the choice set when it starts.
+- **R63** One file at a time, each with a progress bar (measuring is the first half, cleaning
+  the second), then **Show in folder** and **Play**.
+- **R64** A file that can't be cleaned (other kinds, no sound, broken) is listed with the reason,
+  and nothing is written. Closing the window stops the file being cleaned and removes its
+  half-made copy. Only the first sound track is cleaned (phones record one).
+- **R65** (follow-up) Tune the recipe on a real phone clip; if the AM8 EQ doesn't suit a phone
+  mic, files get a phone version.
+
+### 11.2 Design
+- `src/shared/file-cleanup-plan.js` (pure): `VIDEO_EXTS`, `SOUND_EXTS`, `accepts(file)`,
+  `cleanBase(file)`, `planCleanUp(file, info)`, `cleanArgs(plan, input, output, filter)`,
+  `checkCleaned(plan, original, cleaned)`, `progressSeconds(text)`, `normalizeCleanUpSettings`.
+- `src/main/file-cleanup.js`: `cleanUpFile(input, { mode, onProgress, signal })`. Probe → plan →
+  measure (`measureGainDb`) → clean into `<name> (clean).<ext>.part` → check → rename.
+- `src/main/ffmpeg.js`: `runFfmpeg(args, { onProgress, signal })` adds `-progress pipe:1` and can be
+  stopped; when stopped it waits for ffmpeg to exit, so the .part file can be deleted.
+- `src/main/cleanup-window.js` (window + `cleanup:*` IPC, setting in `cleanup.json`),
+  `src/preload/cleanup-preload.cjs` (`window.cleanUp`, dropped files via `webUtils`),
+  `src/renderer/cleanup/` (`cleanup.js`, `queue.js`, `row-view.js`, page and styles).
+- `src/main/start-mode.js`: `CLEAN_UP_FLAG` (`--clean-up`), `filesToCleanUp(argv, appPath)`,
+  `wantsCleanUp(argv, appPath)`. Positions don't matter (LESSON-009).
+- `build/installer.nsh`: the shortcut on the desktop, in the Start menu and in Send to; all three
+  are removed on uninstall.
+
+### 11.3 Not in 0.7.0
+- Trimming or any change to the picture.
+- Getting files off the phone, or watching a folder.
+- A clean-up button inside the recorder window.
+- EQ sliders or presets; choosing which sound track to clean.

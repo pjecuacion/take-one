@@ -4,7 +4,10 @@ On 2026-11-29 Prince liked the 0.6.0 voice clean-up and asked whether Take One c
 files. The reason: "I was gonna record stuff on my phone and enhance the audio using this app."
 Branch `change/v0.7-file-cleanup`. The 0.6.0 plan is in `docs/tasks/archive/0.6-plan.md`.
 
-**Status: waiting for Prince's OK before building.**
+**Status:** Prince OK'd the plan on 2026-11-29 ("ok go ahead, i'll record the clip tomorrow").
+Steps 2–8 ship as 0.7.0 with the 0.6.0 (AM8) recipe. Step 1 waits for his phone clip and
+becomes 0.7.1 if the recipe needs a phone version. Board card "Take One 0.7.0: clean up the
+sound of phone videos".
 
 ## Approaches
 1. **A clean-up mode of Take One, with its own shortcut (chosen).** This works like the
@@ -44,8 +47,8 @@ Branch `change/v0.7-file-cleanup`. The 0.6.0 plan is in `docs/tasks/archive/0.6-
 - **R64** If a file can't be cleaned (broken, no sound, unknown kind), no half-made file is left
   behind and the window says why in plain words. The other files still go ahead.
 - **R65** The phone sound is tuned on a real phone clip. If the AM8 EQ doesn't suit it, Take One
-  uses a phone version of the recipe for files (the decision and the measurements go in
-  LESSON-009).
+  uses a phone version of the recipe for files (the decision and the measurements go in the
+  next lesson, LESSON-011).
 
 ## Non-goals
 - Trimming, cutting or any change to the picture.
@@ -54,21 +57,21 @@ Branch `change/v0.7-file-cleanup`. The 0.6.0 plan is in `docs/tasks/archive/0.6-
 - EQ sliders or presets. Only the first sound track of a file is cleaned (phones record one).
 
 ## Steps
-- [ ] 1. **Tune on a real phone clip.** Prince records one minute on the phone: talking normally,
+- [ ] 1. **(Follow-up, waiting for the clip.) Tune on a real phone clip.** Prince records one minute on the phone: talking normally,
       with a few pauses and one clap at the start. Measure the loudness, hiss and EQ balance, try
-      the AM8 recipe and a phone version side by side, and note the result in LESSON-009.
-- [ ] 2. `src/shared/file-cleanup-plan.js` (pure): which files are accepted, the output name and
+      the AM8 recipe and a phone version side by side, and note the result in LESSON-011.
+- [x] 2. `src/shared/file-cleanup-plan.js` (pure): which files are accepted, the output name and
       kind, and the ffmpeg arguments (copy the picture, `hvc1` for HEVC, `-progress`). Plus the
       `--clean-up` start flag and file list in `src/main/start-mode.js`.
-- [ ] 3. `src/main/file-cleanup.js`: probe → measure (reuses `measureGainDb`) → clean into a temp
+- [x] 3. `src/main/file-cleanup.js`: probe → measure (reuses `measureGainDb`) → clean into a temp
       name → check (length, picture, sound) → rename. It reports progress.
-- [ ] 4. The window: `src/main/cleanup-window.js`, `src/renderer/cleanup/` (page, queue, progress),
+- [x] 4. The window: `src/main/cleanup-window.js`, `src/renderer/cleanup/` (page, queue, progress),
       IPC + preload (dropped files via `webUtils.getPathForFile`), and the remembered choice in
       settings.
-- [ ] 5. Start-up: `--clean-up <files>` opens only this window. A second start adds the files.
-- [ ] 6. Installer: the shortcuts and the Send to entry in `build/installer.nsh`, removed again on
+- [x] 5. Start-up: `--clean-up <files>` opens only this window. A second start adds the files.
+- [x] 6. Installer: the shortcuts and the Send to entry in `build/installer.nsh`, removed again on
       uninstall.
-- [ ] 7. Docs: requirements §11, README, changelogs, checklist row 31, version 0.7.0.
+- [x] 7. Docs: requirements §11, README, changelogs, checklist row 31, version 0.7.0.
 - [ ] 8. Build the installer, install it, run the packaged checks, release v0.7.0.
 
 ## How it will be tested
@@ -88,3 +91,19 @@ Branch `change/v0.7-file-cleanup`. The 0.6.0 plan is in `docs/tasks/archive/0.6-
 - **Packaged:** a `--clean-up` case in `packaged.e2e.test.js`.
 - **Manual (row 31):** right-click → Send to on a real phone video, then play it next to the
   original: louder and clearer, still in sync, and the picture unchanged.
+
+## Review (2026-11-29)
+- **Shipped as 0.7.0** (steps 2–8). Step 1 (tuning on Prince's phone clip) is still open and
+  becomes 0.7.1 if a phone version of the recipe is needed.
+- **Tests:** 330 unit and Node integration tests (34 new) and 83 end-to-end tests (6 new,
+  including the packaged app) pass. The 6 packaged checks also pass on the installed copy.
+- **Installed copy (0.7.0):**
+  - "Take One Clean-up" is on the desktop, in the Start menu and in Send to.
+  - The real Send to shortcut on a portrait test video gave `My phone video (clean).mp4` in about
+    a second: −33.8 → −14.0 LUFS, still portrait, the same picture bit for bit. Closing the
+    window ended the app.
+- **Found while building:**
+  - A second start gets its arguments reordered (LESSON-009).
+  - A stopped ffmpeg holds its output file until it exits (LESSON-010).
+  - Files Send to can't clean are now listed with the reason instead of being dropped silently.
+- **Left for later:** a clean-up button in the recorder window; choosing the sound track.
