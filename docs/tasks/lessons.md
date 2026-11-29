@@ -156,3 +156,20 @@
 - Tests: `tests/unit/sidon-frontend.test.js` (matches the Python numbers),
   `tests/integration/sidon-real.node.test.js`, `tests/integration/model-download.node.test.js`
   (stall and retry: both fail with the retry taken out, checked).
+
+## LESSON-013 — never build the installer on borrowed node_modules (2026-11-30)
+- **What went wrong:** to save time, the `change/open-source` work copy (a git worktree) used a
+  folder link (`mklink /J node_modules`) to the main checkout's packages. Tests from source
+  passed, but the 0.9.2 installer built from it left out `onnxruntime-common`, so Pro mic
+  crashed at once ("The AI voice model stopped: Node.js v24.22.0").
+- **Why:** npm follows the link to its real folder outside the project and calls the packages
+  there "extraneous" (`npm ls onnxruntime-common`). electron-builder uses npm's tree to pick what
+  goes into `app.asar`, so it silently dropped them. Running from source still worked because
+  Node's own module loading follows the link.
+- **Rule:** any copy that runs `npm run dist` gets its own `npm ci`. A linked `node_modules` is
+  fine for running tests from source, never for building the installer.
+- **Right way:** `git worktree add ...`, then `npm ci` in it before `npm run dist`; check
+  `npm ls onnxruntime-common` shows it under `onnxruntime-node`.
+- Test: the packaged real-model test (`tests/integration/packaged.e2e.test.js`, "the packaged app
+  runs the real AI voice model") caught it before release; it must pass on the exact build that
+  ships.
