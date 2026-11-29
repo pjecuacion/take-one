@@ -1,133 +1,107 @@
-# Take One 0.5.0 — teleprompter on its own + 3×3 grid
+# Take One 0.6.0 — voice clean-up after Stop
 
-Prince asked on 2026-11-29 for "a standalone teleprompter mode" and "a toggle, the grid lines,
-like a 3x3 guidance lines. I want that enabled." Agreed the same day:
-- **One app, not two.** A second shortcut starts Take One as just the teleprompter, so there's one
-  copy of the code and one installer. Prince: "just do whatever you think is best."
-- **The grid is on by default.**
+Prince asked on 2026-11-29 whether Take One could make his mic sound better, "like the settings in
+OBS". He said "You do it", so the approach below is agreed. Board card "Take One 0.6.0: voice
+clean-up after Stop (louder, clearer mic)". Branch `change/v0.6-voice-cleanup`. Plans for earlier
+rounds are in `docs/tasks/archive/`.
 
-Board card "Take One 0.5.0: teleprompter on its own + 3×3 grid". Branch
-`change/v0.5-prompter-only-grid`. Plans for earlier rounds are in `docs/tasks/archive/`.
-
-## Why "on its own" needs work (checked in the code)
-- The teleprompter opens only from inside Take One (F8 or the button).
-- Take One's main window opens the camera and mic as soon as it starts. So reading a script while
-  recording in another app (OBS, Zoom, YouTube Create) fails: Take One keeps hold of the camera.
-- The teleprompter closes when the main window closes.
+## What we found (2026-11-29)
+- **Mic:** Fifine AM8 ("Microphone (fifine Microphone)"), already Take One's saved mic.
+- **OBS:** the mic had one filter, a 3-band EQ named "fifine AM8": low +3 dB, mid −3 dB, high +3 dB.
+  There was no noise removal, compressor or gain.
+- **Latest Take One take** (21 Nov, 3 min): −26.3 LUFS, peak −6.4 dBFS, noise floor −58.8 dB.
+  YouTube aims for −14 LUFS, so the voice is about 12 dB too quiet.
+- **Trial on a copy of that take:**
+  - Steps: rumble cut, hiss reduction, the OBS EQ, gentle compressor, gain to −14, limiter.
+  - Result: −14.1 LUFS, peak −1.3 dBFS, noise floor −47 dB (about 6 dB less hiss than a plain
+    volume boost would give).
+  - Cost: about 2–3 s extra per 3 minutes (AAC encoding is the slow part, and it already happens
+    today).
+- **Lip sync:** the hiss filter (`afftdn`) delays the sound by 25 ms. Shifting its timestamps back
+  by 25 ms makes it exact, also when the audio starts later than the video (LESSON-007).
 
 ## Scope
-- **R52 Teleprompter on its own**
-  - The installer adds a **Take One Teleprompter** shortcut on the desktop and in the Start menu. It
-    starts Take One with `--teleprompter`.
-  - Only the teleprompter window opens. There's no recorder window, and the camera and mic are
-    never opened.
-  - It has the same script and settings as the teleprompter inside Take One.
-  - It gets the keyboard right away, so Space plays and pauses.
-  - It's hidden from screen recordings and screen sharing.
-  - Closing it (✕ or F8) closes Take One.
-  - If Take One is already open, the shortcut opens its teleprompter (or brings it to the front).
-  - If only the teleprompter is open and you start Take One, the recorder window opens and the
-    teleprompter works with it as usual (it scrolls with each take).
-- **R53 Grid lines (3×3)**
-  - A **Grid lines (3×3)** switch in the Picture panel. It's on by default, also for people
-    upgrading, and it's remembered.
-  - Two up-and-down lines and two across, at thirds of the picture, in every shape (16:9, 9:16,
-    1:1, 4:5).
-  - It shows only in the preview, never in the video. It stays visible while recording and can be
-    switched while recording.
-  - A thin white line with a faint dark edge, so it shows on both light and dark pictures.
+- **R54** A **Clean up my voice** switch in the Camera and mic panel. It's on by default, also for
+  people upgrading, and it's remembered. A hint says what it does.
+- **R55** For a take with only your mic (Camera mode, or a screen mode with computer sound off),
+  after Stop:
+  1. cut rumble below 80 Hz
+  2. reduce steady hiss and fan noise (about 10 dB), with its 25 ms delay taken back out
+  3. your OBS EQ: bass +3 dB (below ~800 Hz), middle −3 dB, treble +3 dB (above ~5 kHz)
+  4. a gentle compressor that evens out loud and soft parts
+  5. loudness set to −14 LUFS (YouTube), with peaks kept under −1.5 dB
+- **R56** Some takes get only step 5:
+  - **Takes with computer sound:** EQ and hiss reduction would change the music or game sound.
+  - **Recovered takes:** Take One can't tell whether they had computer sound.
+- **R57** The boost is capped at +24 dB, so a silent take isn't blown up into loud hiss.
+- **R58** Never lose a take: if the clean-up fails, the take is saved without it (as today), and the
+  Saved message says "Saved without voice clean-up".
 
 ## Non-goals
-- A separate teleprompter app or installer.
-- A taskbar jump-list entry.
-- A timer or countdown in the teleprompter-only mode.
-- Other guides (centre cross, Shorts safe area, golden ratio).
-- Changes to how the teleprompter scrolls or looks.
+- Live processing, or hearing yourself while recording.
+- EQ sliders, presets for other mics, or a loudness choice other than −14.
+- AI noise removal. NVIDIA Broadcast's mic can be picked in the Mic list for that.
+- Cleaning the voice separately from computer sound in screen recordings.
+- Changing videos that are already recorded.
 
 ## Design
-- **New `src/main/start-mode.js`:** `PROMPTER_ONLY_FLAG = '--teleprompter'` and
-  `wantsPrompterOnly(argv)`.
-- **`src/main/main.js`:**
-  - `start()` opens either the recorder window or only the teleprompter.
-  - `second-instance`: with the flag, it opens the teleprompter; without it, it opens the recorder
-    window (or focuses it).
-  - `mainWindow` goes back to `null` when that window closes.
-- **`src/main/prompter-window.js`:**
-  - `open({ focus })`: on its own it uses `show()` (with the keyboard), not `showInactive()`.
-  - It's hidden from capture whenever there's no recorder window.
-- **New `build/installer.nsh`:** the `customInstall` and `customUnInstall` macros add and remove the
-  two shortcuts, with the app's AUMI. `electron-builder.yml` gets `nsis.include`.
-- **Grid:**
-  - setting `grid: true` (repaired when not a true/false value)
-  - new `src/renderer/overlays/guide-grid.js`: `thirdsLines(w, h)` and `drawGrid(ctx, w, h, dpr)`
-  - `selection-layer.render({ …, grid })` draws it first, under the selection box
-  - `overlay-wiring.js` passes `state.get().grid`
-  - `#grid-toggle` in `index.html` and `ui/picture-panel.js`
+- **New `src/shared/voice-chain.js`** (pure):
+  - `VOICE_MODES = ['voice', 'loudness', 'off']`
+  - `NOISE_DELAY_SEC = 0.025`
+  - `voiceFilters(mode)`: the steps before the gain
+  - `loudnessGainDb(lufs)`: target −14, capped at −12…+24, `null` if unknown
+  - `finalFilters(mode, gainDb)`
+  - `parseIntegratedLufs(stderr)`
+- **New `src/main/voice-cleanup.js`:** `measureGainDb(rawPath, mode)` runs the measuring pass
+  (`ebur128`).
+- **`src/shared/ffmpeg-args.js`:** `tidyArgs(..., audioFilter)` adds `-af`. A filtered take can't
+  use the instant copy, so `copy` becomes `audio` (the video is still copied).
+- **`src/main/finalize.js`:** `voice` option (default `off`). It measures, then tidies with the
+  filters. On any failure it tidies plainly and returns `voiceCleanUp: 'failed'`.
+- **IPC:** `rec:finish(id, expectedSec, voice)` and `rec:recover(rawPath, voice)`. Unknown values
+  are treated as `off`.
+- **Page:**
+  - `app.js` `liveTracks().voiceMode()`, chosen at the start of a take from the settings and
+    whether computer sound is really in it
+  - `createRecorder({ voice })` passes it to `finish`
+  - the recovery prompt passes `loudness` or `off`
+- **Settings and UI:** setting `voiceCleanUp: true`; `#voice-toggle` and a hint in
+  `ui/device-panel.js` and `index.html`; `take-messages.js` gets the "Saved without voice clean-up"
+  note.
 
 ## Tests
 - **Unit:**
-  - `tests/unit/start-mode.test.js`: the flag is found anywhere in the arguments, and nothing else
-    counts.
-  - `tests/unit/guide-grid.test.js`: four lines at thirds, for every shape.
-  - `tests/unit/settings-schema.test.js`: the grid is on by default, stays off once turned off, and
-    junk values are repaired.
-- **End-to-end:**
-  - `tests/integration/prompter-only.e2e.test.js`:
-    - launching with `--teleprompter` opens one window, the teleprompter
-    - no recorder page loads and no camera or mic is opened
-    - Space scrolls the script
-    - the window is hidden from capture
-    - closing it ends the app
-  - `tests/integration/grid.e2e.test.js`:
-    - the grid's lines are on the see-through layer at the thirds, and not in the output picture
-    - switching it off clears them
-    - the choice is remembered after a restart
-- **Packaged:**
-  - `tests/integration/packaged.e2e.test.js` gets a teleprompter-only launch.
-  - Install 0.5.0 over 0.4.0. Both new shortcuts exist and point at `Take One.exe --teleprompter`.
-- **Manual:** rows 28 (teleprompter on its own) and 29 (grid) in `docs/manual-test-checklist.md`.
+  - `tests/unit/voice-chain.test.js`: filters per mode, the gain maths and its caps, and reading
+    the loudness from ffmpeg's output
+  - `tests/unit/ffmpeg-args.test.js`: where `-af` goes, and copy → audio
+  - `tests/unit/settings-schema.test.js`: the new setting
+- **Integration (real ffmpeg, generated clips, no network):**
+  `tests/integration/voice-cleanup.node.test.js`:
+  - a quiet take comes out at −14 ±1 LUFS with true peak ≤ −1 dBFS
+  - loudness-only gives the same loudness
+  - off leaves the level as it was
+  - a silent take is capped and still saved
+  - a failed clean-up still saves the take
+- **Regression:** `tests/regression/LESSON-007-noise-filter-delay.test.js`. A beep's start time
+  stays within 5 ms of the raw file's, also when the audio starts late.
+- **End-to-end:** the switch is on by default and remembered. A recorded take measures about −14
+  LUFS with it on, and stays at the raw level with it off.
+- **Manual:** checklist row 30. Talk normally for 1 minute with the AM8, then check:
+  - it's as loud as other YouTube videos
+  - it doesn't pump, and the pauses don't sound watery or robotic
+  - the lip sync is right
 
 ## Tasks
-### Task 1: Grid lines (R53)
-- [x] `settings-schema.js`: `grid: true`.
-- [x] `overlays/guide-grid.js`, `selection-layer.js`, `overlay-wiring.js`.
-- [x] `index.html` and `ui/picture-panel.js`: the switch.
-- [x] Unit and end-to-end tests, then commit `feat: 3x3 grid lines in the preview`.
+### Task 1: The clean-up (R55–R58)
+- [ ] `voice-chain.js`, `voice-cleanup.js`, `ffmpeg-args.js`, `finalize.js`, `recording-ipc.js`.
+- [ ] Unit, integration and LESSON-007 tests, then commit `feat: voice clean-up in the Stop tidy-up`.
 
-### Task 2: Teleprompter on its own (R52)
-- [x] `start-mode.js`, `main.js`, `prompter-window.js`.
-- [x] Unit and end-to-end tests, then commit `feat: teleprompter on its own (--teleprompter)`.
+### Task 2: The switch and the page (R54, R56)
+- [ ] Settings, device panel, `app.js`, recorder, controller, recovery prompt, preload, Saved message.
+- [ ] End-to-end test, then commit `feat: Clean up my voice switch`.
 
-### Task 3: The shortcut
-- [x] `build/installer.nsh` and `electron-builder.yml`.
-- [x] Build the installer, then commit `feat: Take One Teleprompter shortcut`.
-
-### Task 4: Release 0.5.0
-- [x] Docs: requirements section 9, README, changelogs, checklist rows 28 and 29.
-- [x] Version 0.5.0 and every test.
-- [x] Installer: upgrade the installed app once Take One is closed, then the packaged checks.
-- [x] Tag `v0.5.0`, push, PR, merge, push the tag. Board card. Review below.
-
-## Review (2026-11-29)
-
-**Result:** R52 and R53 are built, and the installed copy is now 0.5.0.
-- **Teleprompter on its own:** the **Take One Teleprompter** shortcut (desktop and Start menu,
-  `Take One.exe --teleprompter`) opens only the teleprompter:
-  - the recorder page never loads, so the camera and mic stay free
-  - it takes the keyboard and is hidden from capture
-  - Space scrolls the script, and closing it ends the app
-  - a second start opens whatever that start asks for, either way round
-- **Grid lines (3×3):** on by default under Picture, drawn only on the see-through layer. A
-  recorded take was checked pixel by pixel on the grid lines: no lines in the MP4. The choice is
-  remembered.
-- **Tests:** 269 unit tests and 76 end-to-end tests pass. The installed 0.5.0 passes the 5
-  packaged checks, and both new shortcuts point at `Take One.exe --teleprompter`.
-
-**What changed from the plan:**
-- Once the recorder window opens next to a teleprompter that was started on its own, the
-  teleprompter follows the recorder's rules: hidden from capture only in the screen modes, and
-  closes with it. This keeps one set of rules and means the recorder opens at most once per run.
-
-**Open items:**
-- Prince's real checks: checklist rows 28 (OBS keeps the camera while the teleprompter is open)
-  and 29 (grid).
+### Task 3: Release 0.6.0
+- [ ] Docs: requirements section 10, README, changelogs, checklist row 30.
+- [ ] Version 0.6.0 and every test.
+- [ ] Installer: upgrade the installed app (if Take One is closed), then the packaged checks.
+- [ ] Tag, push, PR, merge, push the tag. Board card. Review below.

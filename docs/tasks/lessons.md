@@ -68,3 +68,20 @@
 - **Rule:** a "real" check must print something only the real path gives (here: the video track
   isn't `screen:-3:0` and the sound isn't "Fake audio").
 - Test: `tests/regression/LESSON-006-real-screen-check-is-real.test.js`.
+
+## LESSON-007 — ffmpeg's hiss filter delays the sound by 25 ms (2026-11-29)
+- **Guess:** the voice clean-up filters (high-pass, `afftdn`, EQ, compressor, limiter) keep the
+  sound in time with the picture.
+- **Experiment:** a beep at exactly 1.000 s, run through each filter alone, then timed with
+  `silencedetect`.
+  - Every filter kept the beep at 1.0027 s except `afftdn` (1.0277 s, so 25 ms late).
+  - `alimiter` was 5 ms late too, but only without `latency=1`.
+  - Other noise filters: `anlmdn` was 8 ms late and 15 times slower; `agate` was on time, but it
+    only quiets the gaps between words.
+- **Fix:** right after `afftdn`, `asetpts=PTS-0.025/TB,atrim=start=0` puts the sound back.
+  - The beep then lands at 1.0027 s again.
+  - It also works when the audio starts 0.04 s after the video: 1.0437 s in the raw file, the plain
+    tidy and the cleaned file.
+- **Rule:** any new audio filter in the Stop tidy-up gets a timing check against the raw file
+  before it ships. The delay depends on the filter and the ffmpeg version, so the test stays.
+- Test: `tests/regression/LESSON-007-noise-filter-delay.test.js`.
