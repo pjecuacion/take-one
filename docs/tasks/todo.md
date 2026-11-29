@@ -1,93 +1,133 @@
-# Take One 0.4.0 — calmer auto-frame and a Follow setting
+# Take One 0.5.0 — teleprompter on its own + 3×3 grid
 
-Prince tested 0.3.0 on 2026-10-17: "auto frame is moving a lot. are there sensitivity settings
-for that?" There were none. Agreed the same day: calm by default plus a Follow setting
-(Calm / Normal / Quick). Board card "Take One 0.4.0: calmer auto-frame + Follow setting".
-Branch `change/v0.4-calm-autoframe`. Plans for earlier rounds are in `docs/tasks/archive/`.
+Prince asked on 2026-11-29 for "a standalone teleprompter mode" and "a toggle, the grid lines,
+like a 3x3 guidance lines. I want that enabled." Agreed the same day:
+- **One app, not two.** A second shortcut starts Take One as just the teleprompter, so there's one
+  copy of the code and one installer. Prince: "just do whatever you think is best."
+- **The grid is on by default.**
 
-## Why it moves so much (checked in the code)
-- It starts moving when the aim is off by 0.03 "pan units". In 16:9 that is about 7 camera pixels
-  (0.45% of the picture), so it follows every nod and gesture.
-- The face-finder checks about 6 times a second on a 320-px-wide copy, and its guess wobbles by a
-  few pixels each time. That wobble alone is bigger than the 7-pixel limit, so it never fully
-  settles (BUG-032).
-- The limit is in pan units, which mean very different things per shape: the same 0.03 is 0.45% of
-  the picture in 16:9 but about 3% in 9:16.
+Board card "Take One 0.5.0: teleprompter on its own + 3×3 grid". Branch
+`change/v0.5-prompter-only-grid`. Plans for earlier rounds are in `docs/tasks/archive/`.
+
+## Why "on its own" needs work (checked in the code)
+- The teleprompter opens only from inside Take One (F8 or the button).
+- Take One's main window opens the camera and mic as soon as it starts. So reading a script while
+  recording in another app (OBS, Zoom, YouTube Create) fails: Take One keeps hold of the camera.
+- The teleprompter closes when the main window closes.
 
 ## Scope
-- **Comfort zone:** the aim stays still while your face is near its spot. It starts moving only
-  when the face is clearly off (measured as a share of the picture, so it behaves the same in every
-  shape). It then glides there and stops when close.
-- **Steady face position:** the face-finder's guess is averaged over about a quarter of a second
-  before use.
-- **Smooth motion:** an ease-in/ease-out glide (a "critically damped spring"), with no jolt at the
-  start and no overshoot.
-- **Follow setting** under the Auto-frame switch, shown only when it's on:
-  - Calm (default): moves when the face is 12% of the picture off; glides in about 0.9 s.
-  - Normal: 7%; about 0.6 s.
-  - Quick: 3%; about 0.3 s.
-- **Not in scope:** auto-zoom changes, following several faces, a free sensitivity slider.
+- **R52 Teleprompter on its own**
+  - The installer adds a **Take One Teleprompter** shortcut on the desktop and in the Start menu. It
+    starts Take One with `--teleprompter`.
+  - Only the teleprompter window opens. There's no recorder window, and the camera and mic are
+    never opened.
+  - It has the same script and settings as the teleprompter inside Take One.
+  - It gets the keyboard right away, so Space plays and pauses.
+  - It's hidden from screen recordings and screen sharing.
+  - Closing it (✕ or F8) closes Take One.
+  - If Take One is already open, the shortcut opens its teleprompter (or brings it to the front).
+  - If only the teleprompter is open and you start Take One, the recorder window opens and the
+    teleprompter works with it as usual (it scrolls with each take).
+- **R53 Grid lines (3×3)**
+  - A **Grid lines (3×3)** switch in the Picture panel. It's on by default, also for people
+    upgrading, and it's remembered.
+  - Two up-and-down lines and two across, at thirds of the picture, in every shape (16:9, 9:16,
+    1:1, 4:5).
+  - It shows only in the preview, never in the video. It stays visible while recording and can be
+    switched while recording.
+  - A thin white line with a faint dark edge, so it shows on both light and dark pictures.
+
+## Non-goals
+- A separate teleprompter app or installer.
+- A taskbar jump-list entry.
+- A timer or countdown in the teleprompter-only mode.
+- Other guides (centre cross, Shorts safe area, golden ratio).
+- Changes to how the teleprompter scrolls or looks.
+
+## Design
+- **New `src/main/start-mode.js`:** `PROMPTER_ONLY_FLAG = '--teleprompter'` and
+  `wantsPrompterOnly(argv)`.
+- **`src/main/main.js`:**
+  - `start()` opens either the recorder window or only the teleprompter.
+  - `second-instance`: with the flag, it opens the teleprompter; without it, it opens the recorder
+    window (or focuses it).
+  - `mainWindow` goes back to `null` when that window closes.
+- **`src/main/prompter-window.js`:**
+  - `open({ focus })`: on its own it uses `show()` (with the keyboard), not `showInactive()`.
+  - It's hidden from capture whenever there's no recorder window.
+- **New `build/installer.nsh`:** the `customInstall` and `customUnInstall` macros add and remove the
+  two shortcuts, with the app's AUMI. `electron-builder.yml` gets `nsis.include`.
+- **Grid:**
+  - setting `grid: true` (repaired when not a true/false value)
+  - new `src/renderer/overlays/guide-grid.js`: `thirdsLines(w, h)` and `drawGrid(ctx, w, h, dpr)`
+  - `selection-layer.render({ …, grid })` draws it first, under the selection box
+  - `overlay-wiring.js` passes `state.get().grid`
+  - `#grid-toggle` in `index.html` and `ui/picture-panel.js`
 
 ## Tests
-- **Unit:** `tests/unit/auto-frame-follow.test.js`, with `followStep` driven by fake targets:
-  - it stays still inside the zone
-  - it glides and stops, with no overshoot and no jolt
-  - Calm waits longer than Quick, and Quick arrives sooner
-  - the zone means the same share of the picture in every shape
-- **Bug:** `tests/bugs/BUG-032-autoframe-moves-too-much.test.js` goes through `createAutoFramer`
-  with a fake tracker:
-  - a wobbling face that sits still doesn't move the picture
-  - a small head move doesn't move it in Calm
-  - It must fail on the old code.
-- **End-to-end:** `tests/integration/autoframe.e2e.test.js`. The Follow choice appears with
-  Auto-frame, defaults to Calm, and is remembered.
-- **Manual:** row 8 of `docs/manual-test-checklist.md` gets the three Follow choices.
+- **Unit:**
+  - `tests/unit/start-mode.test.js`: the flag is found anywhere in the arguments, and nothing else
+    counts.
+  - `tests/unit/guide-grid.test.js`: four lines at thirds, for every shape.
+  - `tests/unit/settings-schema.test.js`: the grid is on by default, stays off once turned off, and
+    junk values are repaired.
+- **End-to-end:**
+  - `tests/integration/prompter-only.e2e.test.js`:
+    - launching with `--teleprompter` opens one window, the teleprompter
+    - no recorder page loads and no camera or mic is opened
+    - Space scrolls the script
+    - the window is hidden from capture
+    - closing it ends the app
+  - `tests/integration/grid.e2e.test.js`:
+    - the grid's lines are on the see-through layer at the thirds, and not in the output picture
+    - switching it off clears them
+    - the choice is remembered after a restart
+- **Packaged:**
+  - `tests/integration/packaged.e2e.test.js` gets a teleprompter-only launch.
+  - Install 0.5.0 over 0.4.0. Both new shortcuts exist and point at `Take One.exe --teleprompter`.
+- **Manual:** rows 28 (teleprompter on its own) and 29 (grid) in `docs/manual-test-checklist.md`.
 
 ## Tasks
-### Task 1: Follow maths (R50)
-- [x] `scene/auto-frame.js`: `panScale(src, out, zoom)`; `smoothToward` goes away.
-- [x] New `scene/follow.js`: `FOLLOW_STYLES`, `startFollow()`,
-  `followStep(state, target, scale, dtSec, style)`.
-- [x] `media/auto-framer.js` uses them with the style from the settings.
-- [x] Unit and bug tests (the bug test must fail first), then commit
-  `fix: calm auto-frame with a comfort zone (BUG-032)`.
+### Task 1: Grid lines (R53)
+- [x] `settings-schema.js`: `grid: true`.
+- [x] `overlays/guide-grid.js`, `selection-layer.js`, `overlay-wiring.js`.
+- [x] `index.html` and `ui/picture-panel.js`: the switch.
+- [x] Unit and end-to-end tests, then commit `feat: 3x3 grid lines in the preview`.
 
-### Task 2: Follow setting (R51)
-- [x] `settings-schema.js`: `autoFrameFollow: 'calm'` (`calm` / `normal` / `quick`, repaired when
-  unknown).
-- [x] `index.html` and `ui/picture-panel.js`: the Follow row with three buttons.
-- [x] Unit test for the setting's repair, the end-to-end test, then commit
-  `feat: Follow setting for auto-frame (Calm / Normal / Quick)`.
+### Task 2: Teleprompter on its own (R52)
+- [x] `start-mode.js`, `main.js`, `prompter-window.js`.
+- [x] Unit and end-to-end tests, then commit `feat: teleprompter on its own (--teleprompter)`.
 
-### Task 3: Release 0.4.0
-- [x] Docs: requirements section 8, README, changelogs, BUG-032, checklist row 8.
-- [x] Version 0.4.0, every test, installer. Upgrade the installed app once Take One is closed (Prince
-  is testing it right now). Packaged checks.
-- [x] Tag `v0.4.0` locally and merge into `main` locally. Ask before pushing. Board card. Review below.
+### Task 3: The shortcut
+- [x] `build/installer.nsh` and `electron-builder.yml`.
+- [x] Build the installer, then commit `feat: Take One Teleprompter shortcut`.
 
-## Review (2026-10-17)
+### Task 4: Release 0.5.0
+- [x] Docs: requirements section 9, README, changelogs, checklist rows 28 and 29.
+- [x] Version 0.5.0 and every test.
+- [x] Installer: upgrade the installed app once Take One is closed, then the packaged checks.
+- [x] Tag `v0.5.0`, push, PR, merge, push the tag. Board card. Review below.
 
-**Result:** R50 and R51 are built.
-- **Calmer by default:** auto-frame now ignores the face-finder's wobble and small moves. A clear
-  move is still followed, and then the picture settles.
-- **Follow choice:** Calm / Normal / Quick sits under the Auto-frame switch, shows only while
-  auto-frame is on, and is remembered after a restart.
-- **Measured with a 15% move in 16:9:**
-  - Calm waits 0.6 s and is done at 2.5 s
-  - Normal waits 0.23 s and is done at 1.7 s
-  - Quick waits 0.1 s and is done at 1.1 s
-  - all three end within 1.5–2% of the spot, with no jolt and no overshoot
-- **Tests:** 256 unit tests and 71 end-to-end tests pass. The installed copy is 0.4.0 and passes the
-  packaged checks.
+## Review (2026-11-29)
+
+**Result:** R52 and R53 are built, and the installed copy is now 0.5.0.
+- **Teleprompter on its own:** the **Take One Teleprompter** shortcut (desktop and Start menu,
+  `Take One.exe --teleprompter`) opens only the teleprompter:
+  - the recorder page never loads, so the camera and mic stay free
+  - it takes the keyboard and is hidden from capture
+  - Space scrolls the script, and closing it ends the app
+  - a second start opens whatever that start asks for, either way round
+- **Grid lines (3×3):** on by default under Picture, drawn only on the see-through layer. A
+  recorded take was checked pixel by pixel on the grid lines: no lines in the MP4. The choice is
+  remembered.
+- **Tests:** 269 unit tests and 76 end-to-end tests pass. The installed 0.5.0 passes the 5
+  packaged checks, and both new shortcuts point at `Take One.exe --teleprompter`.
 
 **What changed from the plan:**
-- Quick and Normal stop a little short of the exact spot (about 2%). That's inside their own
-  comfort zone, so they re-centre on the next small move. The tests check that every style ends
-  inside its zone, instead of exactly on the spot.
-- Turning auto-frame off resets the follow state, so turning it back on centres your face
-  precisely.
+- Once the recorder window opens next to a teleprompter that was started on its own, the
+  teleprompter follows the recorder's rules: hidden from capture only in the screen modes, and
+  closes with it. This keeps one set of rules and means the recorder opens at most once per run.
 
 **Open items:**
-- Prince's real-face check: checklist row 8, with Calm, Normal and Quick. If Calm still feels too
-  busy, or too slow, the zone and glide numbers are in `FOLLOW_STYLES` (`scene/follow.js`).
-- Pushing `main` and the tag `v0.4.0` waits for Prince's OK.
+- Prince's real checks: checklist rows 28 (OBS keeps the camera while the teleprompter is open)
+  and 29 (grid).

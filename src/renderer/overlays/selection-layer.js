@@ -1,6 +1,7 @@
-// Draws the selection box, its handles and broken-image placeholders on the see-through layer
-// above the preview. Nothing here ever reaches the recording.
+// Draws the 3×3 grid, the selection box, its handles and broken-image placeholders on the
+// see-through layer above the preview. Nothing here ever reaches the recording.
 import { bounds, handlesFor } from './geometry.js';
+import { drawGrid } from './guide-grid.js';
 
 const SELECT = '#38bdf8';
 const HANDLE_PX = 10;
@@ -59,10 +60,11 @@ export function createSelectionLayer(canvas) {
   }
 
   return {
-    /** scene: { out, overlays }, selected: overlay or null, isBroken: (src) => boolean */
-    render({ scene, selected, isBroken }) {
+    /** scene: { out, overlays }, selected: overlay or null, isBroken: (src) => boolean, grid: boolean */
+    render({ scene, selected, isBroken, grid = false }) {
       const { k, dpr } = fit(scene.out);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (grid) drawGrid(ctx, canvas.width, canvas.height, dpr); // under the selection box
       for (const o of scene.overlays) {
         if (o.type === 'image' && o.visible && isBroken(o.src)) drawMissing(o, k, dpr);
       }

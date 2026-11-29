@@ -1,5 +1,37 @@
 # Changelog (technical)
 
+## [0.5.0] - 2026-11-29
+
+### Files
+- New `src/main/start-mode.js`: `PROMPTER_ONLY_FLAG` (`--teleprompter`), `wantsPrompterOnly(argv)`.
+- `src/main/main.js`: `openMainWindow()`; `start()` opens the recorder window or only the
+  teleprompter; `second-instance` handler `onSecondStart(event, argv)` replaces
+  `focusMainWindow`; `mainWindow` is reset to `null` on `closed`. The teleprompter's
+  hidden-from-capture check is now `!mainWindow || capture.isHidden()`.
+- `src/main/prompter-window.js`: `open({ focus })` (`show()` with focus, `showInactive()` without);
+  `open` is now returned.
+- New `build/installer.nsh` and `electron-builder.yml` `nsis.include`: "Take One
+  Teleprompter.lnk" on the desktop and in the Start menu (`$appExe --teleprompter`, AUMI
+  `${APP_ID}`), removed on uninstall.
+- New `src/renderer/overlays/guide-grid.js`: `thirdsLines(w, h)`, `drawGrid(ctx, w, h, dpr)`.
+- `src/renderer/overlays/selection-layer.js`: `render({ ..., grid })` draws the grid first.
+- `src/renderer/wiring/overlay-wiring.js` passes `grid`; `src/renderer/index.html` and
+  `src/renderer/ui/picture-panel.js`: `#grid-toggle`.
+- `src/shared/settings-schema.js`: setting `grid` (default `true`).
+- Tests: new `tests/unit/start-mode.test.js`, `tests/unit/guide-grid.test.js`,
+  `tests/integration/prompter-only.e2e.test.js`, `tests/integration/grid.e2e.test.js`;
+  `tests/unit/settings-schema.test.js`, `tests/integration/packaged.e2e.test.js` and
+  `tests/integration/helpers/launch.js` (`launchPrompterOnly`, `runRawCopy` extra arguments)
+  updated.
+
+### API
+- Command line: `--teleprompter` starts only the teleprompter.
+- `createPrompter(...)` now also returns `open({ focus })`.
+
+### Migration
+- None needed. 0.4.x settings files gain `grid: true` when loaded. Installing 0.5.0 over 0.4.0 adds
+  the two new shortcuts.
+
 ## [0.4.0] - 2026-10-17
 
 ### Files

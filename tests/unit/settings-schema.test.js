@@ -1,7 +1,8 @@
 /*
  * Purpose: settings defaults and repair of old, broken or hand-edited settings.
  * Expected: defaults match spec §3.5; missing fields are filled; out-of-range values are clamped;
- *   unknown formats, overlay types and Follow styles are dropped; junk input gives the defaults.
+ *   unknown formats, overlay types and Follow styles are dropped; a non-true/false grid setting
+ *   goes back to on; junk input gives the defaults.
  * Related bug/lesson: none.
  * Preconditions: none (pure functions).
  */
@@ -61,4 +62,10 @@ it('auto-frame Follow defaults to Calm and repairs unknown values (R51)', () => 
   expect(normalizeSettings({ autoFrameFollow: 'quick' }, 'x').autoFrameFollow).toBe('quick');
   expect(normalizeSettings({ autoFrameFollow: 'jumpy' }, 'x').autoFrameFollow).toBe('calm');
   expect(normalizeSettings({ autoFrame: true }, 'x').autoFrameFollow).toBe('calm'); // 0.3 settings
+});
+it('grid lines are on by default, stay off once turned off, and junk is repaired (R53)', () => {
+  expect(defaultSettings('x').grid).toBe(true);
+  expect(normalizeSettings({ format: 'portrait' }, 'x').grid).toBe(true); // 0.4 settings: switched on
+  expect(normalizeSettings({ grid: false }, 'x').grid).toBe(false);
+  expect(normalizeSettings({ grid: 'no' }, 'x').grid).toBe(true);
 });

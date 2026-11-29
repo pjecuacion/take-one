@@ -22,6 +22,7 @@ export function defaultSettings(outputFolder) {
     noiseReduction: false,
     format: 'landscape',
     mirror: false, // the preview is the recording: mirrored would flip any writing behind you
+    grid: true, // 3×3 guide lines, in the preview only (R53)
     autoFrame: false,
     autoFrameFollow: 'calm',
     framing: { zoom: 1, panX: 0, panY: 0 },
@@ -70,6 +71,7 @@ export function normalizeSettings(raw, outputFolder) {
     noiseReduction: bool(raw.noiseReduction, d.noiseReduction),
     format: FORMATS.includes(raw.format) ? raw.format : d.format,
     mirror: bool(raw.mirror, d.mirror),
+    grid: bool(raw.grid, d.grid),
     autoFrame: bool(raw.autoFrame, d.autoFrame),
     autoFrameFollow: AUTO_FRAME_FOLLOWS.includes(raw.autoFrameFollow) ? raw.autoFrameFollow : d.autoFrameFollow,
     framing: framing(raw.framing),

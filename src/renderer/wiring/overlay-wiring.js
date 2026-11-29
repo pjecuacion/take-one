@@ -54,7 +54,9 @@ export function wireOverlays({ state, images, getScene }) {
   render = () => {
     layers.render(actions.list(), actions.selectedId());
     props.render(actions.selected());
-    selection.render({ scene: getScene(), selected: actions.selected(), isBroken: images.isBroken });
+    selection.render({
+      scene: getScene(), selected: actions.selected(), isBroken: images.isBroken, grid: state.get().grid,
+    });
   };
   state.subscribe(() => render());
   new ResizeObserver(() => render()).observe(editLayer);

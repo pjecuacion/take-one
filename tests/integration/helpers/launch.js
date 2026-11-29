@@ -39,6 +39,21 @@ export async function launchApp({ dataDir, outputDir, seedSettings, executablePa
   return { app, page, dataDir, outputDir };
 }
 
+/** Start Take One as just the teleprompter (the "Take One Teleprompter" shortcut, R52). */
+export async function launchPrompterOnly({ dataDir, outputDir, executablePath } = {}) {
+  dataDir ??= await makeTempDir('takeone-data-');
+  outputDir ??= await makeTempDir('takeone-out-');
+  const app = await electron.launch({
+    args: executablePath ? ['--teleprompter'] : [ROOT, '--teleprompter'],
+    executablePath,
+    cwd: ROOT,
+    env: testEnv({ dataDir, outputDir }),
+  });
+  const prompter = await app.firstWindow();
+  await prompter.waitForFunction(() => window.__prompterReady === true, null, { timeout: 30_000 });
+  return { app, prompter, dataDir, outputDir };
+}
+
 /** Close the app the normal way (through the close handshake) and wait for it to exit. */
 export async function closeApp(app) {
   const proc = app.process();
@@ -49,9 +64,9 @@ export async function closeApp(app) {
 }
 
 /** Start a raw Electron process (no Playwright) and resolve with its exit code. */
-export function runRawCopy({ dataDir, outputDir }, timeoutMs = 10_000) {
+export function runRawCopy({ dataDir, outputDir }, timeoutMs = 10_000, extraArgs = []) {
   return new Promise((resolve, reject) => {
-    const child = spawn(electronPath, [ROOT], { env: testEnv({ dataDir, outputDir }) });
+    const child = spawn(electronPath, [ROOT, ...extraArgs], { env: testEnv({ dataDir, outputDir }) });
     const timer = setTimeout(() => { child.kill(); reject(new Error('second copy did not exit')); }, timeoutMs);
     child.once('exit', (code) => { clearTimeout(timer); resolve(code); });
   });
