@@ -28,11 +28,9 @@ describe('the gain before the finish', () => {
 
 describe('the finish', () => {
   it('runs gain, EQ, compressor, final gain, then the limiter', () => {
-    const steps = studioFinalFilter(4.5, -2.1).split(',');
-    expect(steps[0]).toBe('volume=4.5dB');
-    expect(steps.slice(1, 1 + STUDIO_STEPS.length)).toEqual(STUDIO_STEPS);
-    expect(steps.at(-2)).toBe('volume=-2.1dB');
-    expect(steps.at(-1)).toBe(LIMITER);
+    const chain = studioFinalFilter(4.5, -2.1);
+    expect(chain).toBe(['volume=4.5dB', ...STUDIO_STEPS, 'volume=-2.1dB', LIMITER].join(','));
+    expect(chain.endsWith(LIMITER)).toBe(true);
   });
 
   it('measures the same chain, ending with the loudness meter', () => {

@@ -1,5 +1,13 @@
 # Changelog (plain English)
 
+## [0.9.1] - 2026-11-30
+
+### Fixed
+- The loudest moments could end up a little too loud after saving (up to −0.6 dB on a phone clip,
+  where −1 dB is the limit). YouTube's own processing could then make them crackle. Every finished
+  file (recordings, Light clean-up, Has music and Pro mic) now stays under the limit, and it
+  sounds the same.
+
 ## [0.9.0] - 2026-11-30
 
 ### Added

@@ -552,8 +552,8 @@ latest take measured −26.3 LUFS, about 12 dB quieter than YouTube's −14. Pla
   3. the OBS EQ: bass +3 dB (below ~800 Hz), middle −3 dB (around 2 kHz), treble +3 dB (above
      ~5 kHz)
   4. a gentle compressor evens out loud and soft parts
-  5. the loudness is set to −14 LUFS, with peaks kept under −2 dB (under −1 dB true peak in the
-     saved file)
+  5. the loudness is set to −14 LUFS, with peaks kept under −1 dB true peak in the saved file
+     (since 0.9.1 the limiter works at 4× the sample rate at −2.5 dB, BUG-033)
 - **R56** Takes with computer sound, and recovered takes, get only step 5. EQ and hiss reduction
   would change music or game sound, and Take One can't tell whether a recovered take had any.
 - **R57** The boost is capped at −12…+24 dB, so a silent take isn't blown up into loud hiss. Safe

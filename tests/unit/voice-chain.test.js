@@ -10,6 +10,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
+  LIMITER,
   finalFilter, loudnessGainDb, measureFilter, NOISE_DELAY_SEC, normalizeVoiceMode, parseIntegratedLufs,
   TARGET_LUFS, voiceFilters, voiceModeFor,
 } from '../../src/shared/voice-chain.js';
@@ -68,8 +69,9 @@ describe('filters', () => {
   });
 
   it('adds the gain and a limiter with no added delay', () => {
-    expect(finalFilter('loudness', 12.3)).toBe('volume=12.3dB,alimiter=limit=-2dB:level=0:latency=1');
-    expect(finalFilter('voice', 5)).toBe(`${voiceFilters('voice').join(',')},volume=5dB,alimiter=limit=-2dB:level=0:latency=1`);
+    expect(LIMITER).toBe('lowpass=f=19500,aresample=192000,alimiter=limit=-2.5dB:level=0:latency=1,aresample=48000'); // BUG-033
+    expect(finalFilter('loudness', 12.3)).toBe(`volume=12.3dB,${LIMITER}`);
+    expect(finalFilter('voice', 5)).toBe(`${voiceFilters('voice').join(',')},volume=5dB,${LIMITER}`);
   });
 
   it('does nothing when off, or when loudness-only has no measurement', () => {
