@@ -16,11 +16,12 @@ async function checkFolder(folder) {
   return { ok: true, freeBytes: bytes, lowSpace: isLowSpace(bytes) };
 }
 
-function recover(rawPath) {
+/** voice: the clean-up for a recovered take ('loudness' or 'off'; R56). */
+function recover(rawPath, voice) {
   if (!isUnfinishedRaw(rawPath)) return { ok: false, rawPath, reason: 'That is not an unfinished recording.' };
   const folder = path.dirname(path.dirname(rawPath));
   const base = baseFromRaw(path.basename(rawPath));
-  return trackFinalize(finalizeRecording({ rawPath, folder, base, expectedSec: null }));
+  return trackFinalize(finalizeRecording({ rawPath, folder, base, expectedSec: null, voice }));
 }
 
 async function chooseFolder(event) {
@@ -36,14 +37,14 @@ export function registerRecordingIpc() {
   const sink = createRecordingSink();
   ipcMain.handle('rec:begin', (_e, folder, ext) => sink.begin(folder, ext === 'webm' ? 'webm' : 'mp4'));
   ipcMain.handle('rec:append', (_e, id, bytes) => sink.append(id, Buffer.from(bytes)));
-  ipcMain.handle('rec:finish', async (_e, id, expectedSec) => {
+  ipcMain.handle('rec:finish', async (_e, id, expectedSec, voice) => {
     const raw = await sink.end(id);
-    return trackFinalize(finalizeRecording({ ...raw, expectedSec }));
+    return trackFinalize(finalizeRecording({ ...raw, expectedSec, voice })); // finalize checks `voice`
   });
   ipcMain.handle('rec:check-folder', (_e, folder) => checkFolder(folder));
   ipcMain.handle('rec:abort', (_e, id) => sink.abort(id));
   ipcMain.handle('rec:list-unfinished', (_e, folder) => findUnfinished(folder));
-  ipcMain.handle('rec:recover', (_e, rawPath) => recover(rawPath));
+  ipcMain.handle('rec:recover', (_e, rawPath, voice) => recover(rawPath, voice));
   ipcMain.handle('rec:set-aside', (_e, rawPath) => (isUnfinishedRaw(rawPath) ? setAside(rawPath) : null));
   ipcMain.handle('files:choose-folder', (event) => chooseFolder(event));
   ipcMain.handle('files:show', (_e, file) => {

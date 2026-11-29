@@ -533,3 +533,52 @@ so there's one copy of the teleprompter code and one installer.
 - Grid: setting `grid` (default `true`); `src/renderer/overlays/guide-grid.js` (`thirdsLines`,
   `drawGrid`), drawn by `selection-layer.js` on the see-through `#edit-layer` (never the output
   canvas), under the selection box.
+
+## 10. Version 0.6.0 — voice clean-up after Stop (agreed 2026-11-29)
+Prince asked whether Take One could make his Fifine AM8 sound better, "like the settings in OBS",
+then said "You do it." His OBS mic had one filter, a 3-band EQ (low +3, mid −3, high +3). His
+latest take measured −26.3 LUFS, about 12 dB quieter than YouTube's −14. Plan and measurements:
+`docs/tasks/archive/0.6-plan.md` (`docs/tasks/todo.md` while it's being built).
+
+### 10.1 Requirements
+- **R54** A **Clean up my voice** switch in the Camera and mic panel, with a short hint under it.
+  On by default, also for settings from older versions, and remembered. It's locked while
+  recording; each take uses the setting it started with.
+- **R55** A take with only your mic (Camera mode, or a screen mode with computer sound off) is
+  cleaned up in the Stop tidy-up:
+  1. rumble below 80 Hz is cut
+  2. steady hiss and fan noise are reduced by about 10 dB, with the filter's 25 ms delay taken
+     back out (LESSON-007)
+  3. the OBS EQ: bass +3 dB (below ~800 Hz), middle −3 dB (around 2 kHz), treble +3 dB (above
+     ~5 kHz)
+  4. a gentle compressor evens out loud and soft parts
+  5. the loudness is set to −14 LUFS, with peaks kept under −2 dB (under −1 dB true peak in the
+     saved file)
+- **R56** Takes with computer sound, and recovered takes, get only step 5. EQ and hiss reduction
+  would change music or game sound, and Take One can't tell whether a recovered take had any.
+- **R57** The boost is capped at −12…+24 dB, so a silent take isn't blown up into loud hiss. Safe
+  peaks win over the loudness target: very spiky sound may end up quieter than −14 (LESSON-008).
+- **R58** Never lose a take. If the clean-up fails, the take is saved without it, exactly as in
+  0.5, and the Saved message says "Saved without voice clean-up".
+
+### 10.2 Design
+- `src/shared/voice-chain.js` (pure): `VOICE_MODES`, `voiceModeFor({ cleanUp, computerSound })`,
+  `voiceFilters(mode)`, `loudnessGainDb(lufs)`, `measureFilter(mode)`, `finalFilter(mode, gainDb)`,
+  `parseIntegratedLufs(stderr)`.
+- `src/main/voice-cleanup.js`: a measuring pass (`ebur128`) on the raw file gives the gain.
+  `cleanUpFilter(rawPath, rawInfo, voice)` returns the tidy-up's `-af` filter, or `null`.
+- `src/main/finalize.js`: `finalizeRecording({ ..., voice })` tidies with the filter first, and
+  plainly if that fails. The result's `voiceCleanUp` is `done`, `skipped` (no sound) or `failed`,
+  and it's left out when the clean-up was off.
+- `src/shared/ffmpeg-args.js`: `chooseTidy(info, { cleanSound })`; sound to clean up is
+  re-encoded and the H.264 video is still copied. `tidyArgs(..., audioFilter)`.
+- The page chooses the mode when a take starts (`liveTracks().voiceMode()`) and sends it with
+  `finish(id, expectedSec, voice)`; recovery sends `recover(rawPath, voice)`. Unknown values are
+  `off`.
+
+### 10.3 Not in 0.6.0
+- Live processing, or hearing yourself while recording.
+- EQ sliders, presets for other mics, or a loudness other than −14.
+- AI noise removal. Pick the NVIDIA Broadcast mic in the Mic list for that.
+- Cleaning the voice separately from computer sound.
+- Changing videos already recorded.

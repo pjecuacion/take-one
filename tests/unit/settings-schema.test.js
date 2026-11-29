@@ -2,7 +2,8 @@
  * Purpose: settings defaults and repair of old, broken or hand-edited settings.
  * Expected: defaults match spec §3.5; missing fields are filled; out-of-range values are clamped;
  *   unknown formats, overlay types and Follow styles are dropped; a non-true/false grid setting
- *   goes back to on; junk input gives the defaults.
+ *   goes back to on, and so does a non-true/false voice clean-up setting; junk input gives the
+ *   defaults.
  * Related bug/lesson: none.
  * Preconditions: none (pure functions).
  */
@@ -68,4 +69,10 @@ it('grid lines are on by default, stay off once turned off, and junk is repaired
   expect(normalizeSettings({ format: 'portrait' }, 'x').grid).toBe(true); // 0.4 settings: switched on
   expect(normalizeSettings({ grid: false }, 'x').grid).toBe(false);
   expect(normalizeSettings({ grid: 'no' }, 'x').grid).toBe(true);
+});
+it('voice clean-up is on by default, also for 0.5 settings, and stays off once turned off (R54)', () => {
+  expect(defaultSettings('x').voiceCleanUp).toBe(true);
+  expect(normalizeSettings({ grid: false }, 'x').voiceCleanUp).toBe(true); // 0.5 settings: switched on
+  expect(normalizeSettings({ voiceCleanUp: false }, 'x').voiceCleanUp).toBe(false);
+  expect(normalizeSettings({ voiceCleanUp: 1 }, 'x').voiceCleanUp).toBe(true);
 });

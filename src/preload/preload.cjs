@@ -12,11 +12,11 @@ contextBridge.exposeInMainWorld('takeOne', {
   recording: {
     begin: (folder, ext) => invoke('rec:begin', folder, ext),
     append: (id, bytes) => invoke('rec:append', id, bytes),
-    finish: (id, expectedSec) => invoke('rec:finish', id, expectedSec),
+    finish: (id, expectedSec, voice) => invoke('rec:finish', id, expectedSec, voice),
     abort: (id) => invoke('rec:abort', id),
     checkFolder: (folder) => invoke('rec:check-folder', folder),
     listUnfinished: (folder) => invoke('rec:list-unfinished', folder),
-    recover: (rawPath) => invoke('rec:recover', rawPath),
+    recover: (rawPath, voice) => invoke('rec:recover', rawPath, voice),
     setAside: (rawPath) => invoke('rec:set-aside', rawPath),
   },
   files: {

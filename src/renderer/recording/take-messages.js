@@ -4,11 +4,15 @@ import { showMessage } from '../ui/messages.js';
 const files = () => window.takeOne.files;
 const fileName = (file) => file.split(/[\\/]/).pop();
 
-export function showSaved(file, warning) {
+const CLEAN_UP_NOTES = { failed: 'Saved without voice clean-up: the sound is as recorded.' }; // R58
+
+/** voiceCleanUp: what happened to the voice clean-up ('done', 'skipped', 'failed' or none). */
+export function showSaved(file, warning, voiceCleanUp) {
+  const note = CLEAN_UP_NOTES[voiceCleanUp];
   showMessage({
     title: warning || 'Saved',
-    detail: warning ? `Saved as ${fileName(file)}` : fileName(file),
-    tone: warning ? 'warn' : 'ok',
+    detail: [warning ? `Saved as ${fileName(file)}.` : fileName(file), note].filter(Boolean).join(' '),
+    tone: warning || note ? 'warn' : 'ok',
     timeoutMs: warning ? 0 : 15_000,
     key: 'take',
     actions: [

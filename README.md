@@ -6,7 +6,13 @@ MP4 that's ready to post or edit.
 
 ## What it does
 - **Camera and mic:** pick them from dropdowns. A live level bar shows your mic is working.
-  Sound is natural (no "video call" filters); there's a *Reduce background noise* switch.
+  Sound is natural while you record (no "video call" filters); there's a *Reduce background
+  noise* switch.
+- **Clean up my voice** (on by default): after Stop, the take is made as loud as other YouTube
+  videos (−14 LUFS, no clipping), with less rumble and hiss, the same EQ as the OBS mic setup
+  (a bit more bass and treble, a bit less middle) and a gentle compressor. Your voice stays in time
+  with your lips. Takes with computer sound only get the loudness. It adds about 2–3 seconds to the
+  save per 3 minutes of video.
 - **Record your screen too:** choose **Camera**, **Screen + camera** or **Screen only** at the top.
   - Pick a whole screen or one window from a list with little previews.
   - **Computer sound** (what you hear) is recorded together with your mic, at half level so your
@@ -83,6 +89,8 @@ node scripts/make-icon.js   # redraw build/icon.png
 - **"Windows is blocking the camera/microphone":** press *Open settings* and allow desktop apps.
 - **A take couldn't be finished:** the raw recording is kept in `<save folder>\.unfinished\`.
   The app offers to recover it at the next start.
+- **"Saved without voice clean-up":** the take is safe, with its sound as recorded. If it keeps
+  happening, untick *Clean up my voice* and tell us.
 - **"The screen or window you were recording went away":** the window was closed (or the screen
   unplugged). Your take is saved; choose what to record again.
 - **The window I'm recording froze or went black in the video:** it was probably minimised.

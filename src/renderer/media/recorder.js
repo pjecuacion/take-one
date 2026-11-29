@@ -16,8 +16,11 @@ export const recorderOptions = (type) => ({
 /**
  * onWriteError: a chunk couldn't be written (disk full…).
  * onRecorderError: the recorder broke or stopped by itself mid-take.
+ * voice: the voice clean-up the tidy-up does after Stop ('voice', 'loudness' or 'off').
  */
-export function createRecorder({ videoTrack, audioTrack, type, api, folder, onWriteError, onRecorderError }) {
+export function createRecorder({
+  videoTrack, audioTrack, type, api, folder, onWriteError, onRecorderError, voice = 'off',
+}) {
   const stream = new MediaStream([videoTrack, audioTrack].filter(Boolean));
   const recorder = new MediaRecorder(stream, recorderOptions(type));
   let id = null;
@@ -74,7 +77,7 @@ export function createRecorder({ videoTrack, audioTrack, type, api, folder, onWr
         });
       }
       await chain;
-      return api.finish(id, writeError ? null : elapsedSec);
+      return api.finish(id, writeError ? null : elapsedSec, voice);
     },
   };
 }

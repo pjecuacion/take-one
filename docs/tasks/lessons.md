@@ -68,3 +68,37 @@
 - **Rule:** a "real" check must print something only the real path gives (here: the video track
   isn't `screen:-3:0` and the sound isn't "Fake audio").
 - Test: `tests/regression/LESSON-006-real-screen-check-is-real.test.js`.
+
+## LESSON-007 — ffmpeg's hiss filter delays the sound by 25 ms (2026-11-29)
+- **Guess:** the voice clean-up filters (high-pass, `afftdn`, EQ, compressor, limiter) keep the
+  sound in time with the picture.
+- **Experiment:** a beep at exactly 1.000 s, run through each filter alone, then timed with
+  `silencedetect`.
+  - Every filter kept the beep at 1.0027 s except `afftdn` (1.0277 s, so 25 ms late).
+  - `alimiter` was 5 ms late too, but only without `latency=1`.
+  - Other noise filters: `anlmdn` was 8 ms late and 15 times slower; `agate` was on time, but it
+    only quiets the gaps between words.
+- **Fix:** right after `afftdn`, `asetpts=PTS-0.025/TB,atrim=start=0` puts the sound back.
+  - The beep then lands at 1.0027 s again.
+  - It also works when the audio starts 0.04 s after the video: 1.0437 s in the raw file, the plain
+    tidy and the cleaned file.
+- **Rule:** any new audio filter in the Stop tidy-up gets a timing check against the raw file
+  before it ships. The delay depends on the filter and the ffmpeg version, so the test stays.
+- Test: `tests/regression/LESSON-007-noise-filter-delay.test.js`.
+
+## LESSON-008 — very spiky sound can't reach −14 LUFS safely (2026-11-29)
+- **Guess:** a take recorded with Chromium's fake mic would come out at −14 LUFS like a voice.
+- **Result:** it came out at −22 LUFS, quieter than without the clean-up (−16.1, but clipping at
+  +0.8 dBFS). The fake mic only beeps, and its peaks sit 17 dB above its loudness. Speech after the
+  compressor sits about 12 dB above, and −14 LUFS with peaks under −2 dB needs 12 dB or less. So
+  the limiter has to pull the beeps down.
+- **Experiment:** bringing every take to −26 LUFS before the compressor (the level the settings
+  were tuned on) made no difference: the beep take came out at −21.9, and Prince's real take at
+  −14.1 both ways. So the compressor's fixed −30 dB threshold isn't the cause, and the extra
+  measuring pass wasn't added.
+- **Rule:** safe peaks win over the loudness target. Tests that use the fake mic check the peaks
+  and "never louder than −14"; the −14 itself is tested with a steady sound
+  (`voice-cleanup.node.test.js`), and with a real voice on the manual checklist.
+- **Also found:** with the limiter at −1.5 dB, the saved file's true peak was exactly −1.0 dBFS,
+  because AAC adds a little. The limit is now −2 dB, which keeps it under YouTube's −1.
+- Test: `tests/integration/voice.e2e.test.js` (peaks on the fake mic).

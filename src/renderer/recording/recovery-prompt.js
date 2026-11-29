@@ -4,11 +4,11 @@ import { showSaved, showSaveFailed } from './take-messages.js';
 
 const api = () => window.takeOne.recording;
 
-async function recoverAll(raws) {
+async function recoverAll(raws, voice) {
   for (const raw of raws) {
     try {
-      const result = await api().recover(raw);
-      if (result.ok) showSaved(result.file, 'Recovered your unfinished recording');
+      const result = await api().recover(raw, voice);
+      if (result.ok) showSaved(result.file, 'Recovered your unfinished recording', result.voiceCleanUp);
       else showSaveFailed(result);
     } catch (err) {
       showSaveFailed({ reason: err.message, rawPath: raw }); // keep going with the others
@@ -27,7 +27,8 @@ async function setAsideAll(raws) {
   });
 }
 
-export async function offerRecovery(folder) {
+/** voice: the clean-up for recovered takes ('loudness' or 'off'). */
+export async function offerRecovery(folder, voice = 'off') {
   const raws = await api().listUnfinished(folder).catch(() => []);
   if (!raws.length) return;
   const many = raws.length > 1;
@@ -37,7 +38,7 @@ export async function offerRecovery(folder) {
     tone: 'warn',
     key: 'recover',
     actions: [
-      { label: many ? 'Recover all' : 'Recover', onClick: () => recoverAll(raws) },
+      { label: many ? 'Recover all' : 'Recover', onClick: () => recoverAll(raws, voice) },
       { label: 'Not now' },
       { label: 'Set aside', onClick: () => setAsideAll(raws) },
     ],

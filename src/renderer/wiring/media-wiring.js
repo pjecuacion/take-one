@@ -13,8 +13,10 @@ export function wireMedia({ state, compositor }) {
     onPickCamera: (id) => session.pick('camera', id),
     onPickMic: (id) => session.pick('mic', id),
     onNoise: (on) => session.setNoiseReduction(on),
+    onVoice: (on) => state.update((s) => ({ ...s, voiceCleanUp: on })),
   });
   panel.setNoise(state.get().noiseReduction);
+  panel.setVoice(state.get().voiceCleanUp);
 
   function onStreams() {
     const mic = session.micTrack();
