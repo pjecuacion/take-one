@@ -19,5 +19,6 @@ nsis:
   createDesktopShortcut: always
   createStartMenuShortcut: true
   shortcutName: Take One
+  include: build/installer.nsh # adds the "Take One Teleprompter" shortcuts
   artifactName: ${productName} Setup ${version}.${ext}
   deleteAppDataOnUninstall: false
