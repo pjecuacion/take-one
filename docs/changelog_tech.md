@@ -1,5 +1,21 @@
 # Changelog (technical)
 
+## [0.9.1] - 2026-11-30
+
+### Files
+- `src/shared/voice-chain.js`: `LIMITER` is now `lowpass=f=19500,aresample=192000,
+  alimiter=limit=-2.5dB:level=0:latency=1,aresample=48000` (BUG-033). Used by `finalFilter` and
+  `studioFinalFilter`, so recordings, Light clean-up, Has music and Pro mic all get it.
+- Tests: new `tests/bugs/BUG-033-peaks-over-limit-after-aac.test.js`; `voice-chain.test.js` pins the
+  limiter; `studio-chain.test.js` compares the whole chain (the limiter has commas in it now).
+- Docs: `docs/bugs/BUG-033.md`, `docs/bugs/log.md`.
+
+### API
+- None.
+
+### Migration
+- None. Finished sound is now always 48 kHz (44.1 kHz sound files used to keep 44.1 kHz).
+
 ## [0.9.0] - 2026-11-30
 
 ### Files

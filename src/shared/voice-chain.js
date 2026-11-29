@@ -17,7 +17,11 @@ const VOICE_STEPS = [
   'lowshelf=f=800:g=3', 'equalizer=f=2000:t=o:w=2.6:g=-3', 'highshelf=f=5000:g=3',
   'acompressor=threshold=-30dB:ratio=2.5:knee=6:attack=5:release=150', // evens out loud and soft
 ];
-export const LIMITER = 'alimiter=limit=-2dB:level=0:latency=1'; // peaks under −2 dB (−1 after AAC), no delay
+// Peaks under −1 dB after AAC (R57), no delay. At 48 kHz the limiter missed the peaks between
+// samples, and AAC's own top-end cut added more (BUG-033: −0.6 dB on a real phone clip, +0.7 on a
+// punchy test clip). So the top above 19.5 kHz (which AAC drops anyway) goes first, and the
+// limiter works at 4× the sample rate, at −2.5 dB.
+export const LIMITER = 'lowpass=f=19500,aresample=192000,alimiter=limit=-2.5dB:level=0:latency=1,aresample=48000';
 
 export const normalizeVoiceMode = (mode) => (VOICE_MODES.includes(mode) ? mode : 'off');
 
