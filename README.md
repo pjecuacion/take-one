@@ -44,6 +44,10 @@ Free and open source (MIT). Website: https://takeone.princeapps.app
 - **Teleprompter (F8):** a floating window you put right under your webcam.
   - It scrolls your script while you record and stops when you stop. It's never in the video.
   - Space plays and pauses, ↑/↓ change the speed, Home goes back to the start.
+  - **Eye contact while you read:** if you have an NVIDIA RTX graphics card, install NVIDIA's free
+    **NVIDIA Broadcast** app, switch on its **Eye Contact** effect and pick **Camera (NVIDIA Broadcast)** in Take One's Camera
+    list. Your eyes then look at the lens while you read. Take One shows this tip under the
+    Camera list when it finds that camera.
   - **On its own:** the **Take One Teleprompter** shortcut opens just the teleprompter, without
     the recorder. Your camera and mic stay free for OBS, Zoom, YouTube Create or any other app.
     It uses the same script, and it's hidden from screen recordings and screen sharing.

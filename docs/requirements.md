@@ -690,3 +690,15 @@ you know phone mics arent really the best". An overnight shoot-out of AI voice m
 - **R75** Every release has the installer under its versioned name and as `Take-One-Setup.exe`,
   so `https://github.com/pjecuacion/take-one/releases/latest/download/Take-One-Setup.exe` always
   gets the newest version (the Prince Apps page links to it).
+
+## 14. Version 0.10.0 — eye contact tip (agreed 2026-12-01)
+Prince asked to "add eye contact". He tried NVIDIA Broadcast's Eye Contact effect through Take
+One's Camera list and it looked good, so Take One points to it instead of redrawing eyes itself.
+
+- **R76** When the Camera list has NVIDIA Broadcast's camera, a tip under the list says how to get
+  eye contact: switch on Eye Contact in NVIDIA Broadcast and pick that camera. Once it's picked,
+  the tip only says to switch the effect on. PCs without that camera see no tip.
+  (`src/renderer/ui/eye-contact-tip.js`, shown by `device-panel.js`.)
+
+**Not in 0.10.0:** Take One's own eye fix (an AI model that redraws the eyes); it would be a big
+task that starts with a model shoot-out (LESSON-012).

@@ -1,5 +1,21 @@
 # Changelog (technical)
 
+## [0.10.0] - 2026-12-01
+
+### Files
+- New `src/renderer/ui/eye-contact-tip.js`: `eyeContactTip(cameras, cameraId)` (R76), a pure
+  function that returns the tip text, or `''` when no camera label contains "NVIDIA Broadcast".
+- `src/renderer/ui/device-panel.js`: shows the tip in `#eye-contact-tip` when the device list or
+  the chosen camera changes. `src/renderer/index.html`: the new `<p id="eye-contact-tip">`.
+- README (eye contact under Teleprompter), requirements §14 (R76).
+- Tests: new `tests/unit/eye-contact-tip.test.js`.
+
+### API
+- None.
+
+### Migration
+- None.
+
 ## [0.9.2] - 2026-11-30
 
 ### Files

@@ -1,5 +1,13 @@
 # Changelog (plain English)
 
+## [0.10.0] - 2026-12-01
+
+### Added
+- **Eye contact tip.** If your PC has NVIDIA Broadcast, Take One now shows a tip under the Camera
+  list: switch on **Eye Contact** in NVIDIA Broadcast and pick **Camera (NVIDIA Broadcast)**.
+  Your eyes then look at the lens while you read the teleprompter. PCs without NVIDIA Broadcast
+  see no tip. The README explains it too.
+
 ## [0.9.2] - 2026-11-30
 
 ### Changed

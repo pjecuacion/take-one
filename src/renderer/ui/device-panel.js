@@ -1,5 +1,6 @@
 // Camera and mic dropdowns, the level bar, the noise switch and the voice clean-up switch.
 import { levelPercent } from '../media/mic-meter.js';
+import { eyeContactTip } from './eye-contact-tip.js';
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -18,8 +19,17 @@ export function mountDevicePanel({ onPickCamera, onPickMic, onNoise, onVoice }) 
   const level = $('#mic-level');
   const noise = $('#noise-toggle');
   const voice = $('#voice-toggle');
+  const eyeTip = $('#eye-contact-tip');
   let shown = 0; // the bar falls back slowly so short sounds stay readable
-  camera.addEventListener('change', () => onPickCamera(camera.value));
+  let cameraList = [];
+  const showEyeTip = () => {
+    eyeTip.textContent = eyeContactTip(cameraList, camera.value);
+    eyeTip.hidden = !eyeTip.textContent;
+  };
+  camera.addEventListener('change', () => {
+    showEyeTip();
+    onPickCamera(camera.value);
+  });
   mic.addEventListener('change', () => onPickMic(mic.value));
   noise.addEventListener('change', () => onNoise(noise.checked));
   voice.addEventListener('change', () => onVoice(voice.checked));
@@ -28,6 +38,8 @@ export function mountDevicePanel({ onPickCamera, onPickMic, onNoise, onVoice }) 
     setDevices({ cameras, mics }, { cameraId, micId }) {
       fill(camera, cameras, cameraId, 'No camera found');
       fill(mic, mics, micId, 'No microphone found');
+      cameraList = cameras;
+      showEyeTip();
     },
     setNoise(on) {
       noise.checked = on;
