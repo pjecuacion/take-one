@@ -1,7 +1,7 @@
 {
   "name": "take-one",
   "productName": "Take One",
-  "version": "0.9.2",
+  "version": "0.10.0",
   "description": "Simple webcam recorder with live overlays.",
   "private": true,
   "type": "module",
