@@ -1,5 +1,32 @@
 # Changelog (technical)
 
+## [0.11.0] - 2026-12-01
+
+### Files
+- New shared: `settings-camera-look.js` (`cameraLook` defaults/repair, `lutIdOf`, `cameraLookActive`,
+  `cameraLookNeedsFace`), `cube-lut.js` (`parseCube`, `formatCube`, `sampleLut`), `colour-ops.js`,
+  `builtin-looks.js` (14 recipes, `bakeLook` → 33³ LUT), `camera-look-params.js` (`SOFT_SKIN`,
+  `faceEllipse`, `easeFace`, `lookUniforms`).
+- New renderer: `look-gl/` (`camera-look-stage.js` WebGL2 stage: 2-pass edge-keeping blur, final
+  pass with YCbCr skin mask × face ellipse, screen-style face lift, 3D LUT + strength;
+  `shaders.js`, `gl-utils.js`, `lut-source.js`), `ui/camera-look-panel.js`,
+  `ui/filter-options.js`, `wiring/camera-look-wiring.js`.
+- New main: `luts.js` (`importLut`, `readLut`), `lut-ipc.js` (`luts:pick`, `luts:read`;
+  `TAKEONE_TEST_LUT` in test mode), `paths.js` `lutsDir`.
+- Changed: `camera-painter.js` (`filterFrame` option, applied before drawing), `app.js`,
+  `autoframe-wiring.js` (returns `{ framer, tracker }`), `settings-schema.js` (`cameraLook`),
+  `preload.cjs` (`takeOne.luts`), `index.html` + `styles.css` (Camera look section).
+- README, requirements §15 (R77–R81), manual checklist 33–34.
+- Tests: new unit `cube-lut`, `builtin-looks`, `settings-camera-look`, `camera-look-params`,
+  `luts`, `filter-options`; new e2e `camera-look.e2e.test.js`; packaged test for the camera look.
+
+### API
+- Settings: new `cameraLook: { softSkin, faceLight, filter, filterStrength, luts: [{ id, name }] }`.
+- Preload: `takeOne.luts.pick()` → `{ id, name } | null`, `takeOne.luts.read(id)` → `.cube` text.
+
+### Migration
+- None: old settings files get `cameraLook` with everything off.
+
 ## [0.10.0] - 2026-12-01
 
 ### Files

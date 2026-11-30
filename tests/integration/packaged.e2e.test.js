@@ -6,7 +6,8 @@
  *   Screen + camera take (0.3.0) records too; --teleprompter opens only the teleprompter (0.5.0);
  *   the voice clean-up runs, not just its plain fallback (0.6.0); --clean-up <file> enhances a
  *   phone video with the bundled ffmpeg (0.7.0, 0.9.0); the real AI voice model starts in its own
- *   process from inside the asar and ONNX Runtime loads from app.asar.unpacked (0.9.0).
+ *   process from inside the asar and ONNX Runtime loads from app.asar.unpacked (0.9.0); the camera
+ *   look (soft skin + a colour filter) runs on the graphics card (0.11.0).
  * Related bug/lesson: none.
  * Preconditions: `npm run dist` has been run; otherwise these tests are skipped. The real-model
  *   test also needs the model in Take One's data folder (Pro mic used once); otherwise skipped.
@@ -69,6 +70,19 @@ test('auto-frame starts in the packaged app (MediaPipe and model load from the a
   await page.waitForTimeout(2000);
   await expect(page.locator('.message', { hasText: "Auto-frame couldn't start" })).toHaveCount(0);
   await expect(page.locator('#autoframe-toggle')).toBeChecked();
+  await closeApp(app);
+});
+
+test('the camera look runs in the packaged app (0.11.0)', async () => {
+  test.skip(!fs.existsSync(EXE), 'Run `npm run dist` first to build dist/win-unpacked.');
+  const { app, page } = await launchApp({ executablePath: EXE });
+  await page.click('#soft-medium');
+  await page.selectOption('#colour-filter', 'mono-film');
+  await expect.poll(() => page.locator('#output').evaluate((c) => {
+    const [r, g, b] = c.getContext('2d').getImageData(c.width / 2, c.height / 2, 1, 1).data;
+    return Math.max(r, g, b) - Math.min(r, g, b);
+  })).toBeLessThan(6);
+  expect(await page.evaluate(() => window.__takeOneTest.cameraLookProblem())).toBeNull();
   await closeApp(app);
 });
 

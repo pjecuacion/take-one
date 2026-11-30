@@ -5,6 +5,7 @@ import {
 import {
   defaultScreen, normalizeScreen, normalizeSource, SCREEN_BUBBLE_PLACES,
 } from './settings-source.js';
+import { defaultCameraLook, normalizeCameraLook } from './settings-camera-look.js';
 
 export const SETTINGS_VERSION = 1;
 export const FORMATS = ['landscape', 'portrait', 'square', 'feed'];
@@ -32,6 +33,7 @@ export function defaultSettings(outputFolder) {
     overlays: perFormat(() => []),
     background: defaultBackground(),
     bubble: defaultBubble(),
+    cameraLook: defaultCameraLook(), // soft skin, face light, colour filter: all off (R77–R80)
     bubblePlace: perFormat(() => defaultPlace()),
     screen: defaultScreen(),
     screenBubblePlace: perFormat((f) => ({ ...SCREEN_BUBBLE_PLACES[f] })),
@@ -82,6 +84,7 @@ export function normalizeSettings(raw, outputFolder) {
     overlays: perFormat((f) => overlayList(overlays[f])),
     background: normalizeBackground(raw.background),
     bubble: normalizeBubble(raw.bubble),
+    cameraLook: normalizeCameraLook(raw.cameraLook),
     bubblePlace: perFormat((f) => normalizePlace(places[f])),
     screen: normalizeScreen(raw.screen),
     screenBubblePlace: perFormat((f) => normalizePlace(screenPlaces[f], SCREEN_BUBBLE_PLACES[f])),

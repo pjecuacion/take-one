@@ -15,6 +15,7 @@ import { mountPicturePanel } from './ui/picture-panel.js';
 import { showMessage } from './ui/messages.js';
 import { offerRecovery } from './recording/recovery-prompt.js';
 import { wireAutoFrame } from './wiring/autoframe-wiring.js';
+import { wireCameraLook } from './wiring/camera-look-wiring.js';
 import { wireLook } from './wiring/look-wiring.js';
 import { wireMedia } from './wiring/media-wiring.js';
 import { wireOverlays } from './wiring/overlay-wiring.js';
@@ -61,6 +62,7 @@ async function boot() {
   let overlays = null;
   let framer = null;
   let look = null;
+  let cameraLook = null;
   const picturePanel = mountPicturePanel(state);
   const images = createImageCache(() => overlays?.render());
   const getScene = () => {
@@ -68,11 +70,17 @@ async function boot() {
     return sceneFromSettings(s, framer ? framer.framing(s) : s.framing);
   };
   const painters = {
-    camera: createCameraPainter({ images, getMask: () => look?.segmenter.mask() ?? null }),
+    camera: createCameraPainter({
+      images,
+      getMask: () => look?.segmenter.mask() ?? null,
+      filterFrame: (frame) => (cameraLook ? cameraLook.filter(frame) : frame),
+    }),
     overlay: createOverlayDrawer(images),
   };
   const compositor = createCompositor($('#output'), getScene, painters, { onFrameError: frameErrorMessage });
-  framer = wireAutoFrame({ state, compositor, picturePanel });
+  const autoFrame = wireAutoFrame({ state, compositor, picturePanel });
+  framer = autoFrame.framer;
+  cameraLook = wireCameraLook({ state, compositor, tracker: autoFrame.tracker });
   look = wireLook({ state, compositor });
   overlays = wireOverlays({ state, images, getScene });
   const media = wireMedia({ state, compositor });
@@ -111,6 +119,8 @@ async function boot() {
       encoderWarm: controller.encoderWarm,
       autoFrame: () => ({ following: framer.following(), framing: framer.framing(state.get()) }),
       segmenterReady: () => look.segmenter.ready(),
+      cameraLookProblem: () => cameraLook.problem()?.message ?? null,
+      forceFace: (face) => cameraLook.forceFace(face),
       bubble: () => bubbleItem(state.get(), OUTPUT_SIZES[state.get().format]),
     };
   }

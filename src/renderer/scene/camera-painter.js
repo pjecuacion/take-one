@@ -5,7 +5,8 @@ import { bubbleBox } from './bubble.js';
 import { cameraSourceRect } from './camera-fit.js';
 import { drawCrop, frameSize, viewFraming } from './draw-crop.js';
 
-export function createCameraPainter({ images, getMask }) {
+/** filterFrame(frame) → the frame with the camera look applied (soft skin, face light, filter). */
+export function createCameraPainter({ images, getMask, filterFrame = (frame) => frame }) {
   const backdrop = createBackdrop(images);
   const bubblePainter = createBubblePainter({ images });
   const personCanvas = makeCanvas();
@@ -27,7 +28,8 @@ export function createCameraPainter({ images, getMask }) {
     ctx.drawImage(p, box.x, box.y, box.w, box.h);
   }
 
-  return function paintCamera(ctx, frame, scene, timeMs) {
+  return function paintCamera(ctx, rawFrame, scene, timeMs) {
+    const frame = filterFrame(rawFrame);
     const { out, background, bubble, mirror } = scene;
     const full = bubble.shape === 'full';
     const box = full ? { x: 0, y: 0, w: out.w, h: out.h } : bubbleBox(scene.place, out);

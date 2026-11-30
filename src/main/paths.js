@@ -42,3 +42,7 @@ export function defaultOutputFolder(app) {
 export function imagesDir(app) {
   return path.join(app.getPath('userData'), 'overlay-images');
 }
+
+export function lutsDir(app) {
+  return path.join(app.getPath('userData'), 'luts');
+}

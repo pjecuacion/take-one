@@ -702,3 +702,30 @@ One's Camera list and it looked good, so Take One points to it instead of redraw
 
 **Not in 0.10.0:** Take One's own eye fix (an AI model that redraws the eyes); it would be a big
 task that starts with a model shoot-out (LESSON-012).
+
+## 15. Version 0.11.0 — Camera look (agreed 2026-12-01)
+Prince asked for the "soft face" from his Samsung phone, then a separate brighten control and the
+phone's LUTs, and picked built-in filters plus his own LUT files. Research on the Galaxy S26
+Ultra: 10 film-style photo filters (soft, muted, clear, intense, cold, natural, warm/amber,
+radiant, two black-and-whites) and 4 Cine LUT styles (blockbuster teal & orange, coming-of-age
+pastel, romance warm, thriller gritty). Samsung's own files aren't ours to ship, so the built-ins
+are our own recipes in those moods.
+
+- **R77** **Soft skin** (Off / Light / Medium / Strong) smooths skin-coloured parts around the face
+  with an edge-keeping blur; eyes, brows, hair and edges stay sharp. Without a face found it
+  smooths skin colours anywhere. (`camera-look-params.js` `SOFT_SKIN`, `look-gl/shaders.js`.)
+- **R78** **Face light** (0…1) brightens an area around the face (screen-style, never clips);
+  nothing changes until a face is found, and the panel says "Looking for your face…". The face
+  finder is shared with auto-frame and runs while soft skin or face light is on.
+- **R79** **Colour filter**: None, 14 built-in looks (Everyday and Cinema groups) baked to 33³
+  LUTs, and a **Strength** slider (0…1).
+- **R80** **Your own LUTs**: **Add a LUT file (.cube)…** checks a 3D `.cube` (size 2–65,
+  DOMAIN_MIN/MAX, at most 20 MB), copies it to `<data>\luts\<hash>.cube`, names it from its
+  TITLE or file name, lists it under "My LUT files" (at most 40), and selects it. **Remove this
+  LUT** takes it off the list. A file that can't be used says why.
+- **R81** All of it is off by default, changes only the camera picture (preview and video, not the
+  screen or overlays), runs on the graphics card (WebGL2), and passes frames through untouched
+  when off. On a PC without WebGL2 the controls are disabled with the reason.
+
+**Not in 0.11.0:** face shape or eye changes, make-up, film grain, filters for the screen or for
+Take One Enhance, 1D LUTs and `.3dl` files.

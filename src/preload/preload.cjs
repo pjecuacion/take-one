@@ -28,6 +28,10 @@ contextBridge.exposeInMainWorld('takeOne', {
   images: {
     pick: () => invoke('images:pick'),
   },
+  luts: {
+    pick: () => invoke('luts:pick'), // → { id, name } or null
+    read: (id) => invoke('luts:read', id), // → the .cube text
+  },
   screen: {
     list: (options) => invoke('screen:list-sources', options), // { thumbnails: false } skips them
     choose: (id, sound) => invoke('screen:choose', id, sound),

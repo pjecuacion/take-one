@@ -1,8 +1,9 @@
 // IPC handlers for app info and settings, plus the feature handlers registered elsewhere.
 import { ipcMain, shell } from 'electron';
-import { defaultOutputFolder, imagesDir, isTestMode } from './paths.js';
+import { defaultOutputFolder, imagesDir, isTestMode, lutsDir } from './paths.js';
 import { createSettingsStore } from './settings-store.js';
 import { registerImageIpc } from './image-ipc.js';
+import { registerLutIpc } from './lut-ipc.js';
 import { registerRecordingIpc } from './recording-ipc.js';
 
 export function registerIpc(app) {
@@ -14,4 +15,5 @@ export function registerIpc(app) {
     shell.openExternal(kind === 'mic' ? 'ms-settings:privacy-microphone' : 'ms-settings:privacy-webcam'));
   registerRecordingIpc();
   registerImageIpc(imagesDir(app));
+  registerLutIpc(lutsDir(app));
 }

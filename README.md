@@ -33,6 +33,22 @@ Free and open source (MIT). Website: https://takeone.princeapps.app
 - **Auto-frame:** the picture follows your face (works offline). It stays still while you sit
   still or move a little, and glides over when you clearly move. **Follow** sets how eagerly:
   Calm (the default), Normal or Quick.
+- **Camera look** (all off until you switch them on; works offline):
+  - **Soft skin:** Off, Light, Medium or Strong. Smooths the skin on and around your face, like a
+    phone's beauty mode. Eyes, eyebrows, stubble, teeth and the room stay sharp. Light keeps
+    freckles and pores; Strong can look airbrushed on a big screen.
+  - **Face light:** a slider that brightens your face like a small ring light in front of you.
+    The rest of the picture stays as it is.
+  - **Colour filter:** 14 built-in looks. *Everyday:* Soft film, Muted, Clear, Vivid, Cool,
+    Natural, Warm film, Glow, and two black-and-whites. *Cinema:* Teal & orange, Pastel, Cosy and
+    Gritty. **Strength** turns any look up or down.
+  - **Your own LUT files:** **Add a LUT file (.cube)…** uses colour filters from CapCut, Premiere,
+    DaVinci Resolve or a LUT pack, so your recordings can match your edits. Take One keeps its own
+    copy. 3D `.cube` files only.
+  - The looks follow the moods of the Galaxy S26 Ultra's camera filters and Cine LUTs, but
+    they're Take One's own recipes, not Samsung's files. Samsung's free *Samsung Log* LUTs are
+    made for Samsung Log video only; on a webcam they look far too strong.
+  - It all runs on your graphics card. It changes only the camera, not the screen or overlays.
 - **Background, like Teams:**
   - Your room, Blur, Picture, Colour or Green screen. Anything but "Your room" cuts you out live
     (works offline).
