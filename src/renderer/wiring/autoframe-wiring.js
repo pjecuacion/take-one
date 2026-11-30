@@ -1,4 +1,5 @@
 // Connects auto-frame (the picture follows your face) to the compositor and the picture panel.
+// Returns the face finder too, which the camera look shares.
 import { createAutoFramer } from '../media/auto-framer.js';
 import { createFaceTracker } from '../media/face-tracker.js';
 import { showMessage } from '../ui/messages.js';
@@ -25,5 +26,5 @@ export function wireAutoFrame({ state, compositor, picturePanel }) {
     status.hidden = !state.get().autoFrame;
     status.textContent = framer.following() ? 'Following your face' : 'Looking for a face…';
   }, 500);
-  return framer;
+  return { framer, tracker };
 }

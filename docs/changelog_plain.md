@@ -1,5 +1,20 @@
 # Changelog (plain English)
 
+## [0.11.0] - 2026-12-01
+
+### Added
+- **Camera look**, a new section with three separate controls. All are off until you switch
+  them on:
+  - **Soft skin** (Off, Light, Medium, Strong): smoother skin like a phone's beauty mode. Your
+    eyes, eyebrows, stubble and the room stay sharp.
+  - **Face light**: brightens your face like a small ring light. The room stays the same.
+  - **Colour filter**: 14 looks in the moods of the Galaxy S26 Ultra's filters and Cine LUTs
+    (Soft film, Warm film, Teal & orange, Pastel, black and white and more), with a Strength
+    slider.
+- **Your own LUT files**: add `.cube` colour filters from CapCut, Premiere, Resolve or a LUT pack.
+  Take One keeps a copy and remembers them.
+- It shows in the preview and the video. It changes the camera only, not the screen or overlays.
+
 ## [0.10.0] - 2026-12-01
 
 ### Added

@@ -84,6 +84,26 @@
         <button id="framing-reset" class="link">Reset picture</button>
       </section>
 
+      <section class="panel" id="camera-look-panel">
+        <h2>Camera look</h2>
+        <div class="field"><span>Soft skin</span>
+          <div class="segmented four">
+            <button id="soft-off">Off</button>
+            <button id="soft-light" title="A little smoother. Freckles and stubble stay.">Light</button>
+            <button id="soft-medium">Medium</button>
+            <button id="soft-strong" title="Very smooth. Can look less real on a big screen.">Strong</button>
+          </div>
+        </div>
+        <label class="field" title="Brightens your face like a small ring light. All the way left is off."><span>Face light</span><input type="range" id="face-light" min="0" max="1" step="0.05"></label>
+        <span class="status-line" id="camera-look-status" hidden></span>
+        <label class="field"><span>Colour filter</span><select id="colour-filter"></select></label>
+        <label class="field" id="filter-strength-row" hidden><span>Strength</span><input type="range" id="filter-strength" min="0" max="1" step="0.05"></label>
+        <div class="link-row">
+          <button id="lut-add" class="link" title="Use a colour filter from CapCut, Premiere, Resolve or a LUT pack">Add a LUT file (.cube)…</button>
+          <button id="lut-remove" class="link" hidden>Remove this LUT</button>
+        </div>
+      </section>
+
       <section class="panel" id="look-panel">
         <h2>Background</h2>
         <label class="field"><span>Behind you</span>

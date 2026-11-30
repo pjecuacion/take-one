@@ -1,51 +1,82 @@
-# Take One 0.9.2 — free and open source
+# Take One 0.11.0 — Camera look (soft skin, face light, colour filters)
 
-On 2026-11-30 Prince asked "let's make it free and open source. can you publish this on prince
-apps too please" and picked the **MIT** licence and a **big landing page** (like Scene Runner).
-Branch `change/open-source`. The 0.9.0 plan is in `docs/tasks/archive/0.9-plan.md`; the landing
-page plan is in the princeapps repo (`docs/tasks/todo.md`).
+On 2026-12-01 Prince asked "can we add soft face? like the one i have on my samsung phone?", then
+"brighten sounds good too, but maybe separate function? i also like the LUTs on my samsung phone",
+and chose **built-in filters plus his own LUT files** ("dont stop until all done", so this plan
+runs straight through without a separate OK). He asked for research on the S26 Ultra's filters.
+Branch `change/camera-look`.
 
-## Checks done before going public
-- Git history: no keys, passwords or tokens; no recordings of Prince's voice; the only private
-  path (`E:/enhance-lab` in a test note) is tidied. Commit emails are already public on his other
-  public repos.
-- Bundled parts: ffmpeg is GPL-3.0 (run as a separate program; its licence ships with it, and the
-  notices give its source), the rest MIT or Apache-2.0. The AI model (MIT) is downloaded, not
-  bundled.
+## What it is
+A new **Camera look** section with three separate controls. All three change only the camera
+picture (not the screen, not overlays), show in the preview and the video, and work offline.
+- **Soft skin:** Off / Light / Medium / Strong. Smooths skin with an edge-keeping blur; eyes,
+  hair, beard and the room stay sharp. Only skin-coloured parts near your face are smoothed.
+- **Face light:** a slider (0 = off). Brightens your face like a small ring light in front of
+  you; the rest of the picture stays as it is. Needs your face found (the auto-frame face finder).
+- **Colour filter:** None, built-in looks, or your own `.cube` LUT files (**Add a LUT file…**),
+  with a **Strength** slider. Applies to the whole camera picture.
+
+Defaults: all off (an update must not change anyone's picture by surprise).
+
+## Non-goals
+- Changing face shape, eye size, make-up, or any "beauty" beyond smoothing and light.
+- Filters on the screen recording or on overlays; filters for Take One Enhance (phone files).
+- Shipping Samsung's own filter or LUT files (they're Samsung's); the built-ins are our own looks.
+- 1D `.cube` LUTs and `.3dl` / `.look` files (only 3D `.cube`, the common kind).
+
+## How it's built
+- `src/shared/settings-camera-look.js`: defaults and repair of `settings.cameraLook`
+  (`softSkin`, `faceLight`, `filter`, `filterStrength`, `luts: [{ id, name }]`).
+- `src/shared/cube-lut.js`: reads `.cube` text (size, domain, data) with clear errors.
+- `src/shared/builtin-looks.js`: each built-in look is a small colour recipe, baked to a 33³ LUT.
+- `src/shared/camera-look-params.js`: settings → shader numbers (levels, face ellipse).
+- `src/renderer/look-gl/`: one WebGL2 stage on the graphics card: upload the camera frame,
+  2-pass edge-keeping blur, then a final pass (skin mask × face area → smooth; face light; 3D LUT
+  with strength). When everything is off the frame passes through untouched (no GPU work).
+- `camera-painter.js` gets the filtered picture instead of the raw frame; the rest (backgrounds,
+  bubble, auto-frame, overlays) is unchanged. The face finder also runs when soft skin or face
+  light is on.
+- Main process: `luts:pick` (file dialog, check it parses, copy into `<data>\luts\<hash>.cube`)
+  and `luts:read` (by id only).
+- UI: `src/renderer/ui/camera-look-panel.js` + wiring; new section in `index.html`.
 
 ## Steps
-- [x] `LICENSE` (MIT) and `THIRD-PARTY-NOTICES.md`; the installer puts both next to `Take One.exe`.
-- [x] `package.json`: `license` MIT, `homepage`, `repository`, `bugs`.
-- [x] README: free and open source, download link, build from source, licence; requirement R74.
-- [x] Version 0.9.2 (the installer changes), both changelogs.
-- [x] Tests, build, PR, merge, tag `v0.9.2`, release with the installer under its versioned name
-      and a fixed name `Take-One-Setup.exe` (so `releases/latest/download/Take-One-Setup.exe`
-      always gets the newest one).
-- [x] Make `pjecuacion/take-one` public (it was PRIVATE), with homepage and topics.
+- [x] Research the S26 Ultra's filters (names and moods) for the built-in list.
+- [x] Settings + `.cube` reader + built-in looks + params, with unit tests.
+- [x] WebGL stage (soft skin, face light, LUT) and the hook in the camera painter.
+- [x] LUT import in the main process + preload.
+- [x] Camera look panel + wiring (face finder shared with auto-frame).
+- [x] End-to-end tests; manual check on the real camera.
+- [x] README, requirements (§15, R77–R81), both changelogs, version 0.11.0, manual checklist.
+- [ ] Review the diff, commit, PR, merge.
 
-Non-goals: code signing (the "Windows protected your PC" box stays for now), a Mac version,
-contribution rules beyond a short README note.
+## Tests (where)
+- `tests/unit/cube-lut.test.js`, `builtin-looks.test.js`, `settings-camera-look.test.js`,
+  `camera-look-params.test.js`, `luts.test.js` (main-process import).
+- `tests/integration/camera-look.e2e.test.js`: a mono filter makes the preview grey and records
+  grey; an imported all-red LUT turns the preview red; soft skin and face light run with no error
+  and frames keep flowing; settings survive a restart.
 
-## Tests
-- `tests/unit/open-source-licence.test.js`: MIT licence and package fields; the notices name every
-  runtime dependency and bundled model and ffmpeg's source; the installer ships both files.
-- `npm test`; build the installer and check `LICENSE.txt` and `THIRD-PARTY-NOTICES.md` land in
-  `dist/win-unpacked`; the packaged end-to-end tests.
-
-## Review (before release)
-- All checks pass on the build that ships: 384 unit/integration tests, 85 end-to-end tests
-  (including the packaged app running the real AI model), `LICENSE.txt` and
-  `THIRD-PARTY-NOTICES.md` are next to `Take One.exe` in `dist/win-unpacked`.
-- Went wrong once: the first 0.9.2 build was made on a linked `node_modules` and left out
-  `onnxruntime-common`, so Pro mic crashed in the installed app. The packaged real-model test
-  caught it; rebuilt after `npm ci` (LESSON-013). Not released.
-- Seen once, not reproduced: the real-model test took over 3 minutes in one full run (BUG-034,
-  open). A no-progress guard for the AI step is proposed there.
-
-## Review (after release)
-- Released https://github.com/pjecuacion/take-one/releases/tag/v0.9.2 with both
-  `Take-One-Setup-0.9.2.exe` and `Take-One-Setup.exe` (SHA-256 `66707612…7829`, in the notes).
-- The repo is public (old setting: PRIVATE), with homepage https://takeone.princeapps.app and
-  topics. Logged out, the repo page and `releases/latest/download/Take-One-Setup.exe` both work.
-- PR #7 was merged before GitHub had started its secret check; the check then passed on that
-  commit. Next time wait for the check to appear before merging.
+## Review
+- **Research:** the S26 Ultra has 10 film-style photo filters and 4 Cine LUT styles. Samsung's own
+  files can't be shipped (their terms forbid sharing them). Their Log LUTs only fit Samsung Log
+  video. So the 14 built-ins are our own recipes in those moods.
+- **Checked on a real face** (the brand avatar photo played as a fake camera):
+  - Light, Medium and Strong get smoother step by step. Eyes, brows, stubble and teeth stay
+    sharp at every level.
+  - Face light brightens only the face.
+  - The first try at *Warm film* looked washed-out, not warm, and *Vivid* made skin orange.
+    Both were retuned and checked again.
+- **Speed:** 30 fps in the preview with everything on, both at 720p and 1080p, the same as with
+  it all off.
+- **A test that could have lied:** the first face-light/soft-skin end-to-end test still passed
+  with the effect switched off, because Chromium's fake camera picture moves. It now uses a
+  still, grainy skin-coloured video (`TAKEONE_FAKE_VIDEO`). With the effect switched off, all 4
+  camera-look tests now fail, as they should.
+- **Tests:**
+  - 438 unit/integration tests.
+  - The end-to-end suite, including the new camera-look and packaged tests. The 8 packaged tests
+    pass on the 0.11.0 build. Two of them had failed only because `dist/` still held an old
+    0.8.0 build.
+- **Still to check by hand:** manual checklist 33–34 on the real webcam (skin smoothing on real
+  skin under real light, and a LUT from CapCut).
