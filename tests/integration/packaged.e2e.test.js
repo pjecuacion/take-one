@@ -19,7 +19,7 @@ import { MODEL, modelDirFor } from '../../src/main/enhance/model-files.js';
 import { closeApp, launchApp, launchCleanUp, launchPrompterOnly, makeTempDir, ROOT } from './helpers/launch.js';
 import { makePhoneVideo } from './helpers/phone-clips.js';
 import { probeVideo } from './helpers/probe.js';
-import { recordFor } from './helpers/ui.js';
+import { pickLook, recordFor } from './helpers/ui.js';
 
 // TAKEONE_PACKAGED_EXE can point at an installed copy instead of the build folder.
 const EXE = process.env.TAKEONE_PACKAGED_EXE || path.join(ROOT, 'dist', 'win-unpacked', 'Take One.exe');
@@ -77,7 +77,7 @@ test('the camera look runs in the packaged app (0.11.0)', async () => {
   test.skip(!fs.existsSync(EXE), 'Run `npm run dist` first to build dist/win-unpacked.');
   const { app, page } = await launchApp({ executablePath: EXE });
   await page.click('#soft-medium');
-  await page.selectOption('#colour-filter', 'mono-film');
+  await pickLook(page, 'mono', 'mono-film'); // also proves the filter worker loads from the asar
   await expect.poll(() => page.locator('#output').evaluate((c) => {
     const [r, g, b] = c.getContext('2d').getImageData(c.width / 2, c.height / 2, 1, 1).data;
     return Math.max(r, g, b) - Math.min(r, g, b);
