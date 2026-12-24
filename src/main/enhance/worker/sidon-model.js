@@ -17,12 +17,16 @@ const FADE_F = 50; // … blended over 1 s in the middle
 const VOC_WIN_F = 500; // vocoder window: 10 s …
 const VOC_CTX_F = 25; // … plus 0.5 s each side
 
-/** Loads both parts. provider: 'dml' (the graphics card, through DirectML) or 'cpu'. */
-export async function loadSidon(modelDir, provider) {
+/** Loads both parts. provider: 'dml' (the graphics card, through DirectML) or 'cpu'.
+ * onStep(name): what it's about to do. */
+export async function loadSidon(modelDir, provider, onStep = () => {}) {
   const options = { executionProviders: [provider], graphOptimizationLevel: 'all', logSeverityLevel: 3 }; // errors only
   if (provider === 'dml') options.enableMemPattern = false; // DirectML needs this off
   const open = (name) => ort.InferenceSession.create(path.join(modelDir, name), options);
-  return { predictor: await open('sidon-predictor.onnx'), vocoder: await open('sidon-vocoder.onnx') };
+  onStep('opening the model (1 of 2)');
+  const predictor = await open('sidon-predictor.onnx');
+  onStep('opening the model (2 of 2)');
+  return { predictor, vocoder: await open('sidon-vocoder.onnx') };
 }
 
 /** Where each predictor piece starts (in frames): evenly, and the last one ends at n. */

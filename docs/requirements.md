@@ -661,7 +661,8 @@ you know phone mics arent really the best". An overnight shoot-out of AI voice m
 - **R71** After the model: an EQ toward Prince's AM8 tone (more bass and air, less boxy), a
   gentle compressor (2:1), then YouTube loudness (−14 LUFS) and peaks under −1 dB after AAC.
 - **R72** The model runs in its own process for each file, on the graphics card (DirectML),
-  tried twice, then on the processor. A crash there never closes Take One; the row says "Not
+  tried twice, then on the processor. A crash there never closes Take One, and a freeze (nothing
+  for 1 minute on the graphics card, 5 on the processor) counts as a failed try (0.14.1); the row says "Not
   enhanced: The AI voice model stopped: …". Tests use a stand-in (`TAKEONE_FAKE_ENHANCER=1`).
 - **R73** Windows x64 only. The installer carries ONNX Runtime for Windows x64 only (unpacked
   from the asar); the model is not in the installer.
