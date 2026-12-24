@@ -4,10 +4,11 @@ import { bubbleLayout } from './bubble-layout.js';
 import { drawCrop, frameSize, viewFraming } from './draw-crop.js';
 import { paintMoving } from './moving-painter.js';
 import { paintScreen } from './screen-painter.js';
+import { framingFor } from './side-spot.js';
 import { isScreenSource } from '../../shared/settings-source.js';
 
 /** Everything the drawing needs, taken from settings. `framing` can be overridden by auto-frame. */
-export function sceneFromSettings(settings, framing = settings.framing) {
+export function sceneFromSettings(settings, framing = framingFor(settings)) {
   const { shape, place } = bubbleLayout(settings);
   return {
     out: OUTPUT_SIZES[settings.format],

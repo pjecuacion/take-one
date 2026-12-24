@@ -18,8 +18,12 @@ export function defaultLayout() {
   return {
     mode: 'bubble', cameraSide: 'right', behind: 'moving', motion: 'black', colour: BACKGROUND_COLOURS.Grey, speed: 0.4, picture: null,
     transition: 'pop',
+    spot: null, // which part of the camera shows in Side by side: { x, y } from -1 to 1, or null for the Picture sliders
   };
 }
+
+const within = (v) => Math.min(1, Math.max(-1, v));
+const normalizeSpot = (v) => (Number.isFinite(v?.x) && Number.isFinite(v?.y) ? { x: within(v.x), y: within(v.y) } : null);
 
 export function normalizeLayout(v) {
   const l = isObject(v) ? v : {};
@@ -32,6 +36,7 @@ export function normalizeLayout(v) {
     colour: typeof l.colour === 'string' && /^#[0-9a-f]{6}$/i.test(l.colour) ? l.colour : d.colour,
     speed: Number.isFinite(l.speed) ? Math.min(1, Math.max(0, l.speed)) : d.speed,
     transition: oneOf(TRANSITIONS, l.transition, d.transition),
+    spot: normalizeSpot(l.spot),
     picture: typeof l.picture === 'string' && l.picture ? l.picture : null,
   };
 }

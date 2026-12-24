@@ -34,6 +34,8 @@ Free and open source (MIT). Website: https://takeone.princeapps.app
   other, with something behind both. Pick it under **Layout**.
   - **Behind:** a moving background (Black dots, Soft glow, Waves, Floating lights or Ribbons) in any
     colour and speed, your own picture, or a plain colour. **Swap sides** puts you on the left.
+  - **Not in the middle?** Drag your picture in the tall box to show the part you're in. Just you and Bubble
+    don't move. (Auto-frame places you by itself, so it has to be off.)
 - **Just you** (Screen + camera, 16:9): your camera fills the picture while the screen stays ready
   behind it.
 - **Layout keys** (Screen + camera, 16:9): **Ctrl+1** is Just you, **Ctrl+2** is Side by side and **Ctrl+3**

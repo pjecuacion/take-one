@@ -24,7 +24,7 @@ describe('settings', () => {
     expect(normalizeLayout('no')).toEqual(defaultLayout());
   });
   it('keeps good values', () => {
-    const good = { mode: 'side', cameraSide: 'left', behind: 'picture', motion: 'waves', colour: '#112233', speed: 0, picture: 'app://a.png', transition: 'fade' };
+    const good = { mode: 'side', cameraSide: 'left', behind: 'picture', motion: 'waves', colour: '#112233', speed: 0, picture: 'app://a.png', transition: 'fade', spot: { x: 0.5, y: -0.2 } };
     expect(normalizeSettings({ layout: good }, 'x').layout).toEqual(good);
   });
 });

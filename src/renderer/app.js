@@ -76,7 +76,7 @@ async function boot() {
   const images = createImageCache(() => overlays?.render());
   const getScene = () => {
     const s = state.get();
-    return { ...sceneFromSettings(s, framer ? framer.framing(s) : s.framing), switches: scenes?.switches() };
+    return { ...sceneFromSettings(s, framer ? framer.framing(s) : undefined), switches: scenes?.switches() };
   };
   const zoom = wireZoom({ state, keys });
   const painters = {
@@ -97,8 +97,8 @@ async function boot() {
   look = wireLook({ state, compositor });
   wireLayout({ state, keys });
   scenes = wireScenes({ state, keys, look, cameraLooks: cameraLook, images });
-  overlays = wireOverlays({ state, images, getScene });
   const media = wireMedia({ state, compositor });
+  overlays = wireOverlays({ state, images, getScene, cameraTrack: media.session.cameraTrack });
   const source = wireSource({ state, compositor, session: media.session, onTarget: zoom.setTarget });
   const controller = wireRecording({
     state,

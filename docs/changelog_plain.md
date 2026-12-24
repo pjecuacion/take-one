@@ -1,5 +1,15 @@
 # Changelog (plain English)
 
+## [0.17.0] - 2026-12-25
+
+### Added
+- **Not sitting in the middle?** In Side by side, drag your picture in the tall box to show the part you're
+  in. It works while you record too, and each scene remembers its own spot.
+
+### Changed
+- In Side by side, **Left / right** and **Up / down** under **Picture** move only Side by side. Just you and
+  Bubble stay where they are.
+
 ## [0.16.0] - 2026-12-25
 
 ### Added

@@ -3,6 +3,7 @@ import { autoZoom, panForFace, panScale } from '../scene/auto-frame.js';
 import { bubbleLayout } from '../scene/bubble-layout.js';
 import { OUTPUT_SIZES } from '../scene/camera-fit.js';
 import { FOLLOW_STYLES, followStep, startFollow } from '../scene/follow.js';
+import { framingFor } from '../scene/side-spot.js';
 
 /** What the camera picture is cropped to: the frame, the tall box or the square bubble (BUG-016). */
 function cropFormat(s) {
@@ -55,7 +56,7 @@ export function createAutoFramer(tracker) {
     },
     /** The framing the scene should use (what the viewer sees; mirrored pans flip). */
     framing(settings) {
-      if (!settings.autoFrame) return settings.framing;
+      if (!settings.autoFrame) return framingFor(settings);
       const { panX, panY } = currentPan(settings);
       return { zoom: zoomFor(settings), panX: settings.mirror ? -panX : panX, panY };
     },

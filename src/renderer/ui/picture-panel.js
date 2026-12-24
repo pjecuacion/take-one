@@ -2,6 +2,7 @@
 // follows), zoom and position.
 import { AUTO_FRAME_FOLLOWS } from '../../shared/settings-schema.js';
 import { OUTPUT_SIZES } from '../scene/camera-fit.js';
+import { framingFor, withPosition } from '../scene/side-spot.js';
 
 const $ = (selector) => document.querySelector(selector);
 const FORMAT_IDS = ['landscape', 'portrait', 'square', 'feed'];
@@ -31,9 +32,13 @@ export function mountPicturePanel(state) {
     button.addEventListener('click', () => set({ autoFrameFollow: follow }));
   }
   el.zoom.addEventListener('input', () => setFraming({ zoom: Number(el.zoom.value) }));
-  el.panX.addEventListener('input', () => setFraming({ panX: Number(el.panX.value) }));
-  el.panY.addEventListener('input', () => setFraming({ panY: Number(el.panY.value) }));
-  el.reset.addEventListener('click', () => setFraming({ zoom: 1, panX: 0, panY: 0 }));
+  // In Side by side these move its own spot; zoom is the same in every layout (R107).
+  el.panX.addEventListener('input', () => state.update((s) => withPosition(s, { panX: Number(el.panX.value) })));
+  el.panY.addEventListener('input', () => state.update((s) => withPosition(s, { panY: Number(el.panY.value) })));
+  el.reset.addEventListener('click', () => {
+    setFraming({ zoom: 1 });
+    state.update((s) => withPosition(s, { panX: 0, panY: 0 }));
+  });
 
   function render(s) {
     for (const [format, button] of Object.entries(formats)) {
@@ -47,8 +52,9 @@ export function mountPicturePanel(state) {
     $('#autoframe-follow').hidden = !el.auto.checked;
     for (const [follow, button] of Object.entries(follows)) button.classList.toggle('active', s.autoFrameFollow === follow);
     el.zoom.value = String(s.framing.zoom);
-    el.panX.value = String(s.framing.panX);
-    el.panY.value = String(s.framing.panY);
+    const { panX, panY } = framingFor(s);
+    el.panX.value = String(panX);
+    el.panY.value = String(panY);
     el.panX.disabled = el.auto.checked;
     el.panY.disabled = el.auto.checked;
     const out = OUTPUT_SIZES[s.format];
