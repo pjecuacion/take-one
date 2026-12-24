@@ -1,5 +1,28 @@
 # Changelog (technical)
 
+## [0.13.0] - 2026-12-24
+
+### Files
+- New renderer: `scene/layout-view.js` (where everything is in each layout), `scene/transition.js`
+  (motion maths), `scene/transition-clock.js` (notices a change, runs the switch),
+  `scene/crop-glide.js` (camera crop during a switch), `scene/moving-painter.js`.
+- Renamed: `main/layout-hotkey.js` → `main/layout-hotkeys.js` (two keys).
+- Changed: `settings-layout.js`, `bubble-layout.js`, `bubble.js`, `layout-painter.js`,
+  `camera-painter.js`, `draw-scene.js`, `auto-framer.js`, `app.js`, `layout-panel.js`,
+  `look-panel.js`, `layout-wiring.js`, `main.js`, `preload.cjs`, `index.html`.
+- README, requirements §17 (R87–R89), manual checklist 37–38.
+- Tests: new unit `transition`, `auto-frame-transition`; `layout-hotkeys` (renamed) and the e2e
+  `layout-panel` extended; new helper `readPixelTrack`.
+
+### API
+- Settings: `layout.mode` also takes `camera`; new `layout.transition` (`pop`, `push`, `fade`, `cut`).
+- Preload: `layout.holdKey` → `layout.holdKeys(on)`, which answers the keys another app has;
+  `layout.onToggle` → `layout.onKey(callback)` with `just-you` or `side-bubble`.
+- `drawScene` painters: `sideBySide` → `layout` (`{ behind, screen, sideBySide }`), new `transition`.
+
+### Migration
+- None: old settings files get `layout.transition: 'pop'`.
+
 ## [0.12.0] - 2026-12-24
 
 ### Files

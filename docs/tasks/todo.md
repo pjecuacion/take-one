@@ -1,6 +1,6 @@
 # Take One 0.13.0 — Animated switches (plus what comes after)
 
-**Status: approved 2026-12-24 ("Start building"). Steps 1-2 built; Prince is looking at the clip.** Branch `change/transitions`. The 0.12 plan is in `archive/0.12-plan.md`.
+**Status: approved 2026-12-24 ("Start building"). Steps 1-3 built. Prince said Pop feels right, then asked for it to be snappier: 0.34 s, was 0.52 s.** Branch `change/transitions`. The 0.12 plan is in `archive/0.12-plan.md`.
 
 On 2026-12-24 Prince asked for "cool animations from full screen to doing that screen share, like
 popping up", not a "lame fade" (but a fade can be an option). Later that day he liked all four of
@@ -25,7 +25,7 @@ these ideas: a countdown, a teleprompter near the lens, burned-in captions and a
   - **Pop** (default): you shrink into your box and the screen springs up beside you.
   - **Push:** the screen slides in while you move over.
   - **Fade**, and **Cut** (what 0.12 does).
-- Every switch takes about half a second and works between all three layouts, both ways.
+- Every switch takes about a third of a second and works between all three layouts, both ways.
 - Swing and Stripes were in the demo. Left out unless Prince asks: they get tiring in a long video.
 
 ## Non-goals
@@ -52,15 +52,15 @@ these ideas: a countdown, a teleprompter near the lens, burned-in captions and a
 ## Steps
 - [x] 1. Transition maths and the Just you layout, with unit tests.
 - [x] 2. Your camera box and your face glide together. Show Prince a clip of Pop, Push and Fade.
-- [ ] 3. Panel (three layouts, switch style) and Ctrl+Alt+J.
-- [ ] 4. End-to-end tests, then a take with Prince's real webcam.
-- [ ] 5. README, requirements §17, changelogs, checklist, version 0.13.0, PR, merge.
+- [x] 3. Panel (three layouts, switch style) and Ctrl+Alt+J.
+- [x] 4. End-to-end tests. The take with Prince's real webcam is checklist rows 37-38 (still to do).
+- [x] 5. README, requirements §17, changelogs, checklist, version 0.13.0, PR, merge.
 
 ## Tests
 - `tests/unit/transition.test.js`: starts and ends exactly on the two layouts, boxes stay sensible all
   the way, a press halfway doesn't jump, Cut is instant.
 - `tests/unit/auto-frame-transition.test.js`: a face off to one side moves smoothly, never backwards.
-- `tests/integration/transition.e2e.test.js`: switching in a take with each style: no freeze, frames
+- `tests/integration/layout-panel.e2e.test.js`: switching in a take with each style: no freeze, frames
   halfway really are in between, both keys work.
 - By hand: does Pop feel snappy or annoying after ten switches?
 

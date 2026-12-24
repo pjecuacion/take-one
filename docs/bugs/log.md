@@ -36,3 +36,4 @@
 | [BUG-032](BUG-032.md) | Auto-frame moved with every small movement | Fixed in 0.4.0 | Medium | 2026-10-17 |
 | [BUG-033](BUG-033.md) | Peaks went over −1 dB after the AAC step | Fixed in 0.9.1 | Low | 2026-11-30 |
 | [BUG-034](BUG-034.md) | The real AI model test once took over 3 minutes (not reproduced) | Open (watching) | Medium | 2026-11-30 |
+| [BUG-035](BUG-035.md) | A short pause (0.10-0.22 s) in 4 test takes on a busy PC | Open (watching) | Medium | 2026-12-24 |

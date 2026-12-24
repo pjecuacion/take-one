@@ -4,7 +4,7 @@ import { makeCanvas, sizedCanvas } from './backdrop.js';
 import { layoutOf, layoutView } from './layout-view.js';
 import { moveView, SWITCH_MS } from './transition.js';
 
-const FADE_MS = 350;
+export const FADE_MS = 240;
 const keyOf = (scene) => {
   const mode = layoutOf(scene);
   return mode && (mode === 'side' ? `side-${scene.layout.cameraSide}` : mode);

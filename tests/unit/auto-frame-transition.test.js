@@ -1,5 +1,5 @@
 /*
- * Purpose: auto-frame at a switch between layouts (R87, R88).
+ * Purpose: auto-frame at a switch between layouts (R87, R89).
  * Expected: the very first picture after a switch is already aimed for the new shape, before the next
  *   camera frame arrives, and stays there; an old aim is never used in a new shape.
  * Related bug/lesson: BUG-016 (the aim was worked out for the wrong shape).

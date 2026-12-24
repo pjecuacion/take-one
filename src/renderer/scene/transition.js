@@ -1,6 +1,6 @@
 // The motion between two layouts. Plain maths: (style, from, to, how far in time 0…1) → where
 // everything is. from and to are views (see layout-view.js).
-export const SWITCH_MS = 520;
+export const SWITCH_MS = 340; // Prince asked for snappier than the first 520
 const POP_SCALE = 0.55; // how small the screen starts when it pops up
 const POP_WAIT = 0.3; // it waits this long (share of the switch) while you move over
 

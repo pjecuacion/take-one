@@ -1,5 +1,5 @@
 /*
- * Purpose: the motion of a switch between layouts (R87-R89).
+ * Purpose: the motion of a switch between layouts (R87, R89).
  * Expected: every style starts and ends exactly on the two layouts; your picture never stretches or
  *   leaves the camera picture; your face glides one way; a press halfway doesn't jump; Cut is
  *   instant; other sources and shapes never animate.
@@ -12,7 +12,7 @@ import { createCropGlide } from '../../src/renderer/scene/crop-glide.js';
 import { sceneFromSettings } from '../../src/renderer/scene/draw-scene.js';
 import { layoutView } from '../../src/renderer/scene/layout-view.js';
 import { moveView, SWITCH_MS } from '../../src/renderer/scene/transition.js';
-import { createTransitionClock } from '../../src/renderer/scene/transition-clock.js';
+import { createTransitionClock, FADE_MS } from '../../src/renderer/scene/transition-clock.js';
 import { defaultLayout } from '../../src/shared/settings-layout.js';
 import { defaultSettings } from '../../src/shared/settings-schema.js';
 
@@ -120,7 +120,7 @@ describe('the clock', () => {
     const fade = start();
     fade(ctx, scene('camera'), OUT, 0);
     expect(fade(ctx, scene('side', { transition: 'fade' }), OUT, 100).alpha).toBe(1);
-    expect(fade(ctx, scene('side', { transition: 'fade' }), OUT, 275).alpha).toBeCloseTo(0.5, 1);
+    expect(fade(ctx, scene('side', { transition: 'fade' }), OUT, 100 + FADE_MS / 2).alpha).toBeCloseTo(0.5, 1);
     const cut = start();
     cut(ctx, scene('camera'), OUT, 0);
     expect(cut(ctx, scene('side', { transition: 'cut' }), OUT, 100)).toBeNull();

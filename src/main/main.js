@@ -6,7 +6,7 @@ import { applyPathOverrides, applySwitches, imagesDir, SRC_DIR, usesFakeScreen }
 import { registerScreenCapture } from './screen-capture.js';
 import { handleAppProtocol, registerAppScheme } from './protocol.js';
 import { registerIpc } from './ipc.js';
-import { createLayoutHotkey } from './layout-hotkey.js';
+import { createLayoutHotkeys } from './layout-hotkeys.js';
 import { guardClose } from './close-guard.js';
 import { waitForFinalizes } from './finalize-jobs.js';
 import { createPrompter } from './prompter-window.js';
@@ -16,9 +16,9 @@ import { filesToCleanUp, wantsCleanUp, wantsPrompterOnly } from './start-mode.js
 let mainWindow = null;
 let prompter = null;
 let cleanUp = null;
-const layoutKey = createLayoutHotkey({
+const layoutKeys = createLayoutHotkeys({
   shortcuts: globalShortcut,
-  onPress: () => mainWindow?.webContents.send('layout:toggle'),
+  onPress: (action) => mainWindow?.webContents.send('layout:key', action),
 });
 
 function createWindow() {
@@ -58,7 +58,7 @@ function openMainWindow() {
   guardClose(mainWindow);
   mainWindow.on('closed', () => {
     mainWindow = null;
-    layoutKey.set(false); // other apps can use Ctrl+Alt+K again
+    layoutKeys.set(false); // other apps can use the keys again
     prompter.close(); // the teleprompter closes with the app
   });
 }
@@ -88,7 +88,7 @@ async function start() {
   handleAppProtocol({ srcDir: SRC_DIR, imagesDir: imagesDir(app) });
   allowOnlyCapture();
   registerIpc(app);
-  ipcMain.handle('layout:hold-key', (_e, on) => layoutKey.set(on));
+  ipcMain.handle('layout:hold-keys', (_e, on) => layoutKeys.set(on));
   const capture = registerScreenCapture({ isTest: usesFakeScreen() });
   // On its own, the teleprompter is always hidden from screen recordings and screen sharing.
   prompter = createPrompter(app, () => mainWindow, () => !mainWindow || capture.isHidden());

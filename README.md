@@ -31,6 +31,11 @@ Free and open source (MIT). Website: https://takeone.princeapps.app
     colour and speed, your own picture, or a plain colour. **Swap sides** puts you on the left.
   - **Ctrl+Alt+K** switches between side by side and the full-size screen with your bubble, from any
     app and while you record. Use it when small text needs the whole picture.
+- **Just you** (Screen + camera, 16:9): your camera fills the picture while the screen stays ready
+  behind it. **Ctrl+Alt+J** goes there and back to the layout you had, from any app and while you
+  record.
+- **Animated switches:** changing layout moves you and the screen into place in about a third of a
+  second. Choose **Pop**, **Push**, **Fade** or **Cut** (no animation) under **Layout → Switch**.
 - **Picture:** 16:9 (YouTube), 9:16 (Shorts/TikTok/Reels), 1:1 (square posts) or 4:5 (Instagram/X
   feed), plus mirror, zoom and position.
 - **Grid lines (3×3):** guide lines at the thirds of the picture to help you line yourself up.
@@ -149,8 +154,8 @@ node scripts/make-icon.js   # redraw build/icon.png
   unplugged). Your take is saved; choose what to record again.
 - **The window I'm recording froze or went black in the video:** it was probably minimised.
   Windows can't capture a minimised window, so keep it open, or record the whole screen instead.
-- **"Ctrl+Alt+K is used by another app":** use the **Bubble** and **Side by side** buttons, or close
-  the app that has the key.
+- **"Ctrl+Alt+J (or K) is used by another app":** use the buttons under **Layout**, or close the app
+  that has the key.
 - **A window shows up black:** some apps (often video players) block capture. Record the whole
   screen instead.
 
