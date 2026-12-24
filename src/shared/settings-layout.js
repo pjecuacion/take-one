@@ -3,14 +3,14 @@
 export const LAYOUT_MODES = ['bubble', 'side'];
 export const CAMERA_SIDES = ['right', 'left'];
 export const BEHIND = ['moving', 'picture', 'colour'];
-export const MOTIONS = ['glow', 'waves', 'dots', 'ribbons'];
+export const MOTIONS = ['black', 'glow', 'waves', 'dots', 'ribbons'];
 
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const oneOf = (list, v, fallback) => (list.includes(v) ? v : fallback);
 
 export function defaultLayout() {
   return {
-    mode: 'bubble', cameraSide: 'right', behind: 'moving', motion: 'glow', colour: '#4f46e5', speed: 0.4, picture: null,
+    mode: 'bubble', cameraSide: 'right', behind: 'moving', motion: 'black', colour: '#4f46e5', speed: 0.4, picture: null,
   };
 }
 

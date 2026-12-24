@@ -1,6 +1,7 @@
 // The moving backgrounds behind side by side. Each is drawn only from `phase` (seconds of movement)
 // and one main colour: the same phase always gives the same picture. All are dark, slow and low
 // contrast, so eyes stay on the screen and the face.
+import { drawDotField } from './dot-field.js';
 
 const TAU = Math.PI * 2;
 
@@ -86,7 +87,10 @@ function ribbons(ctx, w, h, t, p) {
   }
 }
 
-const DRAW = { glow, waves, dots, ribbons };
+const DRAW = { black: drawDotField, glow, waves, dots, ribbons };
+
+/** Fine detail needs the full size; the soft ones are drawn smaller and scaled up. */
+export const motionScale = (motion) => (motion === 'black' ? 1 : 0.5);
 
 export function drawMotion(ctx, { w, h }, { motion, colour }, phase) {
   const p = palette(colour);

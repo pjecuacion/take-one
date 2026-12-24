@@ -14,7 +14,8 @@ A new **Layout** choice in **Screen + camera**, for 16:9 videos:
 
 With Side by side on:
 - **Swap sides** puts you on the left and the screen on the right.
-- **Behind** picks what fills the space around both: **Moving** (4 built-in calm backgrounds),
+- **Behind** picks what fills the space around both: **Moving** (5 built-in calm backgrounds; Prince asked for
+  **Black dots** on 2026-12-24 after seeing it on YouTube),
   **Picture** (your own) or **Colour**.
 - Moving backgrounds have a main colour and a **Speed** slider (0 = still).
 - Your camera keeps everything it has now: soft skin, face light, colour filter, background blur,

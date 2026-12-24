@@ -30,7 +30,7 @@ async function expectSmooth(file) {
   expect(await largestFrameGap(file)).toBeLessThan(0.2);
 }
 
-for (const motion of ['glow', 'waves', 'dots', 'ribbons']) {
+for (const motion of ['black', 'glow', 'waves', 'dots', 'ribbons']) {
   test(`${motion}: a take stays smooth`, async () => {
     const { app, page } = await open({ behind: 'moving', motion });
     const { file } = await recordFor(page, 3000);

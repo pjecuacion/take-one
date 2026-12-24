@@ -2,12 +2,11 @@
 // painter draws the tall camera afterwards.
 import { createBackdrop, makeCanvas, sizedCanvas } from './backdrop.js';
 import { frameSize } from './draw-crop.js';
-import { createPhase, drawMotion } from './motion-background.js';
+import { createPhase, drawMotion, motionScale } from './motion-background.js';
 import { drawNoScreen } from './screen-painter.js';
 import { fitInside, SIDE_RADIUS, sideBoxes } from './side-by-side.js';
 
 const PANEL = '#0f1115';
-const SMALL = 0.5; // moving backgrounds are drawn at half size and scaled up: soft and cheap
 
 export function createLayoutPainter({ images }) {
   const backdrop = createBackdrop(images);
@@ -19,7 +18,8 @@ export function createLayoutPainter({ images }) {
       backdrop(ctx, { x: 0, y: 0, ...out }, { mode: layout.behind, picture: layout.picture, colour: layout.colour });
       return;
     }
-    const s = sizedCanvas(small, out.w * SMALL, out.h * SMALL);
+    const scale = motionScale(layout.motion);
+    const s = sizedCanvas(small, out.w * scale, out.h * scale);
     drawMotion(s.getContext('2d'), { w: s.width, h: s.height }, layout, phase(timeMs, layout.speed));
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(s, 0, 0, out.w, out.h);
