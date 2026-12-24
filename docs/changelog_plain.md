@@ -1,5 +1,11 @@
 # Changelog (plain English)
 
+## [0.14.1] - 2026-12-24
+
+### Fixed
+- **Enhance no longer gets stuck on "working".** If the AI voice model freezes, Take One notices, stops
+  it and tries again by itself. Cancel now always works too.
+
 ## [0.14.0] - 2026-12-24
 
 ### Added

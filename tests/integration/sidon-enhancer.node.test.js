@@ -12,7 +12,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { markChecked, modelDirFor } from '../../src/main/enhance/model-files.js';
-import { createSidonEnhancer, runWithFallback, runWorker, TRIES } from '../../src/main/enhance/sidon-enhancer.js';
+import { createSidonEnhancer, runWithFallback, TRIES } from '../../src/main/enhance/sidon-enhancer.js';
+import { runWorker } from '../../src/main/enhance/worker-process.js';
 
 const workerPath = path.join(import.meta.dirname, 'helpers', 'fake-sidon-worker.js');
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'takeone-worker-'));

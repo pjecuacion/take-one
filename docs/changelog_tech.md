@@ -1,5 +1,19 @@
 # Changelog (technical)
 
+## [0.14.1] - 2026-12-24
+
+### Files
+- New `src/main/enhance/worker-process.js`: `runWorker` (moved from `sidon-enhancer.js`), `LIMITS`.
+- Changed: `sidon-enhancer.js` (`onRetry`, `limits`, notes failed tries in `enhance-problems.log`),
+  `worker/sidon-worker.js` and `worker/sidon-model.js` (say which step they're on).
+- Tests: `tests/bugs/BUG-034-enhance-stuck.node.test.js`, stand-in `stuck-sidon-worker.js`.
+
+### API
+- Worker messages: new `{ type: 'step', name }`. The parent closes the worker after `done` or `error`.
+
+### Migration
+- None.
+
 ## [0.14.0] - 2026-12-24
 
 ### Files
