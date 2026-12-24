@@ -34,6 +34,9 @@ Free and open source (MIT). Website: https://takeone.princeapps.app
 - **Just you** (Screen + camera, 16:9): your camera fills the picture while the screen stays ready
   behind it. **Ctrl+Alt+J** goes there and back to the layout you had, from any app and while you
   record.
+- **Zoom to the mouse** (when you record a whole screen): press **Ctrl+Alt+Z** in any app, even while you
+  record, to zoom the screen in on your mouse. It follows you gently. Press it again to zoom out. Choose
+  1.5× (the sharpest), 2× or 2.5× under **Record**. It can't zoom a single window.
 - **Animated switches:** changing layout moves you and the screen into place in about a third of a
   second. Choose **Pop**, **Push**, **Fade** or **Cut** (no animation) under **Layout → Switch**.
 - **Picture:** 16:9 (YouTube), 9:16 (Shorts/TikTok/Reels), 1:1 (square posts) or 4:5 (Instagram/X
@@ -155,6 +158,10 @@ node scripts/make-icon.js   # redraw build/icon.png
   unplugged). Your take is saved; choose what to record again.
 - **The window I'm recording froze or went black in the video:** it was probably minimised.
   Windows can't capture a minimised window, so keep it open, or record the whole screen instead.
+- **"Ctrl+Alt+Z is used by another app":** use **Zoom in** under **Record**, or close the app that uses
+  the key.
+- **"Windows couldn't capture the screen":** another program is probably using too much graphics memory.
+  Close heavy ones (games, AI picture tools), then press **Try again**.
 - **"Ctrl+Alt+J (or K) is used by another app":** use the buttons under **Layout**, or close the app
   that has the key.
 - **A window shows up black:** some apps (often video players) block capture. Record the whole

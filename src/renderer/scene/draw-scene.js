@@ -54,10 +54,12 @@ function paintSettled(ctx, frames, scene, { camera = paintPlainCamera, layout },
  * In the screen modes the screen goes first and the camera (if any) is the bubble on top, or next
  * to it in side by side.
  * painters: { camera(ctx, frame, scene, timeMs), overlay(ctx, overlay, timeMs), layout (see
- * layout-painter.js), transition(ctx, scene, screenSize, timeMs) (see transition-clock.js) }.
+ * layout-painter.js), transition(ctx, scene, screenSize, timeMs) (see transition-clock.js),
+ * zoom(timeMs): the zoom on the screen, or null (see screen-zoom.js) }.
  */
-export function drawScene(ctx, frames, scene, painters = {}, timeMs = 0) {
-  const { layout, transition = () => null, overlay = () => {} } = painters;
+export function drawScene(ctx, frames, settled, painters = {}, timeMs = 0) {
+  const { layout, transition = () => null, overlay = () => {}, zoom = () => null } = painters;
+  const scene = { ...settled, zoom: zoom(timeMs) };
   const { out } = scene;
   const change = transition(ctx, scene, frames.screen && frameSize(frames.screen), timeMs);
   ctx.fillStyle = '#000';

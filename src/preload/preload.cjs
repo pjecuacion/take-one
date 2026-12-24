@@ -40,6 +40,12 @@ contextBridge.exposeInMainWorld('takeOne', {
     holdKeys: (on) => invoke('layout:hold-keys', on), // the layout keys in every app → those already taken
     onKey: (callback) => ipcRenderer.on('layout:key', (_event, action) => callback(action)),
   },
+  zoom: {
+    holdKey: (on) => invoke('zoom:hold-key', on), // Ctrl+Alt+Z in every app → [] or its name if it's taken
+    onKey: (callback) => ipcRenderer.on('zoom:key', () => callback()),
+    watch: (displayId) => invoke('zoom:watch', displayId), // null stops → where the mouse is, or null
+    onMouse: (callback) => ipcRenderer.on('zoom:mouse', (_event, at) => callback(at)), // { x, y }, 0…1
+  },
   cleanUp: {
     open: () => invoke('cleanup:open'), // the Take One Enhance window (R66)
   },

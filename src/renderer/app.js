@@ -24,6 +24,7 @@ import { wireMedia } from './wiring/media-wiring.js';
 import { wireOverlays } from './wiring/overlay-wiring.js';
 import { wireRecording } from './wiring/recording-wiring.js';
 import { wireSource } from './wiring/source-wiring.js';
+import { wireZoom } from './wiring/zoom-wiring.js';
 
 const $ = (selector) => document.querySelector(selector);
 const api = window.takeOne;
@@ -72,7 +73,9 @@ async function boot() {
     const s = state.get();
     return sceneFromSettings(s, framer ? framer.framing(s) : s.framing);
   };
+  const zoom = wireZoom({ state });
   const painters = {
+    zoom: zoom.view,
     camera: createCameraPainter({
       images,
       getMask: () => look?.segmenter.mask() ?? null,
@@ -90,7 +93,7 @@ async function boot() {
   wireLayout({ state });
   overlays = wireOverlays({ state, images, getScene });
   const media = wireMedia({ state, compositor });
-  const source = wireSource({ state, compositor, session: media.session });
+  const source = wireSource({ state, compositor, session: media.session, onTarget: zoom.setTarget });
   const controller = wireRecording({
     state,
     session: liveTracks({ state, media, source }),
@@ -127,6 +130,8 @@ async function boot() {
       segmenterReady: () => look.segmenter.ready(),
       cameraLookProblem: () => cameraLook.problem()?.message ?? null,
       forceFace: (face) => cameraLook.forceFace(face),
+      zoom: zoom.shown,
+      forceMouse: zoom.forceMouse,
       bubble: () => bubbleItem(state.get(), OUTPUT_SIZES[state.get().format]),
     };
   }

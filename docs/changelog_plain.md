@@ -1,5 +1,18 @@
 # Changelog (plain English)
 
+## [0.15.0] - 2026-12-25
+
+### Added
+- **Zoom to the mouse:** press **Ctrl+Alt+Z** in any app, even while recording, to zoom the screen in on
+  your mouse. It follows you gently. Press it again to zoom out. Choose 1.5×, 2× or 2.5× under Record.
+
+### Changed
+- Your screen is now taken in at up to 2560×1440, so zoomed text is sharper.
+
+### Fixed
+- When Windows refuses to capture your screen, Take One now says so and offers **Try again**.
+- Filter pictures that stay blank because the PC is short of memory are now tried again.
+
 ## [0.14.1] - 2026-12-24
 
 ### Fixed

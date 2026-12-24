@@ -1,6 +1,6 @@
 # Take One 0.15.0 — Zoom to the cursor
 
-**Status: waiting for Prince's OK.** Branch will be `change/cursor-zoom`. The 0.14 plan is in
+**Status: approved 2026-12-25 ("Start building").** Branch: `change/cursor-zoom`. The 0.14 plan is in
 `archive/0.14-plan.md`.
 
 ## Order (one version each)
@@ -66,13 +66,15 @@ One couldn't capture the screen in 6 of 6 tries.
 - **Motion sickness:** too much following is tiring to watch, so step 2 is a clip to judge.
 
 ## Steps
-- [ ] 1. Measure 1080p against 1440p capture on the main screen: speed, pauses, memory. Only counts and
-      sizes; no picture is saved. Needs the graphics card to have free memory.
-- [ ] 2. Build the zoom maths and send Prince a short clip on a made-up desktop. He picks the feel.
-- [ ] 3. Mouse position, key, button and amount.
-- [ ] 4. All layouts, video shapes and switches while zoomed.
-- [ ] 5. Graphics memory: BUG-036, and the screen message.
-- [ ] 6. App tests, README, requirements §19, changelogs, checklist, version 0.15.0, PR, merge.
+- [x] 1. Measure 1080p against 1440p capture on the main screen: speed, pauses, memory. Only counts and
+      sizes; no picture is saved. Result: 1440p
+      drew as fast as 1080p (0.5 ms a frame), no extra pauses, about 50 MB more memory.
+- [x] 2. Build the zoom maths and send Prince a short clip on a made-up desktop. He picks the feel. Sent 2026-12-25;
+      speed and follow are easy to change later (`REST`, `FOLLOW_SEC` in `screen-zoom.js`).
+- [x] 3. Mouse position, key, button and amount.
+- [x] 4. All layouts, video shapes and switches while zoomed.
+- [x] 5. Graphics memory: BUG-036, and the screen message.
+- [x] 6. App tests, README, requirements §19, changelogs, checklist, version 0.15.0, PR, merge.
 - [ ] 7. Installer: build and test. Install and release only when Prince says so.
 
 ## Tests

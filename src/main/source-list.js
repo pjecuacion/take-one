@@ -20,6 +20,7 @@ export function toSourceList(sources, ownIds = []) {
       name: s.name,
       kind: s.id.startsWith('screen:') ? 'screen' : 'window',
       thumbnail: thumbnailOf(s),
+      displayId: s.display_id || null, // which monitor; windows have none
     }))
     .sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'screen' ? -1 : 1));
 }

@@ -787,3 +787,23 @@ All looks are our own recipes and names.
 
 **Not in 0.14.0:** film grain, light leaks, dust and blurry glow (these filters only change colour);
 filters on the screen recording or on overlays.
+
+## 19. Version 0.15.0 — Zoom to the mouse (agreed 2026-12-25)
+Prince liked the idea of a cursor zoom on 2026-12-24 and approved the plan the next day.
+
+- **R94** **Ctrl+Alt+Z**, or **Zoom in** under Record, zooms the recorded screen in on the mouse and out
+  again in about a third of a second, from any app and during a take. 1.5× (the default), 2× or 2.5×.
+  The amount is saved; being zoomed in isn't.
+- **R95** It follows the mouse gently: nothing moves while the mouse stays in the middle part of the
+  view, and it never shows anything past the edge of the screen. While the mouse is on another monitor
+  it stays where it was. (`screen-zoom.js`, `cursor-watch.js`.)
+- **R96** Only the screen zooms, in Bubble, Side by side and Screen only, in every video shape. Going to
+  Just you, or choosing another screen, zooms out. A single window can't be zoomed; the panel says why.
+  The key is held only while a whole screen is open; if another app has it, a message says so.
+- **R97** The screen is taken in at up to 2560×1440 (was 1920×1080), so a zoom is sharper. Takes stay at
+  ~30 fps with no gap over 0.1 s, with the limits of BUG-035.
+- **R98** When Windows refuses to capture the screen, Take One says so and offers **Try again**. Filter
+  pictures that can't be drawn are tried again, with a note under them (BUG-036).
+
+**Not in 0.15.0:** zooming a window, automatic zoom, click rings, a bigger pointer, overlays that stick to
+the zoomed screen, adding a zoom after recording.

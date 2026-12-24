@@ -1,5 +1,23 @@
 # Changelog (technical)
 
+## [0.15.0] - 2026-12-25
+
+### Files
+- New: `src/main/cursor-watch.js`, `src/renderer/scene/screen-zoom.js`, `src/renderer/ui/zoom-panel.js`,
+  `src/renderer/wiring/zoom-wiring.js`.
+- Changed: `layout-hotkeys.js` (`ZOOM_KEYS`, `keys`), `main.js`, `preload.cjs`, `source-list.js`
+  (`displayId`), `screen-session.js` (2560×1440, `onEnded({ atOnce })`), `source-wiring.js` (`onTarget`),
+  `screen-painter.js`, `layout-painter.js`, `moving-painter.js`, `draw-scene.js` (`painters.zoom`),
+  `follow.js` (exports `spring`), `look-thumbs.js`, `look-worker.js` (camera still drawn on the processor).
+- Tests: `screen-zoom` (unit and e2e), `cursor-watch`, `BUG-036-blank-look-tiles`.
+
+### API
+- `window.takeOne.zoom`: `holdKey`, `onKey`, `watch`, `onMouse`.
+- Settings: new `screen.zoom` (1.5, 2 or 2.5).
+
+### Migration
+- None: old settings get 1.5.
+
 ## [0.14.1] - 2026-12-24
 
 ### Files
