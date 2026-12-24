@@ -2,19 +2,9 @@
 // and one main colour: the same phase always gives the same picture. All are dark, slow and low
 // contrast, so eyes stay on the screen and the face.
 import { drawDotField } from './dot-field.js';
+import { css, palette } from './motion-palette.js';
 
 const TAU = Math.PI * 2;
-
-export const hexToRgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
-const css = (rgb, alpha = 1) => `rgba(${rgb.join(',')},${alpha})`;
-
-/** Main colour, two neighbours (its channels turned a little) and a dark base. */
-export function palette(hex) {
-  const main = hexToRgb(hex);
-  const [r, g, b] = main;
-  return { main, warm: mix(main, [b, r, g], 0.35), cool: mix(main, [g, b, r], 0.35), base: mix(main, [8, 10, 18], 0.84) };
-}
 
 /** Big soft lights drifting around. */
 function glow(ctx, w, h, t, p) {

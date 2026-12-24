@@ -3,6 +3,10 @@
 export const LAYOUT_MODES = ['bubble', 'side'];
 export const CAMERA_SIDES = ['right', 'left'];
 export const BEHIND = ['moving', 'picture', 'colour'];
+/** Ready-made colours for the moving backgrounds; any other colour can be picked too. */
+export const BACKGROUND_COLOURS = {
+  Grey: '#9a9a9a', Blue: '#2f7df6', Teal: '#14b8a6', Green: '#22c55e', Orange: '#f97316', Red: '#ef4444', Purple: '#7c3aed',
+};
 export const MOTIONS = ['black', 'glow', 'waves', 'dots', 'ribbons'];
 
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -10,7 +14,7 @@ const oneOf = (list, v, fallback) => (list.includes(v) ? v : fallback);
 
 export function defaultLayout() {
   return {
-    mode: 'bubble', cameraSide: 'right', behind: 'moving', motion: 'black', colour: '#4f46e5', speed: 0.4, picture: null,
+    mode: 'bubble', cameraSide: 'right', behind: 'moving', motion: 'black', colour: BACKGROUND_COLOURS.Grey, speed: 0.4, picture: null,
   };
 }
 

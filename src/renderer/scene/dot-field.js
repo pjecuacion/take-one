@@ -1,5 +1,7 @@
-// "Black dots": a near-black background with a field of small grey dots that rolls like hills.
-// Always black and grey, whatever the main colour. Drawn only from `phase`, like the others.
+// "Black dots": a near-black background with a field of small dots that rolls like hills. The dots
+// take the main colour and the black gets a hint of it. Drawn only from `phase`, like the others.
+import { css, mix } from './motion-palette.js';
+
 const TAU = Math.PI * 2;
 const STEP = 1 / 77; // space between dots, as a share of the height (14 px at 1080p)
 const DOT = 0.0031; // dot size, same scale (about 3 px)
@@ -18,16 +20,17 @@ function brightness(x, y, t) {
   return edge * (0.62 + 0.38 * Math.sin((x * 0.9 + y * 1.6 - t * 0.07) * TAU));
 }
 
-function paintBlack(ctx, w, h) {
+function paintBlack(ctx, w, h, main) {
   const light = ctx.createRadialGradient(w / 2, h * 0.4, 0, w / 2, h * 0.4, w * 0.62);
-  light.addColorStop(0, '#202020');
-  light.addColorStop(1, '#0b0b0b');
+  light.addColorStop(0, css(mix(main, [18, 18, 18], 0.9)));
+  light.addColorStop(1, css(mix(main, [10, 10, 10], 0.97)));
   ctx.fillStyle = light;
   ctx.fillRect(0, 0, w, h);
 }
 
-export function drawDotField(ctx, w, h, t) {
-  paintBlack(ctx, w, h);
+export function drawDotField(ctx, w, h, t, { main }) {
+  paintBlack(ctx, w, h, main);
+  const dot = mix(main, [255, 255, 255], 0.35);
   const step = STEP * h;
   const size = DOT * h;
   const groups = Array.from({ length: LEVELS }, () => []);
@@ -38,7 +41,7 @@ export function drawDotField(ctx, w, h, t) {
     }
   }
   groups.forEach((spots, i) => {
-    ctx.fillStyle = `rgba(190,190,190,${(0.5 * (i + 1)) / LEVELS})`;
+    ctx.fillStyle = css(dot, (0.5 * (i + 1)) / LEVELS);
     for (let k = 0; k < spots.length; k += 2) ctx.fillRect(spots[k] - size / 2, spots[k + 1] - size / 2, size, size);
   });
 }

@@ -1,7 +1,7 @@
 # Take One 0.12.0 — Side by side (screen left, you right, moving background)
 
-**Status: approved 2026-12-24 ("Start building"). Steps 1-3 built; Prince is looking at the 4
-backgrounds.** Branch `change/side-by-side`.
+**Status: approved 2026-12-24 ("Start building"). Steps 1-3 built; Prince is looking at the
+backgrounds and colours.** Branch `change/side-by-side`.
 
 On 2026-12-24 Prince described a YouTuber's layout: her screen on the left, herself in a tall 9:16
 box on the right, motion graphics behind both. He saw the wireframe and said "That's exactly what
@@ -17,7 +17,9 @@ With Side by side on:
 - **Behind** picks what fills the space around both: **Moving** (5 built-in calm backgrounds; Prince asked for
   **Black dots** on 2026-12-24 after seeing it on YouTube),
   **Picture** (your own) or **Colour**.
-- Moving backgrounds have a main colour and a **Speed** slider (0 = still).
+- Every moving background works in any colour: 7 ready-made ones (Grey, Blue, Teal, Green, Orange,
+  Red, Purple) or your own, plus a **Speed** slider (0 = still). Black dots in Grey is the default.
+  (Prince, 2026-12-24: the first samples "were all purple".)
 - Your camera keeps everything it has now: soft skin, face light, colour filter, background blur,
   border, mirror, zoom and auto-frame.
 
@@ -56,6 +58,15 @@ detail for the tall box (it uses a 607 × 1080 slice of the picture).
 - Changed: `bubble-layout.js` (new shape `tall`), `draw-scene.js`, `screen-painter.js`,
   `camera-painter.js`, `bubble-painter.js` (tall box, clip and border), `auto-framer.js` (aims for
   a 9:16 crop, not a square), `bubble.js` (the tall box can't be dragged), `settings-schema.js`.
+
+## What YouTubers use (checked 2026-12-24)
+Three still frames from each of 72 videos (8 tutorial searches: Claude Code, AI tools, Notion,
+ChatGPT, n8n, productivity, AI agents, Gemini). Only a few put the face in its own box beside the
+content; most use a small bubble over a full screen. Behind the boxes:
+- near-black with faint dots: Jeff Su, "AI Agents, Clearly Explained"
+- dark navy with faint angular shapes: Futurepedia, "From Zero to Your First AI Agent"
+- a bright orange, pink and blue gradient: Paul J Lipsky, "Gemini Has A New AI Super App"
+- plain black, or one flat or gradient panel: Website Learners, George Vlasyev, Patrisha Dictado
 
 ## Risks
 - **Dropped frames:** a moving background is redrawn 30 times a second. Kept cheap by drawing it
