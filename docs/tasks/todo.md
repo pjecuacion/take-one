@@ -1,89 +1,83 @@
-# Take One 0.15.0 — Zoom to the cursor
+# Take One 0.16.0 — Scenes with your own keys
 
-**Status: approved 2026-12-25 ("Start building").** Branch: `change/cursor-zoom`. The 0.14 plan is in
-`archive/0.14-plan.md`.
+**Status: waiting for Prince's OK.** Asked for on 2026-12-25 ("in OBS I can assign shortcuts to scenes").
+The 0.15 plan is in `archive/0.15-plan.md`.
 
 ## Order (one version each)
-1. **0.15.0 Zoom to the cursor** (this plan)
-2. **0.16.0 Captions** (notes in `archive/0.13-plan.md`)
+1. **0.16.0 Scenes** (this plan)
+2. **0.17.0 Captions** (notes in `archive/0.13-plan.md`)
 
 ## What it is
-- **Ctrl+Alt+Z** zooms the recorded screen in on your mouse, from any app and during a take. Press it
-  again to zoom out. (The key was free on Prince's PC on 2026-12-24.)
-- **It follows you gently.** Small mouse moves do nothing. When the mouse nears the edge of the zoomed
-  part, the picture glides over, and it never shows anything past the edge of the screen.
-- **Zoom amount:** 1.5× (default), 2× or 2.5×, in the Screen panel, next to a **Zoom** button.
-- It zooms in and out in about a third of a second, like the layout switches.
-- It works in Bubble, in Side by side (only inside the screen's box) and in Screen only, in every video
-  shape. Your camera and overlays don't move.
-- Going to **Just you**, or choosing another screen, zooms back out.
+- **A scene is a saved setup with a name and a key.** Set things up how you like, press **Save as scene**,
+  and name it. Example: "Intro" is Just you with a cinematic filter; "Demo" is Side by side with Black dots.
+- **Up to 9 scenes.** New ones get **Ctrl+Alt+1** to **Ctrl+Alt+9**. The keys work from any app and during
+  a take. Clicking a scene does the same.
+- **Your own keys:** click a key, then press the one you want. This also works for the three keys we have
+  now (Ctrl+Alt+J, K and Z).
+- **A scene only changes when you say so.** If you change something after choosing a scene, a dot shows it
+  and **Update** saves it. In OBS every change is saved into the scene at once, which is easy to do by
+  accident while recording.
+- Scenes can be renamed, moved, updated and deleted (with **Undo**).
 
-**A key, not automatic:** a zoom that decides by itself often moves at the wrong moment, and it can't be
-taken out of a finished video.
+## What a scene remembers
+| Saved in the scene | Stays the same in every scene |
+|---|---|
+| Layout, camera side, what's behind, and the switch (Pop, Push…) | Camera, microphone and sound settings |
+| Bubble: shape, size, border and place | Which screen is recorded |
+| Filter, its strength, soft skin and face light | Video shape (16:9, 9:16…) |
+| Camera background (blur, picture…) | Text, pictures and other layers |
+| Zoom amount | Your LUT files and favourites |
 
-## How sharp it will be
-The video is 1920×1080. Take One now takes in the screen at 1080p at most, so any full-size zoom would
-be soft. This plan takes in up to 2560×1440.
+The right side can't change safely in the middle of a take, or would surprise you if it did. Being zoomed
+in isn't saved either: that stays on Ctrl+Alt+Z.
 
-| Recorded screen | 1.5× | 2× |
-|---|---|---|
-| Prince's main one (2560×1440), full size | a little soft | softer |
-| Prince's main one, Side by side | sharp | nearly sharp |
-| His three 1920×1080 ones, full size | soft | clearly soft |
-| His three 1920×1080 ones, Side by side | nearly sharp | soft |
+## Switching
+- A new layout moves with the scene's own switch, as now.
+- Same layout but a different filter or background: a quick fade, or nothing with **Cut**.
+- Layouts need Screen + camera at 16:9. Anywhere else, a scene changes only the look, and the panel says so.
 
-So **1.5× is the default**, and the main screen is the best one to record.
-
-## Also in this version: when the PC runs out of graphics memory
-On 2026-12-24 Windows refused new graphics work ("not enough memory") while other programs used the
-graphics card. Enhance coped, but the filter pictures stayed blank (BUG-036), and a test outside Take
-One couldn't capture the screen in 6 of 6 tries.
-- Blank filter pictures try again by themselves, with a short message if they still can't be drawn.
-- If the screen can't be captured for this reason, Take One says so plainly and offers **Try again**.
+## Rules for keys
+- A key needs Ctrl or Alt plus another key, or is F1 to F12 alone. Plain letters and numbers would stop
+  you typing in every app.
+- F8 and F9 are taken by Take One. A key can't be used twice; Take One says which scene has it.
+- Ctrl+1 is allowed, with a warning: it would stop working in your browser while Take One is open.
+- If another app has a key, Take One names it, and the button still works.
+- Keys are given back when Take One closes.
 
 ## Non-goals
-- Zooming a single window: Windows doesn't tell Take One where another app's window is. The button is
-  greyed out and says why.
-- Automatic zoom, zoom on click, click rings, a bigger mouse pointer.
-- Overlays that stick to something on the zoomed screen.
-- Adding a zoom after recording.
+- Different text or pictures per scene (a good next step once this works).
+- Different cameras or screens per scene, and scene folders per channel. Name them "PDAI intro" for now.
+- Sharing scenes between PCs, and changing scenes by themselves on a timer.
 
 ## How it's built
-- `src/main/source-list.js`: also passes on which monitor a screen is (`display_id`).
-- New `src/main/cursor-watch.js`: about 30 times a second, and only while zoomed, sends where the mouse
-  is on that monitor, as a share of its width and height. That keeps Windows' 125% and 150% sizes right.
-- `src/main/layout-hotkeys.js`: the key joins J and K, but is held whenever a whole screen is chosen.
-- New `src/renderer/scene/screen-zoom.js`: plain maths for which part of the screen to show. It reuses
-  the glide in `follow.js`.
-- `screen-painter.js` and `layout-painter.js` draw that part. The screen's box stays the same, so Pop,
-  Push and Fade keep working.
-- `screen-session.js`: the limit goes from 1920×1080 to 2560×1440.
+- New `src/shared/settings-scenes.js`: the shape of a scene, taking one from the settings, putting one
+  back, and repair of a damaged file. Old settings simply have no scenes.
+- New `src/shared/key-names.js`: which keys are allowed, and how they're written.
+- `src/main/layout-hotkeys.js`: takes any list of keys, not just the fixed ones.
+- New `src/renderer/ui/scenes-panel.js`, `src/renderer/ui/key-field.js` and
+  `src/renderer/wiring/scenes-wiring.js`.
+- `transition-clock.js`: also fades when only the look changed.
 
 ## Risks
-- **The bigger picture may cost speed** on a busy PC (BUG-035). Step 1 measures it first. If takes drop
-  under 30 fps or pauses get worse, it stays at 1080p, and Prince decides if a softer zoom is worth it.
-- **Mouse on another monitor:** the zoom stays where it was.
-- **Motion sickness:** too much following is tiring to watch, so step 2 is a clip to judge.
+- **A filter may load a moment late** on a switch. Scenes' filters are loaded beforehand; step 1 measures it.
+- **Camera background (blur) may need a moment to start.** If step 1 shows a flash of your real room, the
+  switch waits until it's ready.
+- **Pauses on a busy PC** (BUG-035): the same 0.1 s limit is tested.
 
 ## Steps
-- [x] 1. Measure 1080p against 1440p capture on the main screen: speed, pauses, memory. Only counts and
-      sizes; no picture is saved. Result: 1440p
-      drew as fast as 1080p (0.5 ms a frame), no extra pauses, about 50 MB more memory.
-- [x] 2. Build the zoom maths and send Prince a short clip on a made-up desktop. He picks the feel. Sent 2026-12-25;
-      speed and follow are easy to change later (`REST`, `FOLLOW_SEC` in `screen-zoom.js`).
-- [x] 3. Mouse position, key, button and amount.
-- [x] 4. All layouts, video shapes and switches while zoomed.
-- [x] 5. Graphics memory: BUG-036, and the screen message.
-- [x] 6. App tests, README, requirements §19, changelogs, checklist, version 0.15.0, PR, merge.
+- [ ] 1. Measure a switch that changes layout, filter and camera background at once, during a take.
+- [ ] 2. Scenes in the settings: save, apply, update, repair.
+- [ ] 3. The panel, and a picture of it for Prince to judge.
+- [ ] 4. Scene keys, then changing any key.
+- [ ] 5. Fade when only the look changes.
+- [ ] 6. App tests, README, requirements §20, changelogs, checklist, version 0.16.0, PR, merge.
 - [ ] 7. Installer: build and test. Install and release only when Prince says so.
 
 ## Tests
-- `tests/unit/screen-zoom.test.js`: stays inside the screen, small moves do nothing, no jump when the key
-  is pressed halfway, same shape as the screen.
-- `tests/unit/cursor-watch.test.js`: monitors at 100%, 125% and 150%, one left of the main one, mouse on
-  another monitor; stops when not zoomed.
-- `tests/unit/source-list.test.js`: the monitor is passed on; windows have none.
-- `tests/integration/screen-zoom.e2e.test.js`: zoom in and out during a take in Bubble, Side by side and
-  Screen only; the video shows the right part, about 30 fps, no gap over 0.1 s.
-- `tests/bugs/BUG-036-blank-look-tiles.test.js`: a picture that fails is tried again; the message shows.
-- By hand (checklist): the real mouse on two monitors, text easy to read at 1.5×, Ctrl+Alt+Z from a browser.
+- `tests/unit/settings-scenes.test.js`: save and apply give the same setup back; the right side of the
+  table never changes; damaged scenes are repaired; a deleted LUT or picture falls back safely.
+- `tests/unit/key-names.test.js`: allowed and refused keys, doubles, F8 and F9.
+- `tests/integration/scenes.e2e.test.js`: make, rename, update, delete and undo; still there after a
+  restart; switching three scenes during a take, each in the video, about 30 fps, no gap over 0.1 s;
+  a changed key works and the old one is given back.
+- By hand (checklist): switching from a browser during a real take, and a key another app has.
