@@ -4,6 +4,7 @@ import { createHistory } from '../overlays/history.js';
 import { createOverlayActions } from '../overlays/actions.js';
 import { attachEditor } from '../overlays/editor.js';
 import { createSelectionLayer } from '../overlays/selection-layer.js';
+import { createSpotDrag } from '../overlays/spot-drag.js';
 import { bubbleItem } from '../scene/bubble.js';
 import { OUTPUT_SIZES } from '../scene/camera-fit.js';
 import { canvasMeasure } from '../scene/draw-text.js';
@@ -36,7 +37,22 @@ function imageAdder(actions) {
   };
 }
 
-export function wireOverlays({ state, images, getScene }) {
+/** Drag your own picture in Side by side. cameraTrack(): the live camera, or nothing. */
+function spotDrag(state, cameraTrack) {
+  return createSpotDrag({
+    state,
+    cameraSize() {
+      const { width, height } = cameraTrack()?.getSettings() ?? {};
+      return width && height ? { w: width, h: height } : null;
+    },
+    onRefused: () => showMessage({
+      title: 'Auto-frame is placing your picture', key: 'spot-auto', timeoutMs: 10_000,
+      detail: 'To drag it yourself, switch off Auto-frame under Picture.',
+    }),
+  });
+}
+
+export function wireOverlays({ state, images, getScene, cameraTrack }) {
   let render = () => {};
   const measure = canvasMeasure(document.createElement('canvas').getContext('2d'));
   const actions = createOverlayActions({ state, history: createHistory(), measure, onSelect: () => render() });
@@ -49,7 +65,7 @@ export function wireOverlays({ state, images, getScene }) {
     const bubble = bubbleItem(s, OUTPUT_SIZES[s.format]);
     return bubble ? [bubble, ...s.overlays[s.format]] : s.overlays[s.format];
   };
-  attachEditor(editLayer, { actions, getScene, getItems });
+  attachEditor(editLayer, { actions, getScene, getItems, behind: spotDrag(state, cameraTrack) });
 
   render = () => {
     layers.render(actions.list(), actions.selectedId());

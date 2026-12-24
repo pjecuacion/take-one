@@ -1,5 +1,19 @@
 # Changelog (technical)
 
+## [0.17.0] - 2026-12-25
+
+### Files
+- New: `src/renderer/scene/side-spot.js`, `src/renderer/overlays/spot-drag.js`.
+- Changed: `settings-layout.js` (`spot`), `editor.js` (`behind`: what a drag does where nothing can be
+  clicked), `overlay-wiring.js`, `picture-panel.js`, `auto-framer.js`, `draw-scene.js`, `app.js`, `index.html`.
+- Tests: `side-spot.test.js`, `side-spot.e2e.test.js`.
+
+### API
+- Settings: new `layout.spot`, `{ x, y }` from -1 to 1, or `null` to follow the Picture sliders.
+
+### Migration
+- None: old layouts and scenes get no spot.
+
 ## [0.16.0] - 2026-12-25
 
 ### Files

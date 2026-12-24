@@ -835,3 +835,14 @@ Prince asked for OBS-style scenes with shortcuts and approved the plan the same 
 
 **Not in 0.16.0:** different layers per scene, different cameras or screens per scene, scene folders per
 channel, sharing scenes, switching by itself.
+
+## 21. Version 0.17.0 — Drag your own picture in Side by side (agreed 2026-12-25)
+Prince films off-centre, and the tall box showed the middle of the camera.
+
+- **R106** In Side by side, dragging your picture in the tall box chooses which part of the camera shows, also
+  during a take. It follows the mouse and stops at the edge of the camera picture (no black bars). Text and
+  pictures on top are dragged first. With Auto-frame on it's refused, with the reason. (`spot-drag.js`.)
+  This replaces "can't be dragged" in R83.
+- **R107** Side by side has its own spot (`layout.spot`). Until you choose one it follows the Picture sliders;
+  the sliders and **Reset picture** then move that spot while you're in Side by side. Zoom is shared.
+- **R108** Just you and Bubble never move with it, and each scene remembers its own spot.
