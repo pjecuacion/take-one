@@ -3,7 +3,7 @@
 import { BrowserWindow, desktopCapturer, ipcMain, session } from 'electron';
 import { displayMediaAnswer, toSourceList } from './source-list.js';
 
-const TEST_SOURCES = [{ id: 'test:screen', name: 'Test screen', kind: 'screen', thumbnail: '' }];
+const TEST_SOURCES = [{ id: 'test:screen', name: 'Test screen', kind: 'screen', thumbnail: '', displayId: 'test' }];
 const THUMBNAIL = { width: 320, height: 180 };
 const NO_THUMBNAIL = { width: 0, height: 0 }; // skips drawing every window
 

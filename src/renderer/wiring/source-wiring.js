@@ -16,23 +16,37 @@ async function findSource(saved) {
 /** The settings that decide which screen is open; switching between the screen modes isn't one. */
 const screenKey = (s) => (isScreenSource(s.source) ? `${s.screen.id}|${s.screen.sound}` : null);
 
-export function wireSource({ state, compositor, session }) {
+const TRY_AGAIN = 'Another program may be using too much graphics memory. Close heavy ones (games, AI picture tools), then try again.';
+
+/** onTarget({ id, kind, displayId }): the screen or window that is open now, or null. */
+export function wireSource({ state, compositor, session, onTarget }) {
   let picker = null;
   let locked = false; // a take is on (countdown, recording or saving)
   let missed = false; // a change arrived during a take: catch up afterwards
   let requests = 0;
+  let chosen = null; // what was opened last
   let pending = Promise.resolve();
 
   const choose = () => { if (!locked) picker.open(); };
   const ask = (title, detail) => showMessage({
     title, detail, tone: 'info', key: 'screen', actions: [{ label: 'Choose…', onClick: choose }],
   });
+  const failed = (title, detail) => showMessage({
+    title, detail, tone: 'error', key: 'screen', actions: [{ label: 'Try again', onClick: () => sync() }],
+  });
+  const refused = () => failed("Windows couldn't capture the screen", TRY_AGAIN);
   const screen = createScreenSession({
-    onChange: () => compositor.setScreen(screen.videoTrack()),
-    onEnded: () => {
+    onChange: () => {
+      compositor.setScreen(screen.videoTrack());
+      onTarget(screen.videoTrack() ? chosen : null);
+    },
+    onEnded: ({ atOnce }) => {
       compositor.setScreen(null);
+      onTarget(null);
+      if (atOnce && !locked) return refused();
       // during a take, the record controller stops it and says so
       if (!locked) ask('The screen or window you chose went away', 'Choose another one to record.');
+      return undefined;
     },
   });
 
@@ -45,15 +59,15 @@ export function wireSource({ state, compositor, session }) {
       screen.close();
       return ask('Choose what to record', 'Pick a whole screen or one window.');
     }
+    chosen = found;
     try {
       await screen.open(found, s.screen.sound);
-      if (mine === requests) closeMessage('screen'); // incl. an old "Choose what to record first"
+      if (mine !== requests) return undefined;
+      if (!screen.videoTrack()) refused();
+      else closeMessage('screen'); // incl. an old "Choose what to record first"
     } catch (err) {
       if (mine !== requests) return undefined;
-      showMessage({
-        title: "Couldn't start recording the screen", detail: err.message, tone: 'error', key: 'screen',
-        actions: [{ label: 'Try again', onClick: () => sync() }],
-      });
+      failed("Couldn't start recording the screen", err.message);
     }
     return undefined;
   }

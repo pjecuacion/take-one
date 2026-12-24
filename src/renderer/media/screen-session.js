@@ -1,5 +1,7 @@
 // The screen (or window) being recorded. Opened through the source the main process was told
 // about, or in tests from the second fake camera. Says when it goes away (e.g. the window closed).
+// Sharp enough to zoom in on: more than the video's 1080p, but not so much that it slows takes down.
+const BIGGEST = { width: { max: 2560 }, height: { max: 1440 } };
 const live = (track) => (track && track.readyState !== 'ended' ? track : null);
 
 async function openTestScreen(sound) {
@@ -15,11 +17,12 @@ async function openTestScreen(sound) {
 async function openRealScreen(source, sound) {
   await window.takeOne.screen.choose(source.id, sound);
   return navigator.mediaDevices.getDisplayMedia({
-    video: { frameRate: { ideal: 30, max: 30 }, width: { max: 1920 }, height: { max: 1080 } },
+    video: { frameRate: { ideal: 30, max: 30 }, ...BIGGEST },
     audio: sound,
   });
 }
 
+/** onEnded({ atOnce }): it went away; atOnce: it had already ended when Windows handed it over. */
 export function createScreenSession({ onEnded, onChange }) {
   let stream = null;
   let latest = 0; // only the newest open() may win
@@ -40,8 +43,10 @@ export function createScreenSession({ onEnded, onChange }) {
         return;
       }
       stream = s;
-      s.getVideoTracks()[0]?.addEventListener('ended', () => {
-        if (stream === s) onEnded();
+      const [track] = s.getVideoTracks();
+      const atOnce = !live(track);
+      track?.addEventListener('ended', () => {
+        if (stream === s) onEnded({ atOnce });
       });
       onChange();
     },

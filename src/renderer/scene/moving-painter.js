@@ -10,7 +10,7 @@ export function paintMoving(ctx, frames, scene, { layout, camera }, timeMs) {
     ctx.fillRect(0, 0, out.w, out.h);
     ctx.restore();
   }
-  const drawScreen = () => view.screen && layout.screen(ctx, frames.screen, view.screen, out);
+  const drawScreen = () => view.screen && layout.screen(ctx, frames.screen, view.screen, scene);
   const drawCamera = () => frames.camera && camera(ctx, frames.camera, scene, timeMs);
   const layers = view.screenOnTop ? [drawCamera, drawScreen] : [drawScreen, drawCamera];
   for (const draw of layers) draw();

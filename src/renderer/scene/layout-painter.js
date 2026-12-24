@@ -3,7 +3,7 @@
 import { createBackdrop, makeCanvas, sizedCanvas } from './backdrop.js';
 import { frameSize } from './draw-crop.js';
 import { createPhase, drawMotion, motionScale } from './motion-background.js';
-import { drawNoScreen } from './screen-painter.js';
+import { drawNoScreen, drawScreenPicture } from './screen-painter.js';
 import { fitInside, SIDE_RADIUS, sideBoxes } from './side-by-side.js';
 
 const PANEL = '#0f1115';
@@ -26,7 +26,7 @@ export function createLayoutPainter({ images }) {
   }
 
   /** box: { x, y, w, h, r (round corner), alpha }. */
-  function screen(ctx, frame, box, out) {
+  function screen(ctx, frame, box, { out, zoom }) {
     ctx.save();
     ctx.globalAlpha = box.alpha;
     ctx.beginPath();
@@ -34,8 +34,7 @@ export function createLayoutPainter({ images }) {
     ctx.clip();
     ctx.fillStyle = PANEL;
     ctx.fillRect(box.x, box.y, box.w, box.h);
-    ctx.imageSmoothingQuality = 'high';
-    if (frame) ctx.drawImage(frame, box.x, box.y, box.w, box.h);
+    if (frame) drawScreenPicture(ctx, frame, box, zoom);
     else drawNoScreen(ctx, box, out);
     ctx.restore();
   }
@@ -44,7 +43,7 @@ export function createLayoutPainter({ images }) {
     behind(ctx, scene, timeMs);
     const area = sideBoxes(scene.out, scene.layout.cameraSide).screen;
     const box = fitInside(frame ? frameSize(frame) : { w: 16, h: 9 }, area);
-    screen(ctx, frame, { ...box, r: SIDE_RADIUS, alpha: 1 }, scene.out);
+    screen(ctx, frame, { ...box, r: SIDE_RADIUS, alpha: 1 }, scene);
   }
 
   return { behind, screen, sideBySide };

@@ -37,7 +37,11 @@ export function wireCameraLook({ state, compositor, tracker }) {
   const stage = createCameraLookStage();
   const ask = createLookJobs();
   const luts = createLutSource({ readLut: (id) => window.takeOne.luts.read(id), bakeLook: (look) => ask('bake', { look }) });
-  const thumbs = createLookThumbs({ ask, loadLut: luts.load });
+  const thumbs = createLookThumbs({
+    ask,
+    loadLut: luts.load,
+    onTrouble: (on) => { document.querySelector('#look-tiles-trouble').hidden = !on; },
+  });
   const panel = mountCameraLookPanel(state, { ...lutActions(state), thumbs });
   let face = null;
   let forcedFace = null; // tests only

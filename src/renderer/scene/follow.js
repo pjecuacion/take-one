@@ -17,7 +17,7 @@ export const startFollow = () => ({ pan: { panX: 0, panY: 0 }, vel: { panX: 0, p
 const ease = (from, to, dtSec) => from + (to - from) * (1 - 0.5 ** (dtSec / STEADY_SEC));
 
 /** One step of a critically damped spring (as in Unity's SmoothDamp): no jolt, no overshoot. */
-function spring(x, v, target, smoothSec, dtSec) {
+export function spring(x, v, target, smoothSec, dtSec) {
   const omega = 2 / smoothSec;
   const k = omega * dtSec;
   const decay = 1 / (1 + k + 0.48 * k * k + 0.235 * k * k * k);

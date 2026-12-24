@@ -19,14 +19,14 @@ const withSource = (source, shape = 'full') => ({ ...base, source, bubble: { ...
 describe('settings', () => {
   it('defaults', () => {
     expect(base.source).toBe('camera');
-    expect(base.screen).toEqual({ id: null, name: null, sound: true, fill: '#0f1115' });
+    expect(base.screen).toEqual({ id: null, name: null, sound: true, fill: '#0f1115', zoom: 1.5 });
     expect(base.screenBubblePlace.landscape).toEqual({ cx: 0.86, cy: 0.78, size: 0.3 });
     expect(base.screenBubblePlace.portrait).toEqual({ cx: 0.5, cy: 0.8, size: 0.45 });
   });
   it('repairs bad values', () => {
     const s = normalizeSettings({ source: 'tv', screen: { sound: 'yes', fill: 'red', id: 5 } }, 'x');
     expect(s.source).toBe('camera');
-    expect(s.screen).toEqual({ id: null, name: null, sound: true, fill: '#0f1115' });
+    expect(s.screen).toEqual({ id: null, name: null, sound: true, fill: '#0f1115', zoom: 1.5 });
   });
 });
 

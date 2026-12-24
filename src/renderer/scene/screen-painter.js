@@ -1,5 +1,6 @@
 // The recorded screen: fitted inside the frame (never cropped), with a gap colour around it.
 import { frameSize } from './draw-crop.js';
+import { screenPart } from './screen-zoom.js';
 
 const UPPER = new Set(['portrait', 'feed']); // tall frames: screen up top, room for the face below
 
@@ -21,6 +22,13 @@ export function drawNoScreen(ctx, box, out) {
   ctx.fillText('Choose a screen or window to record', box.x + box.w / 2, box.y + box.h / 2);
 }
 
+/** The screen picture, or the zoomed part of it, in a box. zoom: see screen-zoom.js; null is all of it. */
+export function drawScreenPicture(ctx, frame, box, zoom) {
+  const { sx, sy, sw, sh } = screenPart(frameSize(frame), zoom);
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(frame, sx, sy, sw, sh, box.x, box.y, box.w, box.h);
+}
+
 export function paintScreen(ctx, frame, scene) {
   const { out } = scene;
   ctx.fillStyle = scene.screenFill;
@@ -29,7 +37,5 @@ export function paintScreen(ctx, frame, scene) {
     drawNoScreen(ctx, { x: 0, y: 0, w: out.w, h: out.h }, out);
     return;
   }
-  const r = screenRect(frameSize(frame), out, scene.format);
-  ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(frame, r.x, r.y, r.w, r.h);
+  drawScreenPicture(ctx, frame, screenRect(frameSize(frame), out, scene.format), scene.zoom);
 }

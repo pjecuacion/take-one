@@ -8,12 +8,16 @@ let still = null; // RGBA pixels of the camera
 
 const jobs = {
   bake: ({ look }) => bakeLook(look),
-  still({ bitmap, w, h, mirror }) {
-    const ctx = new OffscreenCanvas(w, h).getContext('2d');
+  /** Drawn without the graphics card, which can be out of memory (BUG-036). */
+  still({ frame, crop, w, h, mirror }) {
+    const ctx = new OffscreenCanvas(w, h).getContext('2d', { willReadFrequently: true });
+    ctx.imageSmoothingQuality = 'high';
     if (mirror) ctx.setTransform(-1, 0, 0, 1, w, 0);
-    ctx.drawImage(bitmap, 0, 0, w, h);
-    bitmap.close();
-    still = ctx.getImageData(0, 0, w, h).data;
+    ctx.drawImage(frame, crop.sx, crop.sy, crop.sw, crop.sh, 0, 0, w, h);
+    frame.close();
+    const { data } = ctx.getImageData(0, 0, w, h);
+    if (data[3] === 0) throw new Error('the camera picture came out empty');
+    still = data;
   },
   tile({ look, lut }) {
     const colour = lut ? (c) => sampleLut(lut, c) : builtinLook(look)?.recipe ?? ((c) => c);
