@@ -15,7 +15,7 @@ export const lutIdOf = (filter) => (typeof filter === 'string' && filter.startsW
 export const lutFilter = (id) => `lut:${id}`;
 
 export function defaultCameraLook() {
-  return { softSkin: 'off', faceLight: 0, filter: 'none', filterStrength: 1, luts: [] };
+  return { softSkin: 'off', faceLight: 0, filter: 'none', filterStrength: 1, luts: [], favourites: [] };
 }
 
 /** Your own LUT files: valid ids only, no repeats, a readable name, at most MAX_LUTS. */
@@ -33,10 +33,14 @@ export function normalizeLuts(v) {
   return out;
 }
 
-function normalizeFilter(filter, luts) {
-  if (BUILTIN_LOOK_IDS.includes(filter)) return filter;
+function filterExists(filter, luts) {
   const id = lutIdOf(filter);
-  return id && luts.some((l) => l.id === id) ? filter : 'none';
+  return BUILTIN_LOOK_IDS.includes(filter) || Boolean(id && luts.some((l) => l.id === id));
+}
+
+/** Starred filters: only ones that exist, no repeats, in the order they were starred. */
+export function normalizeFavourites(v, luts) {
+  return Array.isArray(v) ? [...new Set(v)].filter((f) => filterExists(f, luts)) : [];
 }
 
 export function normalizeCameraLook(v) {
@@ -46,9 +50,10 @@ export function normalizeCameraLook(v) {
   return {
     softSkin: SOFT_SKIN_LEVELS.includes(c.softSkin) ? c.softSkin : d.softSkin,
     faceLight: clamp(c.faceLight, 0, 1, d.faceLight),
-    filter: normalizeFilter(c.filter, luts),
+    filter: filterExists(c.filter, luts) ? c.filter : 'none',
     filterStrength: clamp(c.filterStrength, 0, 1, d.filterStrength),
     luts,
+    favourites: normalizeFavourites(c.favourites, luts),
   };
 }
 

@@ -2,7 +2,7 @@
  * Purpose: the camera look works in the real app, in the preview and in the video (R77–R80).
  * Expected: the graphics-card stage starts with no problem; a black-and-white filter makes the
  *   preview grey and the recorded take grey; an added all-red .cube LUT turns the preview red,
- *   shows under "My LUT files", survives a restart, and Remove takes it away. On a still, grainy
+ *   shows under "My LUTs", survives a restart, and Remove takes it away. On a still, grainy
  *   skin-coloured picture (with a face given by the test): soft skin makes the face area much less
  *   grainy and face light makes it brighter, both leaving the corners alone; frames keep flowing.
  * Related bug/lesson: none.
@@ -16,7 +16,7 @@ import ffmpegPath from 'ffmpeg-static';
 import { test, expect } from '@playwright/test';
 import { closeApp, launchApp, makeTempDir } from './helpers/launch.js';
 import { near, readPixel } from './helpers/frames.js';
-import { recordFor } from './helpers/ui.js';
+import { pickLook, recordFor } from './helpers/ui.js';
 
 const RED_CUBE = `TITLE "All red"\nLUT_3D_SIZE 2\n${'1 0 0\n'.repeat(8)}`;
 
@@ -33,8 +33,8 @@ const noProblem = (page) => page.evaluate(() => window.__takeOneTest.cameraLookP
 
 test('a black-and-white filter makes the preview and the take grey', async () => {
   const { app, page } = await launchApp({ seedSettings: { countdown: false } });
-  expect(greyish(await average(page, WHOLE))).toBe(false); // the fake camera has colour
-  await page.selectOption('#colour-filter', 'mono-film');
+  await expect.poll(async () => greyish(await average(page, WHOLE))).toBe(false); // the fake camera has colour
+  await pickLook(page, 'mono', 'mono-film');
   await expect.poll(async () => greyish(await average(page, WHOLE))).toBe(true);
   expect(await noProblem(page)).toBeNull();
   await expect(page.locator('#filter-strength-row')).toBeVisible();
@@ -53,15 +53,17 @@ test('your own LUT file: add it, it stays after a restart, remove it', async () 
   try {
     const first = await launchApp();
     await first.page.click('#lut-add');
-    await expect(first.page.locator('#colour-filter optgroup[label="My LUT files"] option')).toHaveText('All red');
+    await expect(first.page.locator('#colour-filter')).toHaveText('All red');
     await expect.poll(async () => near(await average(first.page, WHOLE), [255, 0, 0], 10)).toBe(true);
     await closeApp(first.app);
 
     const again = await launchApp({ dataDir: first.dataDir });
     await expect.poll(async () => near(await average(again.page, WHOLE), [255, 0, 0], 10)).toBe(true);
+    await again.page.click('#colour-filter');
+    await expect(again.page.locator('.look-tile.active')).toHaveText(/All red/); // it opens at My LUTs
     await again.page.click('#lut-remove');
-    await expect(again.page.locator('#colour-filter')).toHaveValue('none');
-    await expect(again.page.locator('#colour-filter optgroup[label="My LUT files"]')).toHaveCount(0);
+    await expect(again.page.locator('#colour-filter')).toHaveText('No filter');
+    await expect(again.page.locator('[data-group="mine"]')).toHaveCount(0);
     await expect.poll(async () => near(await average(again.page, WHOLE), [255, 0, 0], 10)).toBe(false);
     await closeApp(again.app);
   } finally {

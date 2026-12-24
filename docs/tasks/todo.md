@@ -1,6 +1,6 @@
 # Take One 0.14.0 — Many more colour filters
 
-**Status: waiting for Prince's OK.** Branch `change/more-filters`. The 0.13 plan is in `archive/0.13-plan.md`.
+**Status: approved 2026-12-24 ("Start the filters"), then: install it here and release the installer. Built; Prince has the sheet of all 62 looks.** Branch `change/more-filters`. The 0.13 plan is in `archive/0.13-plan.md`.
 
 On 2026-12-24 Prince asked for a lot more filters, most of all cinematic ones, in more groups, like
 CapCut has.
@@ -38,7 +38,7 @@ of CapCut's files.
 - `builtin-looks.js` is split into one small file per group; ids of the 14 old looks don't change.
 - `colour-ops.js`: new colour steps only if a look needs them.
 - A new `ui/look-tiles.js` for the small pictures, drawn from one still frame and only for the open
-  group, so the preview and takes stay at 30 fps.
+  group, in a background worker (`look-worker.js`), so the preview and takes stay at 30 fps.
 
 ## Risks
 - **Looks that are too alike:** a test compares every pair, and near-twins are changed or dropped.
@@ -46,12 +46,13 @@ of CapCut's files.
   skin on purpose; Portrait ones may not.
 
 ## Steps
-- [ ] 1. Make the looks. Show Prince a sheet of all of them on their own picture; drop or change any.
-- [ ] 2. Tiles, groups and favourites.
-- [ ] 3. App tests: every look works in the preview and a take; no gap over 0.1 s with tiles open.
-- [ ] 4. README, requirements §18, changelogs, checklist, version 0.14.0, PR, merge.
+- [x] 1. Make the looks. Show Prince a sheet of all of them on their own picture; drop or change any.
+- [x] 2. Tiles, groups and favourites.
+- [x] 3. App tests: every look works in the preview and a take; no gap over 0.1 s with tiles open.
+- [x] 4. README, requirements §18, changelogs, checklist, version 0.14.0, PR, merge.
+- [ ] 5. Installer: build, test, install on Prince's PC, release v0.14.0.
 
 ## Tests
-- `tests/unit/luts.test.js`: every look stays inside the colour range, no banding, no two too alike.
+- `tests/unit/builtin-looks.test.js`: every look stays inside the colour range, no banding, no two too alike.
 - `tests/unit/filter-options.test.js`: groups, order, favourites, old settings still load.
 - `tests/integration/look-tiles.e2e.test.js`: pick a tile, star it, restart, record.

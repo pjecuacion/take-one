@@ -1,8 +1,10 @@
 // Connects the camera look (soft skin, face light, colour filter) to the UI, the face finder and
 // the camera painter. The face finder is shared with auto-frame.
 import { easeFace } from '../../shared/camera-look-params.js';
-import { cameraLookNeedsFace, lutFilter, normalizeLuts } from '../../shared/settings-camera-look.js';
+import { cameraLookNeedsFace, lutFilter, normalizeFavourites, normalizeLuts } from '../../shared/settings-camera-look.js';
 import { createCameraLookStage } from '../look-gl/camera-look-stage.js';
+import { createLookJobs } from '../look-gl/look-jobs.js';
+import { createLookThumbs } from '../look-gl/look-thumbs.js';
 import { createLutSource } from '../look-gl/lut-source.js';
 import { mountCameraLookPanel } from '../ui/camera-look-panel.js';
 import { showMessage } from '../ui/messages.js';
@@ -23,15 +25,20 @@ function lutActions(state) {
       }
     },
     removeLut(id) {
-      setLook((c) => ({ luts: c.luts.filter((l) => l.id !== id), filter: 'none' }));
+      setLook((c) => {
+        const luts = c.luts.filter((l) => l.id !== id);
+        return { luts, filter: 'none', favourites: normalizeFavourites(c.favourites, luts) };
+      });
     },
   };
 }
 
 export function wireCameraLook({ state, compositor, tracker }) {
   const stage = createCameraLookStage();
-  const luts = createLutSource({ readLut: (id) => window.takeOne.luts.read(id) });
-  const panel = mountCameraLookPanel(state, lutActions(state));
+  const ask = createLookJobs();
+  const luts = createLutSource({ readLut: (id) => window.takeOne.luts.read(id), bakeLook: (look) => ask('bake', { look }) });
+  const thumbs = createLookThumbs({ ask, loadLut: luts.load });
+  const panel = mountCameraLookPanel(state, { ...lutActions(state), thumbs });
   let face = null;
   let forcedFace = null; // tests only
   let shownFilter = null;
@@ -53,6 +60,7 @@ export function wireCameraLook({ state, compositor, tracker }) {
 
   compositor.onCameraFrame((frame) => {
     const s = state.get();
+    thumbs.offer(frame, s.mirror);
     if (!cameraLookNeedsFace(s.cameraLook)) return;
     if (!s.autoFrame) tracker.offer(frame); // with auto-frame on, it already offers every frame
     face = easeFace(face, forcedFace ?? tracker.face());

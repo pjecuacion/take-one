@@ -16,7 +16,7 @@ const ID = 'abcdef012345';
 
 describe('camera look settings', () => {
   it('starts with everything off', () => {
-    expect(defaultCameraLook()).toEqual({ softSkin: 'off', faceLight: 0, filter: 'none', filterStrength: 1, luts: [] });
+    expect(defaultCameraLook()).toEqual({ softSkin: 'off', faceLight: 0, filter: 'none', filterStrength: 1, luts: [], favourites: [] });
     expect(defaultSettings('C:/v').cameraLook).toEqual(defaultCameraLook());
     expect(cameraLookActive(defaultCameraLook())).toBe(false);
   });
@@ -26,8 +26,8 @@ describe('camera look settings', () => {
   });
 
   it('repairs bad values', () => {
-    const look = normalizeCameraLook({ softSkin: 'max', faceLight: 3, filter: 'sepia', filterStrength: -1, luts: 'x' });
-    expect(look).toEqual({ softSkin: 'off', faceLight: 1, filter: 'none', filterStrength: 0, luts: [] });
+    const look = normalizeCameraLook({ softSkin: 'max', faceLight: 3, filter: 'no-such-look', filterStrength: -1, luts: 'x', favourites: 'x' });
+    expect(look).toEqual({ softSkin: 'off', faceLight: 1, filter: 'none', filterStrength: 0, luts: [], favourites: [] });
   });
 
   it('keeps a built-in filter and a LUT filter whose file is in the list', () => {
@@ -37,6 +37,13 @@ describe('camera look settings', () => {
     expect(normalizeCameraLook({ filter: lutFilter(ID), luts: [] }).filter).toBe('none');
     expect(lutIdOf(`lut:${ID}`)).toBe(ID);
     expect(lutIdOf('warm-film')).toBeNull();
+  });
+
+  it('favourites: only filters that exist, no repeats, in order (R92)', () => {
+    const luts = [{ id: ID, name: 'Mine' }];
+    const favourites = ['noir', lutFilter(ID), 'gone', 'noir', 7, 'cosy'];
+    expect(normalizeCameraLook({ luts, favourites }).favourites).toEqual(['noir', lutFilter(ID), 'cosy']);
+    expect(normalizeCameraLook({ favourites }).favourites).toEqual(['noir', 'cosy']);
   });
 
   it('LUT lists: valid unique ids, a name, at most 40', () => {
