@@ -173,3 +173,13 @@
 - Test: the packaged real-model test (`tests/integration/packaged.e2e.test.js`, "the packaged app
   runs the real AI voice model") caught it before release; it must pass on the exact build that
   ships.
+
+## LESSON-014 — a filtered test run must still stop the commit (2026-12-24)
+- **What went wrong:** `playwright test | grep ... && git commit` committed after a test had failed, and
+  the pull request said all 8 tests passed when it was 7.
+- **Why:** `&&` looks at `grep`, which "succeeds" when it finds the word "failed". The pull request
+  text was also written before the result was known.
+- **Rule:** use `set -o pipefail`, or run the tests, read the result, and only then commit. Write test
+  counts after the run.
+- **Right way:** `set -o pipefail; npx playwright test x | grep ... && git commit ...`
+- No test: process rule.
