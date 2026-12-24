@@ -25,15 +25,20 @@ Free and open source (MIT). Website: https://takeone.princeapps.app
     still work. In 9:16 the screen sits at the top so your face fits below.
   - Take One hides its own windows from the recording, so the teleprompter can sit over the screen.
   - Screen recordings are 1080p and a steady 30 fps.
+- **Scenes:** set up your layout, background, bubble, filter and camera blur, then press **Save as scene**.
+  Switch between up to 9 scenes with **Ctrl+Alt+1** to **9** from any app, even while recording, or click one.
+  - A dot means things have changed since you saved the scene. Press **Update** to keep the change.
+  - Your camera, mic, recorded screen, video shape, text and pictures stay the same in every scene.
+- **Your own keys:** click any key in Take One, then press the one you want. Backspace means no key.
 - **Side by side** (Screen + camera, 16:9): your screen on one side, you in a tall 9:16 box on the
   other, with something behind both. Pick it under **Layout**.
   - **Behind:** a moving background (Black dots, Soft glow, Waves, Floating lights or Ribbons) in any
     colour and speed, your own picture, or a plain colour. **Swap sides** puts you on the left.
-  - **Ctrl+Alt+K** switches between side by side and the full-size screen with your bubble, from any
-    app and while you record. Use it when small text needs the whole picture.
 - **Just you** (Screen + camera, 16:9): your camera fills the picture while the screen stays ready
-  behind it. **Ctrl+Alt+J** goes there and back to the layout you had, from any app and while you
-  record.
+  behind it.
+- **Layout keys** (Screen + camera, 16:9): **Ctrl+1** is Just you, **Ctrl+2** is Side by side and **Ctrl+3**
+  is Bubble. **Ctrl+Alt+K** goes to the next one. They work from any app, also while you record. In your
+  browser, Ctrl+1 to 3 normally change tabs; while Take One uses them, they don't.
 - **Zoom to the mouse** (when you record a whole screen): press **Ctrl+Alt+Z** in any app, even while you
   record, to zoom the screen in on your mouse. It follows you gently. Press it again to zoom out. Choose
   1.5× (the sharpest), 2× or 2.5× under **Record**. It can't zoom a single window.
@@ -158,12 +163,10 @@ node scripts/make-icon.js   # redraw build/icon.png
   unplugged). Your take is saved; choose what to record again.
 - **The window I'm recording froze or went black in the video:** it was probably minimised.
   Windows can't capture a minimised window, so keep it open, or record the whole screen instead.
-- **"Ctrl+Alt+Z is used by another app":** use **Zoom in** under **Record**, or close the app that uses
-  the key.
+- **"Ctrl+Alt+Z (or another key) is used by another app":** click the key in Take One and choose another
+  one, or use the buttons.
 - **"Windows couldn't capture the screen":** another program is probably using too much graphics memory.
   Close heavy ones (games, AI picture tools), then press **Try again**.
-- **"Ctrl+Alt+J (or K) is used by another app":** use the buttons under **Layout**, or close the app
-  that has the key.
 - **A window shows up black:** some apps (often video players) block capture. Record the whole
   screen instead.
 

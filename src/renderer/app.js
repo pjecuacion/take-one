@@ -18,11 +18,13 @@ import { showMessage } from './ui/messages.js';
 import { offerRecovery } from './recording/recovery-prompt.js';
 import { wireAutoFrame } from './wiring/autoframe-wiring.js';
 import { wireCameraLook } from './wiring/camera-look-wiring.js';
+import { wireKeys } from './wiring/keys-wiring.js';
 import { wireLayout } from './wiring/layout-wiring.js';
 import { wireLook } from './wiring/look-wiring.js';
 import { wireMedia } from './wiring/media-wiring.js';
 import { wireOverlays } from './wiring/overlay-wiring.js';
 import { wireRecording } from './wiring/recording-wiring.js';
+import { wireScenes } from './wiring/scenes-wiring.js';
 import { wireSource } from './wiring/source-wiring.js';
 import { wireZoom } from './wiring/zoom-wiring.js';
 
@@ -61,19 +63,22 @@ function liveTracks({ state, media, source }) {
 async function boot() {
   const info = await api.getInfo();
   $('#app-version').textContent = info.version;
+  document.title = `Take One ${info.version}`; // the title bar: always in sight, never in a video (R104)
   const state = createState(await api.settings.load(), (s) => api.settings.save(s));
 
   let overlays = null;
   let framer = null;
   let look = null;
   let cameraLook = null;
+  let scenes = null;
+  const keys = wireKeys({ state }); // first, see there
   const picturePanel = mountPicturePanel(state);
   const images = createImageCache(() => overlays?.render());
   const getScene = () => {
     const s = state.get();
-    return sceneFromSettings(s, framer ? framer.framing(s) : s.framing);
+    return { ...sceneFromSettings(s, framer ? framer.framing(s) : s.framing), switches: scenes?.switches() };
   };
-  const zoom = wireZoom({ state });
+  const zoom = wireZoom({ state, keys });
   const painters = {
     zoom: zoom.view,
     camera: createCameraPainter({
@@ -90,7 +95,8 @@ async function boot() {
   framer = autoFrame.framer;
   cameraLook = wireCameraLook({ state, compositor, tracker: autoFrame.tracker });
   look = wireLook({ state, compositor });
-  wireLayout({ state });
+  wireLayout({ state, keys });
+  scenes = wireScenes({ state, keys, look, cameraLooks: cameraLook, images });
   overlays = wireOverlays({ state, images, getScene });
   const media = wireMedia({ state, compositor });
   const source = wireSource({ state, compositor, session: media.session, onTarget: zoom.setTarget });

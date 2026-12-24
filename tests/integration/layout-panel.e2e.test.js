@@ -1,5 +1,5 @@
 /*
- * Purpose: the Layout controls and the Ctrl+Alt+J / Ctrl+Alt+K keys in the real app (R82-R89).
+ * Purpose: the Layout controls and the layout keys in the real app (R82-R89, R105).
  * Expected: the panel shows only in Screen + camera; each control changes the setting and only
  *   useful rows show; settings survive a restart; the layout can change mid-take without a freeze
  *   and every layout is in the video, with the moments in between for an
@@ -11,6 +11,7 @@ import { test, expect } from '@playwright/test';
 import { near, readPixel, readPixelTrack } from './helpers/frames.js';
 import { closeApp, launchApp } from './helpers/launch.js';
 import { largestFrameGap } from './helpers/probe.js';
+import { isHeld, shown, TEST_KEYS } from './helpers/test-keys.js';
 import { startTake, waitForSaved } from './helpers/ui.js';
 
 const BLUE = [32, 64, 160];
@@ -18,9 +19,10 @@ const seed = (more = {}) => ({
   countdown: false, source: 'screen+camera', screen: { id: 'test:screen', name: 'Test screen' }, ...more,
 });
 const layout = (page) => page.evaluate(() => window.__takeOneTest.getState().layout);
-const keyHeld = (app) => app.evaluate(({ globalShortcut }) => ['J', 'K'].every((k) => globalShortcut.isRegistered(`Control+Alt+${k}`)));
-// What the main process sends when Ctrl+Alt+J (just-you) or Ctrl+Alt+K (side-bubble) is pressed.
-const pressKey = (app, action = 'side-bubble') => app.evaluate(({ BrowserWindow }, a) => BrowserWindow.getAllWindows()[0].webContents.send('layout:key', a), action);
+const { zoom: _zoom, ...LAYOUT_KEYS } = TEST_KEYS;
+const keyHeld = async (app) => (await Promise.all(Object.values(LAYOUT_KEYS).map((k) => isHeld(app, k)))).every(Boolean);
+// What the main process sends when a layout key is pressed (the real keys: settings-scenes.test.js).
+const pressKey = (app, action = 'layout-next') => app.evaluate(({ BrowserWindow }, a) => BrowserWindow.getAllWindows()[0].webContents.send('keys:press', a), action);
 
 test('the controls change the layout, and it is still there after a restart', async () => {
   const { app, page, dataDir, outputDir } = await launchApp({ seedSettings: seed() });
@@ -84,22 +86,24 @@ test('switching during a take: both layouts are in the video, with no freeze', a
   await closeApp(app);
 });
 
-test('Ctrl+Alt+J shows just you, and goes back to the layout you had', async () => {
+test('each layout has its key, and one key goes round', async () => {
   const { app, page } = await launchApp({ seedSettings: seed() });
   const mode = async () => (await layout(page)).mode;
-  await pressKey(app, 'just-you');
+  await expect.poll(() => keyHeld(app)).toBe(true);
+  await pressKey(app, 'layout-camera');
   await expect.poll(mode).toBe('camera');
   await expect(page.locator('#layout-camera')).toHaveClass(/active/);
   for (const row of ['#screen-fill-row', '#bubble-shape-row', '#bubble-shape-hint', '#layout-options']) {
     await expect(page.locator(row)).toBeHidden();
   }
-  await pressKey(app, 'just-you');
+  await pressKey(app, 'layout-bubble');
   await expect.poll(mode).toBe('bubble');
-  await page.click('#layout-side');
-  await pressKey(app, 'just-you');
-  await expect.poll(mode).toBe('camera');
-  await pressKey(app, 'just-you');
+  await pressKey(app, 'layout-side');
   await expect.poll(mode).toBe('side');
+  for (const next of ['bubble', 'camera', 'side']) {
+    await pressKey(app, 'layout-next');
+    await expect.poll(mode).toBe(next);
+  }
   await closeApp(app);
 });
 
@@ -118,7 +122,7 @@ for (const [transition, moves] of [['pop', true], ['push', true], ['cut', false]
     await page.waitForFunction(() => Boolean(window.__takeOneTest.screenTrack()), null, { timeout: 15_000 });
     await startTake(page);
     await page.waitForTimeout(1500);
-    await pressKey(app, 'just-you');
+    await pressKey(app, 'layout-side');
     await page.waitForTimeout(2000);
     await page.keyboard.press('F9');
     const { file } = await waitForSaved(page);
@@ -135,10 +139,11 @@ for (const [transition, moves] of [['pop', true], ['push', true], ['cut', false]
 test('a key another app already has: Take One says so, and the buttons still work', async () => {
   const { app, page } = await launchApp({ seedSettings: { countdown: false } });
   // Stands in for another app: the key is taken before Take One asks for it.
-  await app.evaluate(({ globalShortcut }) => globalShortcut.register('Control+Alt+K', () => {}));
+  const key = TEST_KEYS['layout-next'];
+  await app.evaluate(({ globalShortcut }, k) => globalShortcut.register(k, () => {}), key);
   await page.click('#source-screen-camera');
   await page.locator('.source-card[data-id="test:screen"]').click();
-  await expect(page.locator('.message', { hasText: 'Ctrl+Alt+K is used by another app' })).toBeVisible();
+  await expect(page.locator('.message', { hasText: `${shown(key)} is used by another app` })).toBeVisible();
   await page.click('#layout-side');
   expect((await layout(page)).mode).toBe('side');
   await closeApp(app);

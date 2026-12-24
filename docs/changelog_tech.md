@@ -1,5 +1,26 @@
 # Changelog (technical)
 
+## [0.16.0] - 2026-12-25
+
+### Files
+- New: `src/shared/settings-scenes.js`, `src/shared/key-names.js`, `src/renderer/ui/scenes-panel.js`,
+  `src/renderer/ui/key-field.js`, `src/renderer/scene/warm-draw.js`, `src/renderer/wiring/scenes-wiring.js`, `src/renderer/wiring/keys-wiring.js`.
+- `src/main/layout-hotkeys.js` is now `src/main/hotkeys.js` and holds any list of keys.
+- Changed: `transition-clock.js` (fades on a scene switch), `look-wiring.js` (`prepare`, `release`,
+  `warmUp`), `camera-look-wiring.js` and `camera-look-stage.js` (`warmUp`), `segmenter.js` (`preload`,
+  `failed`), `app.js` (version in the title), `layout-wiring.js`, `zoom-wiring.js`, `settings-schema.js`, `main.js`, `preload.cjs`.
+- Tests: `settings-scenes`, `key-names`, `hotkeys`, `look-wiring`, `transition`, `scenes.e2e`.
+
+### API
+- `window.takeOne.keys`: `hold([{ key, action }])` and `onPress`. They replace `layout.holdKeys`,
+  `layout.onKey`, `zoom.holdKey` and `zoom.onKey`.
+- Key actions: `layout-camera`, `layout-side`, `layout-bubble`, `layout-next` and `zoom` (`just-you` and
+  `side-bubble` are gone).
+- Settings: new `scenes`, `activeScene` and `keys`.
+
+### Migration
+- None: old settings get no scenes and the usual keys.
+
 ## [0.15.0] - 2026-12-25
 
 ### Files

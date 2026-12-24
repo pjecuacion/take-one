@@ -21,6 +21,8 @@ function setupGl(canvas) {
   return { gl, blur, final, source: makeTexture(gl), passA: makeTarget(gl), passB: makeTarget(gl), lut: makeLutTexture(gl) };
 }
 
+const WARM_LOOK = { softSkin: 'light', faceLight: 0.2, filter: 'none', filterStrength: 0 }; // uses every part
+
 export function createCameraLookStage({ canvas = document.createElement('canvas') } = {}) {
   let g = null;
   let broken = null;
@@ -88,6 +90,29 @@ export function createCameraLookStage({ canvas = document.createElement('canvas'
     draw(final, null, w, h, true);
   }
 
+  /** The camera frame with the look applied (a canvas), or the frame itself when there's nothing to do. */
+  function apply(frame, look, face) {
+    if (broken || !frame) return frame;
+    const { w, h } = frameSize(frame);
+    const u = lookUniforms(look, face, { w, h });
+    if (!u.smooth && !u.lift && !(lut && u.lutMix)) return frame;
+    try {
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      const { gl } = g;
+      bind(0, gl.TEXTURE_2D, g.source);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, frame);
+      if (u.smooth) blurPasses(u, w, h);
+      finalPass(u, w, h);
+      return canvas;
+    } catch (err) {
+      broken = err;
+      return frame;
+    }
+  }
+
   return {
     /** Why the camera look can't run on this PC, or null when it can. */
     problem: () => broken,
@@ -98,27 +123,8 @@ export function createCameraLookStage({ canvas = document.createElement('canvas'
       g.lut.load(next.size, next.data);
       lut = { size: next.size, domainMin: next.domainMin ?? [0, 0, 0], domainMax: next.domainMax ?? [1, 1, 1] };
     },
-    /** The camera frame with the look applied (a canvas), or the frame itself when there's nothing to do. */
-    apply(frame, look, face) {
-      if (broken || !frame) return frame;
-      const { w, h } = frameSize(frame);
-      const u = lookUniforms(look, face, { w, h });
-      if (!u.smooth && !u.lift && !(lut && u.lutMix)) return frame;
-      try {
-        if (canvas.width !== w || canvas.height !== h) {
-          canvas.width = w;
-          canvas.height = h;
-        }
-        const { gl } = g;
-        bind(0, gl.TEXTURE_2D, g.source);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, frame);
-        if (u.smooth) blurPasses(u, w, h);
-        finalPass(u, w, h);
-        return canvas;
-      } catch (err) {
-        broken = err;
-        return frame;
-      }
-    },
+    apply,
+    /** The first frame is slow: do it with one nobody sees. */
+    warmUp: (frame) => { apply(frame, WARM_LOOK, null); },
   };
 }

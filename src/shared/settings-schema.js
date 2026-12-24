@@ -7,6 +7,7 @@ import {
 } from './settings-source.js';
 import { defaultCameraLook, normalizeCameraLook } from './settings-camera-look.js';
 import { defaultLayout, normalizeLayout } from './settings-layout.js';
+import { DEFAULT_KEYS, normalizeKeys, normalizeScenes } from './settings-scenes.js';
 
 export const SETTINGS_VERSION = 1;
 export const FORMATS = ['landscape', 'portrait', 'square', 'feed'];
@@ -39,6 +40,9 @@ export function defaultSettings(outputFolder) {
     screen: defaultScreen(),
     screenBubblePlace: perFormat((f) => ({ ...SCREEN_BUBBLE_PLACES[f] })),
     layout: defaultLayout(), // bubble, or side by side with a background (R82)
+    scenes: [], // saved setups: { id, name, key, setup } (R99)
+    activeScene: null, // the id of the scene chosen last
+    keys: { ...DEFAULT_KEYS }, // the other keys that work from any app (R103)
   };
 }
 
@@ -68,6 +72,9 @@ export function normalizeSettings(raw, outputFolder) {
   const overlays = objectOr(raw.overlays);
   const places = objectOr(raw.bubblePlace);
   const screenPlaces = objectOr(raw.screenBubblePlace);
+  const cameraLook = normalizeCameraLook(raw.cameraLook);
+  const keys = normalizeKeys(raw.keys);
+  const scenes = normalizeScenes(raw.scenes, { keys, luts: cameraLook.luts });
   return {
     ...d,
     source: normalizeSource(raw.source),
@@ -86,10 +93,13 @@ export function normalizeSettings(raw, outputFolder) {
     overlays: perFormat((f) => overlayList(overlays[f])),
     background: normalizeBackground(raw.background),
     bubble: normalizeBubble(raw.bubble),
-    cameraLook: normalizeCameraLook(raw.cameraLook),
+    cameraLook,
     bubblePlace: perFormat((f) => normalizePlace(places[f])),
     screen: normalizeScreen(raw.screen),
     screenBubblePlace: perFormat((f) => normalizePlace(screenPlaces[f], SCREEN_BUBBLE_PLACES[f])),
     layout: normalizeLayout(raw.layout),
+    scenes,
+    activeScene: scenes.some(({ id }) => id === raw.activeScene) ? raw.activeScene : null,
+    keys,
   };
 }

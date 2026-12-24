@@ -7,7 +7,7 @@ import { registerScreenCapture } from './screen-capture.js';
 import { handleAppProtocol, registerAppScheme } from './protocol.js';
 import { registerIpc } from './ipc.js';
 import { createCursorWatch } from './cursor-watch.js';
-import { createLayoutHotkeys, ZOOM_KEYS } from './layout-hotkeys.js';
+import { createHotkeys } from './hotkeys.js';
 import { guardClose } from './close-guard.js';
 import { waitForFinalizes } from './finalize-jobs.js';
 import { createPrompter } from './prompter-window.js';
@@ -18,8 +18,7 @@ let mainWindow = null;
 let prompter = null;
 let cleanUp = null;
 const tellPage = (channel) => (value) => mainWindow?.webContents.send(channel, value);
-const layoutKeys = createLayoutHotkeys({ shortcuts: globalShortcut, onPress: tellPage('layout:key') });
-const zoomKeys = createLayoutHotkeys({ shortcuts: globalShortcut, onPress: tellPage('zoom:key'), keys: ZOOM_KEYS });
+const holdKeys = createHotkeys({ shortcuts: globalShortcut, onPress: tellPage('keys:press') });
 let watchMouse = null; // made once Electron is ready
 
 function createWindow() {
@@ -59,8 +58,7 @@ function openMainWindow() {
   guardClose(mainWindow);
   mainWindow.on('closed', () => {
     mainWindow = null;
-    layoutKeys.set(false); // other apps can use the keys again
-    zoomKeys.set(false);
+    holdKeys([]); // other apps can use the keys again
     watchMouse(null);
     prompter.close(); // the teleprompter closes with the app
   });
@@ -91,8 +89,7 @@ async function start() {
   handleAppProtocol({ srcDir: SRC_DIR, imagesDir: imagesDir(app) });
   allowOnlyCapture();
   registerIpc(app);
-  ipcMain.handle('layout:hold-keys', (_e, on) => layoutKeys.set(on));
-  ipcMain.handle('zoom:hold-key', (_e, on) => zoomKeys.set(on));
+  ipcMain.handle('keys:hold', (_e, wanted) => holdKeys(wanted));
   watchMouse = createCursorWatch({ screen, send: tellPage('zoom:mouse') });
   ipcMain.handle('zoom:watch', (_e, displayId) => watchMouse(displayId));
   const capture = registerScreenCapture({ isTest: usesFakeScreen() });

@@ -1,11 +1,11 @@
-// Zoom to the mouse: connects the button, Ctrl+Alt+Z and the mouse position to the drawing. Being
+// Zoom to the mouse: connects the button, its key (Ctrl+Alt+Z) and the mouse position to the drawing. Being
 // zoomed in isn't saved: Take One always starts with the whole screen.
 import { isJustYou } from '../../shared/settings-layout.js';
 import { createScreenZoom } from '../scene/screen-zoom.js';
-import { closeMessage, showMessage } from '../ui/messages.js';
+import { mountFixedKey } from '../ui/key-field.js';
 import { mountZoomPanel } from '../ui/zoom-panel.js';
 
-export function wireZoom({ state }) {
+export function wireZoom({ state, keys }) {
   const api = window.takeOne.zoom;
   const step = createScreenZoom();
   let target = null; // the open screen or window: { id, kind, displayId }
@@ -14,7 +14,6 @@ export function wireZoom({ state }) {
   let mouse = null;
   let forced = null; // tests only
   let shown = null;
-  let keyHeld = false;
 
   const why = () => {
     if (!target) return 'none';
@@ -39,7 +38,8 @@ export function wireZoom({ state }) {
     onToggle: () => set(!on),
     onAmount: (zoom) => state.update((s) => ({ ...s, screen: { ...s.screen, zoom } })),
   });
-  api.onKey(() => set(!on));
+  keys.handle('zoom', () => set(!on));
+  mountFixedKey({ state, keys, action: 'zoom' });
   api.onMouse((at) => { if (!forced) mouse = at; });
   state.subscribe(() => {
     if (why() !== 'ready') set(false);
@@ -47,25 +47,12 @@ export function wireZoom({ state }) {
   });
   render();
 
-  async function holdKey(want) {
-    if (want === keyHeld) return;
-    keyHeld = want;
-    const taken = await api.holdKey(want);
-    if (want !== keyHeld) return; // changed again meanwhile
-    if (!taken.length) closeMessage('zoom-key');
-    else {
-      showMessage({
-        title: `${taken[0]} is used by another app`, detail: 'Zoom with the button under Record instead.', key: 'zoom-key', tone: 'warn',
-      });
-    }
-  }
-
   return {
     /** The screen or window that is open now, or null. */
     setTarget(next) {
       if (next?.id !== target?.id) set(false);
       target = next;
-      holdKey(target?.kind === 'screen');
+      keys.setUsable(['zoom'], target?.kind === 'screen');
       render();
     },
     /** For the drawing: the zoom to show in this frame, or null. */

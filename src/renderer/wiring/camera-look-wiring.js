@@ -1,7 +1,7 @@
 // Connects the camera look (soft skin, face light, colour filter) to the UI, the face finder and
 // the camera painter. The face finder is shared with auto-frame.
 import { easeFace } from '../../shared/camera-look-params.js';
-import { cameraLookNeedsFace, lutFilter, normalizeFavourites, normalizeLuts } from '../../shared/settings-camera-look.js';
+import { cameraLookActive, cameraLookNeedsFace, lutFilter, normalizeFavourites, normalizeLuts } from '../../shared/settings-camera-look.js';
 import { createCameraLookStage } from '../look-gl/camera-look-stage.js';
 import { createLookJobs } from '../look-gl/look-jobs.js';
 import { createLookThumbs } from '../look-gl/look-thumbs.js';
@@ -33,6 +33,8 @@ function lutActions(state) {
   };
 }
 
+const FACE_FRAMES = 5; // enough for the face finder to check one
+
 export function wireCameraLook({ state, compositor, tracker }) {
   const stage = createCameraLookStage();
   const ask = createLookJobs();
@@ -46,6 +48,7 @@ export function wireCameraLook({ state, compositor, tracker }) {
   let face = null;
   let forcedFace = null; // tests only
   let shownFilter = null;
+  const warmed = { stage: false, face: null }; // face: camera frames still to show the face finder
 
   if (stage.problem()) panel.setUnavailable(`The camera look isn't available on this PC: ${stage.problem().message}`);
 
@@ -65,6 +68,14 @@ export function wireCameraLook({ state, compositor, tracker }) {
   compositor.onCameraFrame((frame) => {
     const s = state.get();
     thumbs.offer(frame, s.mirror);
+    if (warmed.stage === 'next') {
+      stage.warmUp(frame);
+      warmed.stage = true;
+    }
+    if (warmed.face > 0) {
+      warmed.face -= 1;
+      tracker.offer(frame);
+    }
     if (!cameraLookNeedsFace(s.cameraLook)) return;
     if (!s.autoFrame) tracker.offer(frame); // with auto-frame on, it already offers every frame
     face = easeFace(face, forcedFace ?? tracker.face());
@@ -83,6 +94,12 @@ export function wireCameraLook({ state, compositor, tracker }) {
   }, 500);
 
   return {
+    loadFilter: luts.load,
+    /** Start what this look uses on a frame nobody sees: the first time is slow, and would pause a take. */
+    warmUp(look) {
+      if (cameraLookActive(look) && !warmed.stage) warmed.stage = 'next';
+      if (cameraLookNeedsFace(look) && warmed.face === null) warmed.face = FACE_FRAMES;
+    },
     /** For the camera painter: the frame with the look applied. */
     filter: (frame) => stage.apply(frame, state.get().cameraLook, face),
     problem: () => stage.problem(),

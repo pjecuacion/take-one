@@ -49,11 +49,20 @@
               <button data-zoom="2.5" title="Looks soft on most screens">2.5×</button>
             </div>
           </div>
+          <div class="field"><span>Zoom key</span><button id="key-zoom" class="pick"></button></div>
           <p class="empty-hint" id="screen-zoom-hint"></p>
           <label class="switch"><input type="checkbox" id="screen-sound"><span>Include computer sound</span></label>
           <p class="empty-hint" id="screen-sound-tip">Tip: wear headphones, or your mic also records the speakers.</p>
           <label class="field" id="screen-fill-row"><span>Gap colour</span><input type="color" id="screen-fill"></label>
         </div>
+      </section>
+
+      <section class="panel" id="scenes-panel">
+        <h2>Scenes</h2>
+        <p class="empty-hint" id="scenes-empty">Set up your layout, background and filter, then save them as a scene. Switch scenes with a key from any app, even while recording.</p>
+        <ul id="scenes-list"></ul>
+        <p class="empty-hint" id="scenes-look-only" hidden>Layouts need Screen + camera at 16:9. Here, a scene changes only the look.</p>
+        <button id="scene-save" class="pick">Save as scene</button>
       </section>
 
       <section class="panel" id="layout-panel" hidden>
@@ -73,7 +82,11 @@
               <option value="cut">Cut (no animation)</option>
             </select>
           </label>
-          <p class="empty-hint">From any app, even while recording: Ctrl+Alt+J for just you and back, Ctrl+Alt+K for side by side or bubble.</p>
+          <div class="field"><span>Just you key</span><button id="key-layout-camera" class="pick"></button></div>
+          <div class="field"><span>Side by side key</span><button id="key-layout-side" class="pick"></button></div>
+          <div class="field"><span>Bubble key</span><button id="key-layout-bubble" class="pick"></button></div>
+          <div class="field"><span title="Just you, then Side by side, then Bubble, and round again">Next layout key</span><button id="key-layout-next" class="pick"></button></div>
+          <p class="empty-hint">Keys work from any app, even while recording. While Take One uses them, they don't do their usual job there (Ctrl+1 to 3 change tabs in a browser).</p>
         </div>
         <div class="screen-options" id="layout-options" hidden>
           <button id="layout-swap" class="link">Swap sides</button>

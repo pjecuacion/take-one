@@ -5,6 +5,7 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { TEST_KEYS } from './test-keys.js';
 
 export const ROOT = path.resolve(import.meta.dirname, '../../..');
 
@@ -26,9 +27,9 @@ export function testEnv({ dataDir, outputDir }) {
 export async function launchApp({ dataDir, outputDir, seedSettings, executablePath } = {}) {
   dataDir ??= await makeTempDir('takeone-data-');
   outputDir ??= await makeTempDir('takeone-out-');
-  if (seedSettings) {
-    await fs.writeFile(path.join(dataDir, 'settings.json'), JSON.stringify(seedSettings));
-  }
+  const file = path.join(dataDir, 'settings.json');
+  const isNew = !(await fs.stat(file).catch(() => null));
+  if (seedSettings || isNew) await fs.writeFile(file, JSON.stringify({ keys: TEST_KEYS, ...seedSettings }));
   const app = await electron.launch({
     args: executablePath ? [] : [ROOT],
     executablePath,

@@ -36,13 +36,11 @@ contextBridge.exposeInMainWorld('takeOne', {
     list: (options) => invoke('screen:list-sources', options), // { thumbnails: false } skips them
     choose: (id, sound) => invoke('screen:choose', id, sound),
   },
-  layout: {
-    holdKeys: (on) => invoke('layout:hold-keys', on), // the layout keys in every app → those already taken
-    onKey: (callback) => ipcRenderer.on('layout:key', (_event, action) => callback(action)),
+  keys: {
+    hold: (wanted) => invoke('keys:hold', wanted), // [{ key, action }] in every app → the keys already taken
+    onPress: (callback) => ipcRenderer.on('keys:press', (_event, action) => callback(action)),
   },
   zoom: {
-    holdKey: (on) => invoke('zoom:hold-key', on), // Ctrl+Alt+Z in every app → [] or its name if it's taken
-    onKey: (callback) => ipcRenderer.on('zoom:key', () => callback()),
     watch: (displayId) => invoke('zoom:watch', displayId), // null stops → where the mouse is, or null
     onMouse: (callback) => ipcRenderer.on('zoom:mouse', (_event, at) => callback(at)), // { x, y }, 0…1
   },
