@@ -1,58 +1,87 @@
-# Take One 0.14.0 — Many more colour filters
+# Take One 0.15.0 — Zoom to the cursor
 
-**Status: approved 2026-12-24 ("Start the filters"), then: install it here and release the installer. Done: merged (PR 13), installed on Prince's PC and released as v0.14.0.** Branch `change/more-filters`. The 0.13 plan is in `archive/0.13-plan.md`.
-
-On 2026-12-24 Prince asked for a lot more filters, most of all cinematic ones, in more groups, like
-CapCut has.
+**Status: waiting for Prince's OK.** Branch will be `change/cursor-zoom`. The 0.14 plan is in
+`archive/0.14-plan.md`.
 
 ## Order (one version each)
-1. **0.14.0 More filters** (this plan)
-2. **0.15.0 Zoom to the cursor** (notes in `archive/0.13-plan.md`)
-3. **0.16.0 Captions** (same)
+1. **0.15.0 Zoom to the cursor** (this plan)
+2. **0.16.0 Captions** (notes in `archive/0.13-plan.md`)
 
 ## What it is
-48 new looks next to the 14 there now: 62 in 8 groups. All are our own recipes and names, not copies
-of CapCut's files.
+- **Ctrl+Alt+Z** zooms the recorded screen in on your mouse, from any app and during a take. Press it
+  again to zoom out. (The key was free on Prince's PC on 2026-12-24.)
+- **It follows you gently.** Small mouse moves do nothing. When the mouse nears the edge of the zoomed
+  part, the picture glides over, and it never shows anything past the edge of the screen.
+- **Zoom amount:** 1.5× (default), 2× or 2.5×, in the Screen panel, next to a **Zoom** button.
+- It zooms in and out in about a third of a second, like the layout switches.
+- It works in Bubble, in Side by side (only inside the screen's box) and in Screen only, in every video
+  shape. Your camera and overlays don't move.
+- Going to **Just you**, or choosing another screen, zooms back out.
 
-| Group | Looks (new ones in **bold**) |
-|---|---|
-| Cinematic (16) | Teal & orange, Pastel, Cosy, Gritty, **Blockbuster, Golden hour, Desert heat, Cold thriller, Neon night, Moonlight, Sickly green, Bleached, Dusty western, Deep space, Rose drama, Deep shadows** |
-| Film (10) | Soft film, Warm film, **Sunny print, Cool print, Faded negative, Slide film, Old cinema, Expired film, Soft matte, Rich matte** |
-| Retro (6) | **70s warm, 80s pop, 90s camcorder, Instant photo, Sepia, Worn tape** |
-| Night and city (6) | **Street lamp, City blue, Purple haze, Cyber, Late train, Red room** |
-| Portrait (6) | **Peach, Honey, Porcelain, Bronze, Fresh, Studio** |
-| Nature and travel (6) | **Forest, Ocean, Autumn, Snow, Sunset, Tropical** |
-| Everyday (6) | Muted, Clear, Vivid, Cool, Natural, Glow |
-| Black and white (6) | Soft, Film, **Silver, Noir, Faded ink, Charcoal** |
+**A key, not automatic:** a zoom that decides by itself often moves at the wrong moment, and it can't be
+taken out of a finished video.
 
-- **Picking one:** a list of 62 names is hard to use. Small pictures of your own camera with each look
-  on it, one group at a time, and a star to keep favourites at the top.
-- Strength, "My LUT files" and looks already picked keep working.
+## How sharp it will be
+The video is 1920×1080. Take One now takes in the screen at 1080p at most, so any full-size zoom would
+be soft. This plan takes in up to 2560×1440.
+
+| Recorded screen | 1.5× | 2× |
+|---|---|---|
+| Prince's main one (2560×1440), full size | a little soft | softer |
+| Prince's main one, Side by side | sharp | nearly sharp |
+| His three 1920×1080 ones, full size | soft | clearly soft |
+| His three 1920×1080 ones, Side by side | nearly sharp | soft |
+
+So **1.5× is the default**, and the main screen is the best one to record.
+
+## Also in this version: when the PC runs out of graphics memory
+On 2026-12-24 Windows refused new graphics work ("not enough memory") while other programs used the
+graphics card. Enhance coped, but the filter pictures stayed blank (BUG-036), and a test outside Take
+One couldn't capture the screen in 6 of 6 tries.
+- Blank filter pictures try again by themselves, with a short message if they still can't be drawn.
+- If the screen can't be captured for this reason, Take One says so plainly and offers **Try again**.
 
 ## Non-goals
-- Film grain, light leaks, dust and blurry glow. These filters only change colour. CapCut's film
-  looks often add those on top; that would be its own update.
-- Filters on the screen recording or on overlays.
+- Zooming a single window: Windows doesn't tell Take One where another app's window is. The button is
+  greyed out and says why.
+- Automatic zoom, zoom on click, click rings, a bigger mouse pointer.
+- Overlays that stick to something on the zoomed screen.
+- Adding a zoom after recording.
 
 ## How it's built
-- `builtin-looks.js` is split into one small file per group; ids of the 14 old looks don't change.
-- `colour-ops.js`: new colour steps only if a look needs them.
-- A new `ui/look-tiles.js` for the small pictures, drawn from one still frame and only for the open
-  group, in a background worker (`look-worker.js`), so the preview and takes stay at 30 fps.
+- `src/main/source-list.js`: also passes on which monitor a screen is (`display_id`).
+- New `src/main/cursor-watch.js`: about 30 times a second, and only while zoomed, sends where the mouse
+  is on that monitor, as a share of its width and height. That keeps Windows' 125% and 150% sizes right.
+- `src/main/layout-hotkeys.js`: the key joins J and K, but is held whenever a whole screen is chosen.
+- New `src/renderer/scene/screen-zoom.js`: plain maths for which part of the screen to show. It reuses
+  the glide in `follow.js`.
+- `screen-painter.js` and `layout-painter.js` draw that part. The screen's box stays the same, so Pop,
+  Push and Fade keep working.
+- `screen-session.js`: the limit goes from 1920×1080 to 2560×1440.
 
 ## Risks
-- **Looks that are too alike:** a test compares every pair, and near-twins are changed or dropped.
-- **Odd skin:** each look is checked on Prince's still. Strong ones (Neon night, Red room) may colour
-  skin on purpose; Portrait ones may not.
+- **The bigger picture may cost speed** on a busy PC (BUG-035). Step 1 measures it first. If takes drop
+  under 30 fps or pauses get worse, it stays at 1080p, and Prince decides if a softer zoom is worth it.
+- **Mouse on another monitor:** the zoom stays where it was.
+- **Motion sickness:** too much following is tiring to watch, so step 2 is a clip to judge.
 
 ## Steps
-- [x] 1. Make the looks. Show Prince a sheet of all of them on their own picture; drop or change any.
-- [x] 2. Tiles, groups and favourites.
-- [x] 3. App tests: every look works in the preview and a take; no gap over 0.1 s with tiles open.
-- [x] 4. README, requirements §18, changelogs, checklist, version 0.14.0, PR, merge.
-- [x] 5. Installer: build, test, install on Prince's PC, release v0.14.0.
+- [ ] 1. Measure 1080p against 1440p capture on the main screen: speed, pauses, memory. Only counts and
+      sizes; no picture is saved. Needs the graphics card to have free memory.
+- [ ] 2. Build the zoom maths and send Prince a short clip on a made-up desktop. He picks the feel.
+- [ ] 3. Mouse position, key, button and amount.
+- [ ] 4. All layouts, video shapes and switches while zoomed.
+- [ ] 5. Graphics memory: BUG-036, and the screen message.
+- [ ] 6. App tests, README, requirements §19, changelogs, checklist, version 0.15.0, PR, merge.
+- [ ] 7. Installer: build and test. Install and release only when Prince says so.
 
 ## Tests
-- `tests/unit/builtin-looks.test.js`: every look stays inside the colour range, no banding, no two too alike.
-- `tests/unit/filter-options.test.js`: groups, order, favourites, old settings still load.
-- `tests/integration/look-tiles.e2e.test.js`: pick a tile, star it, restart, record.
+- `tests/unit/screen-zoom.test.js`: stays inside the screen, small moves do nothing, no jump when the key
+  is pressed halfway, same shape as the screen.
+- `tests/unit/cursor-watch.test.js`: monitors at 100%, 125% and 150%, one left of the main one, mouse on
+  another monitor; stops when not zoomed.
+- `tests/unit/source-list.test.js`: the monitor is passed on; windows have none.
+- `tests/integration/screen-zoom.e2e.test.js`: zoom in and out during a take in Bubble, Side by side and
+  Screen only; the video shows the right part, about 30 fps, no gap over 0.1 s.
+- `tests/bugs/BUG-036-blank-look-tiles.test.js`: a picture that fails is tried again; the message shows.
+- By hand (checklist): the real mouse on two monitors, text easy to read at 1.5×, Ctrl+Alt+Z from a browser.
