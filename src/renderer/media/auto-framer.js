@@ -16,10 +16,14 @@ export function createAutoFramer(tracker) {
   let follow = startFollow(); // camera space
   let lastMs = null;
   let lastFormat = null;
+  let lastSrc = null;
 
-  /** Aim straight at the face, already settled: for a clean cut to another layout. */
-  function aimNow(face, src, shape, zoom) {
-    follow = { ...startFollow(), pan: panForFace(face, src, shape, zoom), moving: false };
+  /** The aim in the shape these settings use now, before the next camera frame has arrived. */
+  function currentPan(settings) {
+    const format = cropFormat(settings);
+    const face = tracker.face();
+    if (!lastFormat || format === lastFormat || !face) return follow.pan;
+    return panForFace(face, lastSrc, OUTPUT_SIZES[format], zoomFor(settings));
   }
 
   return {
@@ -38,11 +42,13 @@ export function createAutoFramer(tracker) {
       const face = tracker.face();
       if (!face) return;
       const src = { w: frame.displayWidth, h: frame.displayHeight };
+      lastSrc = src;
       const format = cropFormat(settings);
       const shape = OUTPUT_SIZES[format];
       const zoom = zoomFor(settings);
-      // Pan units differ per shape, so an old aim is wrong in a new one.
-      if (lastFormat && lastFormat !== format) aimNow(face, src, shape, zoom);
+      // Pan units differ per shape, so an old aim is wrong in a new one: aim at once, already
+      // settled. A switch between layouts then glides from the old picture to this one.
+      if (lastFormat && lastFormat !== format) follow = { ...startFollow(), pan: currentPan(settings), moving: false };
       lastFormat = format;
       const style = FOLLOW_STYLES[settings.autoFrameFollow] ?? FOLLOW_STYLES.calm;
       follow = followStep(follow, panForFace(face, src, shape, zoom), panScale(src, shape, zoom), dtSec, style);
@@ -50,7 +56,7 @@ export function createAutoFramer(tracker) {
     /** The framing the scene should use (what the viewer sees; mirrored pans flip). */
     framing(settings) {
       if (!settings.autoFrame) return settings.framing;
-      const { panX, panY } = follow.pan;
+      const { panX, panY } = currentPan(settings);
       return { zoom: zoomFor(settings), panX: settings.mirror ? -panX : panX, panY };
     },
     following: () => Boolean(tracker.face()),

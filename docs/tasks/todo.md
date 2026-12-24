@@ -1,6 +1,6 @@
 # Take One 0.13.0 — Animated switches (plus what comes after)
 
-**Status: waiting for Prince's OK.** Branch `change/transitions`. The 0.12 plan is in `archive/0.12-plan.md`.
+**Status: approved 2026-12-24 ("Start building"). Steps 1-2 built; Prince is looking at the clip.** Branch `change/transitions`. The 0.12 plan is in `archive/0.12-plan.md`.
 
 On 2026-12-24 Prince asked for "cool animations from full screen to doing that screen share, like
 popping up", not a "lame fade" (but a fade can be an option). Later that day he liked all four of
@@ -50,8 +50,8 @@ these ideas: a countdown, a teleprompter near the lens, burned-in captions and a
 - **Screen text shimmers while it springs:** kept short, and it ends exactly on the final size.
 
 ## Steps
-- [ ] 1. Transition maths and the Just you layout, with unit tests.
-- [ ] 2. Your camera box and your face glide together. Show Prince a clip of Pop, Push and Fade.
+- [x] 1. Transition maths and the Just you layout, with unit tests.
+- [x] 2. Your camera box and your face glide together. Show Prince a clip of Pop, Push and Fade.
 - [ ] 3. Panel (three layouts, switch style) and Ctrl+Alt+J.
 - [ ] 4. End-to-end tests, then a take with Prince's real webcam.
 - [ ] 5. README, requirements §17, changelogs, checklist, version 0.13.0, PR, merge.

@@ -1,5 +1,5 @@
-// Side by side: what's behind (moving, picture or colour), then the screen in its box. The camera
-// painter draws the tall camera afterwards.
+// What's behind the boxes (moving, picture or colour) and the screen in its box: for side by side,
+// and while one layout moves to another. The camera painter draws your camera.
 import { createBackdrop, makeCanvas, sizedCanvas } from './backdrop.js';
 import { frameSize } from './draw-crop.js';
 import { createPhase, drawMotion, motionScale } from './motion-background.js';
@@ -13,7 +13,7 @@ export function createLayoutPainter({ images }) {
   const small = makeCanvas();
   const phase = createPhase();
 
-  function paintBehind(ctx, out, layout, timeMs) {
+  function behind(ctx, { out, layout }, timeMs) {
     if (layout.behind !== 'moving') {
       backdrop(ctx, { x: 0, y: 0, ...out }, { mode: layout.behind, picture: layout.picture, colour: layout.colour });
       return;
@@ -25,14 +25,12 @@ export function createLayoutPainter({ images }) {
     ctx.drawImage(s, 0, 0, out.w, out.h);
   }
 
-  return function paintSideBySide(ctx, frame, scene, timeMs) {
-    const { out, layout } = scene;
-    paintBehind(ctx, out, layout, timeMs);
-    const area = sideBoxes(out, layout.cameraSide).screen;
-    const box = fitInside(frame ? frameSize(frame) : { w: 16, h: 9 }, area);
+  /** box: { x, y, w, h, r (round corner), alpha }. */
+  function screen(ctx, frame, box, out) {
     ctx.save();
+    ctx.globalAlpha = box.alpha;
     ctx.beginPath();
-    ctx.roundRect(box.x, box.y, box.w, box.h, SIDE_RADIUS);
+    ctx.roundRect(box.x, box.y, box.w, box.h, box.r);
     ctx.clip();
     ctx.fillStyle = PANEL;
     ctx.fillRect(box.x, box.y, box.w, box.h);
@@ -40,5 +38,14 @@ export function createLayoutPainter({ images }) {
     if (frame) ctx.drawImage(frame, box.x, box.y, box.w, box.h);
     else drawNoScreen(ctx, box, out);
     ctx.restore();
-  };
+  }
+
+  function sideBySide(ctx, frame, scene, timeMs) {
+    behind(ctx, scene, timeMs);
+    const area = sideBoxes(scene.out, scene.layout.cameraSide).screen;
+    const box = fitInside(frame ? frameSize(frame) : { w: 16, h: 9 }, area);
+    screen(ctx, frame, { ...box, r: SIDE_RADIUS, alpha: 1 }, scene.out);
+  }
+
+  return { behind, screen, sideBySide };
 }

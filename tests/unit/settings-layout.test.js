@@ -19,12 +19,12 @@ describe('settings', () => {
     expect(defaultLayout().mode).toBe('bubble');
   });
   it('repairs bad values', () => {
-    const bad = { mode: 'grid', cameraSide: 'top', behind: 1, motion: 'x', colour: 'red', speed: 9, picture: 4 };
+    const bad = { mode: 'grid', cameraSide: 'top', behind: 1, motion: 'x', colour: 'red', speed: 9, picture: 4, transition: 'spin' };
     expect(normalizeLayout(bad)).toEqual({ ...defaultLayout(), speed: 1 });
     expect(normalizeLayout('no')).toEqual(defaultLayout());
   });
   it('keeps good values', () => {
-    const good = { mode: 'side', cameraSide: 'left', behind: 'picture', motion: 'waves', colour: '#112233', speed: 0, picture: 'app://a.png' };
+    const good = { mode: 'side', cameraSide: 'left', behind: 'picture', motion: 'waves', colour: '#112233', speed: 0, picture: 'app://a.png', transition: 'fade' };
     expect(normalizeSettings({ layout: good }, 'x').layout).toEqual(good);
   });
 });
