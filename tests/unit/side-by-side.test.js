@@ -20,11 +20,18 @@ const settings = (cameraSide = 'right') => ({
 });
 
 describe('the two boxes', () => {
-  it('camera on the right: 9:16, 64 px margins, 56 px gap', () => {
+  it('camera on the right: 9:16, 40 px margins, 42 px gap, the screen over 70% wide', () => {
     const { screen, camera } = sideBoxes(OUT, 'right');
-    expect(camera).toEqual({ x: 1370, y: 108, w: 486, h: 864 });
-    expect(screen).toEqual({ x: 64, y: 108, w: 1250, h: 864 });
-    expect(camera.x - (screen.x + screen.w)).toBe(56);
+    expect(camera).toEqual({ x: 1448, y: 156, w: 432, h: 768 });
+    expect(screen).toEqual({ x: 40, y: 156, w: 1366, h: 768 });
+    expect(camera.x - (screen.x + screen.w)).toBe(42);
+    expect(screen.w / OUT.w).toBeGreaterThan(0.7);
+  });
+  it('a 16:9 screen lines up with the camera, top and bottom', () => {
+    const { screen, camera } = sideBoxes(OUT, 'right');
+    const r = fitInside({ w: 1920, h: 1080 }, screen);
+    expect(Math.abs(r.y - camera.y)).toBeLessThan(1);
+    expect(Math.abs(r.h - camera.h)).toBeLessThan(1);
   });
   it('swapped: the mirror image', () => {
     const right = sideBoxes(OUT, 'right');

@@ -39,17 +39,15 @@ for (const motion of ['black', 'glow', 'waves', 'dots', 'ribbons']) {
   });
 }
 
-for (const [cameraSide, gapX] of [['right', 1342], ['left', 578]]) {
+for (const [cameraSide, gapX] of [['right', 1427], ['left', 493]]) {
   test(`camera on the ${cameraSide}: colour behind, pictures in the boxes`, async () => {
     const { app, page } = await open({ behind: 'colour', cameraSide });
     const { file } = await recordFor(page, 1500);
-    for (const [x, y] of [[30, 540], [1890, 540], [gapX, 540], [960, 40]]) {
+    for (const [x, y] of [[20, 540], [1900, 540], [gapX, 540], [960, 80], [960, 1000]]) {
       expect(near(await readPixel(file, 0.8, x, y), COLOUR), `background at ${x},${y}`).toBe(true);
     }
-    const [tallX, screenX] = cameraSide === 'right' ? [1613, 689] : [307, 1231];
-    // The tall camera reaches higher than the screen: at y 130 only the camera's column is covered.
-    expect(near(await readPixel(file, 0.8, tallX, 130), COLOUR)).toBe(false);
-    expect(near(await readPixel(file, 0.8, screenX, 130), COLOUR)).toBe(true);
+    const [tallX, screenX] = cameraSide === 'right' ? [1664, 723] : [256, 1197];
+    expect(near(await readPixel(file, 0.8, tallX, 540), COLOUR)).toBe(false);
     expect(near(await readPixel(file, 0.8, screenX, 540), COLOUR)).toBe(false);
     await closeApp(app);
   });

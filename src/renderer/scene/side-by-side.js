@@ -1,7 +1,7 @@
 // Side by side: where the screen and the tall 9:16 camera go in the frame. Plain maths.
-const MARGIN = 64;
-const GAP = 56;
-const CAMERA_HEIGHT = 0.8; // share of the frame's height
+const MARGIN = 40;
+const GAP = 42;
+const CAMERA_HEIGHT = 32 / 45; // of the frame: as tall as a 16:9 screen in the space that's left
 export const SIDE_RADIUS = 28; // round corners of both boxes
 
 /** { screen, camera }: the space for the screen and the camera's box. side: where the camera is. */

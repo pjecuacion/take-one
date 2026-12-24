@@ -28,11 +28,12 @@ another app; today's F8 and F9 only work inside Take One's windows.
 ## Sizes (1920×1080)
 | Part | Size | Place |
 |---|---|---|
-| Camera | 486 × 864 (9:16) | right, centred top to bottom, 64 px from the edge |
-| Screen | fits in 1250 × 864, never cropped | left, 64 px from the edge, centred in its space |
-| Gap between | 56 px | |
+| Camera | 432 × 768 (9:16) | right, centred top to bottom, 40 px from the edge |
+| Screen | fits in 1366 × 768, never cropped | left, 40 px from the edge, centred in its space |
+| Gap between | 42 px | |
 
-A 16:9 screen comes out at 1250 × 703, about 65% of full width. A 1080p webcam still has enough
+A 16:9 screen comes out at 1365 × 768, 71% of full width and exactly as tall as the camera. (It was
+65% with a taller camera; Prince asked for a bigger screen and smaller face on 2026-12-24.) A 1080p webcam still has enough
 detail for the tall box (it uses a 607 × 1080 slice of the picture).
 
 ## Non-goals
@@ -82,7 +83,7 @@ detail for the tall box (it uses a 607 × 1080 slice of the picture).
 - `tests/integration/side-by-side.e2e.test.js`: preview and saved video show the screen, camera and
   background in the right places; switching mid-take keeps recording with no large frame gap;
   settings survive a restart.
-- By hand: text readable at 65%, the hotkey from another app, and the 4 backgrounds by eye.
+- By hand: text readable at 71%, the hotkey from another app, and the 4 backgrounds by eye.
 
 ## Review
 (Filled in when done.)
