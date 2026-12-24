@@ -1,6 +1,6 @@
 # Take One 0.14.0 — Many more colour filters
 
-**Status: approved 2026-12-24 ("Start the filters"), then: install it here and release the installer. Built; Prince has the sheet of all 62 looks.** Branch `change/more-filters`. The 0.13 plan is in `archive/0.13-plan.md`.
+**Status: approved 2026-12-24 ("Start the filters"), then: install it here and release the installer. Done: merged (PR 13), installed on Prince's PC and released as v0.14.0.** Branch `change/more-filters`. The 0.13 plan is in `archive/0.13-plan.md`.
 
 On 2026-12-24 Prince asked for a lot more filters, most of all cinematic ones, in more groups, like
 CapCut has.
@@ -50,7 +50,7 @@ of CapCut's files.
 - [x] 2. Tiles, groups and favourites.
 - [x] 3. App tests: every look works in the preview and a take; no gap over 0.1 s with tiles open.
 - [x] 4. README, requirements §18, changelogs, checklist, version 0.14.0, PR, merge.
-- [ ] 5. Installer: build, test, install on Prince's PC, release v0.14.0.
+- [x] 5. Installer: build, test, install on Prince's PC, release v0.14.0.
 
 ## Tests
 - `tests/unit/builtin-looks.test.js`: every look stays inside the colour range, no banding, no two too alike.
