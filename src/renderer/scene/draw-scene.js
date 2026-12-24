@@ -19,6 +19,7 @@ export function sceneFromSettings(settings, framing = settings.framing) {
     background: settings.background,
     bubble: { ...settings.bubble, shape },
     place,
+    layout: settings.layout,
   };
 }
 
@@ -38,15 +39,18 @@ function drawNoCamera(ctx, out) {
 
 /**
  * frames = { camera, screen }; either may be null. Overlays always draw, so they can be placed.
- * In the screen modes the screen goes first and the camera (if any) is the bubble on top.
- * painters: { camera(ctx, frame, scene, timeMs), overlay(ctx, overlay, timeMs) }.
+ * In the screen modes the screen goes first and the camera (if any) is the bubble on top, or next
+ * to it in side by side.
+ * painters: { camera(ctx, frame, scene, timeMs), sideBySide(ctx, screenFrame, scene, timeMs),
+ * overlay(ctx, overlay, timeMs) }.
  */
 export function drawScene(ctx, frames, scene, painters = {}, timeMs = 0) {
-  const { camera = paintPlainCamera, overlay = () => {} } = painters;
+  const { camera = paintPlainCamera, sideBySide = paintScreen, overlay = () => {} } = painters;
   const { out, source = 'camera' } = scene;
   ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, out.w, out.h);
-  if (isScreenSource(source)) paintScreen(ctx, frames.screen, scene);
+  if (scene.bubble?.shape === 'tall') sideBySide(ctx, frames.screen, scene, timeMs);
+  else if (isScreenSource(source)) paintScreen(ctx, frames.screen, scene);
   if (frames.camera && source !== 'screen') camera(ctx, frames.camera, scene, timeMs);
   else if (source === 'camera') drawNoCamera(ctx, out);
   for (const o of scene.overlays) {

@@ -11,6 +11,7 @@ import { createCameraPainter } from './scene/camera-painter.js';
 import { sceneFromSettings } from './scene/draw-scene.js';
 import { createOverlayDrawer } from './scene/draw-overlay.js';
 import { createImageCache } from './scene/image-cache.js';
+import { createLayoutPainter } from './scene/layout-painter.js';
 import { mountPicturePanel } from './ui/picture-panel.js';
 import { showMessage } from './ui/messages.js';
 import { offerRecovery } from './recording/recovery-prompt.js';
@@ -75,6 +76,7 @@ async function boot() {
       getMask: () => look?.segmenter.mask() ?? null,
       filterFrame: (frame) => (cameraLook ? cameraLook.filter(frame) : frame),
     }),
+    sideBySide: createLayoutPainter({ images }),
     overlay: createOverlayDrawer(images),
   };
   const compositor = createCompositor($('#output'), getScene, painters, { onFrameError: frameErrorMessage });

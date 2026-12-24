@@ -1,6 +1,6 @@
 // The camera bubble's extras: the fill around it, its round or rounded clip, and its border.
 import { createBackdrop } from './backdrop.js';
-import { ROUNDED_RADIUS } from './bubble.js';
+import { cornerRadius } from './bubble.js';
 import { cameraSourceRect } from './camera-fit.js';
 import { drawCrop, viewFraming } from './draw-crop.js';
 import { drawLaser } from './draw-laser.js';
@@ -8,7 +8,7 @@ import { drawLaser } from './draw-laser.js';
 export function shapePath(ctx, box, shape) {
   ctx.beginPath();
   if (shape === 'circle') ctx.ellipse(box.x + box.w / 2, box.y + box.h / 2, box.w / 2, box.h / 2, 0, 0, Math.PI * 2);
-  else ctx.roundRect(box.x, box.y, box.w, box.h, box.w * ROUNDED_RADIUS);
+  else ctx.roundRect(box.x, box.y, box.w, box.h, cornerRadius(box, shape));
 }
 
 function aroundLook(bubble) {
@@ -42,7 +42,7 @@ export function createBubblePainter({ images }) {
         drawLaser(ctx, {
           ...box,
           shape: bubble.shape === 'circle' ? 'circle' : 'rect',
-          radius: box.w * ROUNDED_RADIUS,
+          radius: cornerRadius(box, bubble.shape),
           thickness: bubble.borderWidth,
           style: bubble.laserStyle,
           color: bubble.borderColour,

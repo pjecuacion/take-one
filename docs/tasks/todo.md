@@ -1,6 +1,7 @@
 # Take One 0.12.0 — Side by side (screen left, you right, moving background)
 
-**Status: waiting for Prince's OK. Nothing is built yet.** Branch `change/side-by-side`.
+**Status: approved 2026-12-24 ("Start building"). Steps 1-3 built; Prince is looking at the 4
+backgrounds.** Branch `change/side-by-side`.
 
 On 2026-12-24 Prince described a YouTuber's layout: her screen on the left, herself in a tall 9:16
 box on the right, motion graphics behind both. He saw the wireframe and said "That's exactly what
@@ -62,9 +63,9 @@ detail for the tall box (it uses a 607 × 1080 slice of the picture).
 - **Busy background distracts:** all 4 are slow and low contrast. Prince judges them by eye.
 
 ## Steps
-- [ ] 1. Settings and size maths, with unit tests.
-- [ ] 2. Draw it: screen box, tall camera, plain colour behind. Auto-frame aims at the tall box.
-- [ ] 3. The 4 moving backgrounds, plus Picture. **Show Prince the 4 before going on.**
+- [x] 1. Settings and size maths, with unit tests.
+- [x] 2. Draw it: screen box, tall camera, plain colour behind. Auto-frame aims at the tall box.
+- [x] 3. The 4 moving backgrounds, plus Picture. **Show Prince the 4 before going on.**
 - [ ] 4. The Layout panel: Bubble / Side by side, Swap sides, Behind, colour, speed.
 - [ ] 5. Ctrl+Alt+L, and switching during a take.
 - [ ] 6. End-to-end tests, then a real take on the real screen and webcam.
