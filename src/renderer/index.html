@@ -43,7 +43,40 @@
           <div class="field"><span>Screen</span><button id="screen-choose" class="pick" title="Choose a screen or window"><span id="screen-name">Choose…</span></button></div>
           <label class="switch"><input type="checkbox" id="screen-sound"><span>Include computer sound</span></label>
           <p class="empty-hint" id="screen-sound-tip">Tip: wear headphones, or your mic also records the speakers.</p>
-          <label class="field"><span>Gap colour</span><input type="color" id="screen-fill"></label>
+          <label class="field" id="screen-fill-row"><span>Gap colour</span><input type="color" id="screen-fill"></label>
+        </div>
+      </section>
+
+      <section class="panel" id="layout-panel" hidden>
+        <h2>Layout</h2>
+        <div class="segmented">
+          <button id="layout-bubble" title="Your camera is a bubble over the full-size screen">Bubble</button>
+          <button id="layout-side" title="The screen on one side, you in a tall box on the other">Side by side</button>
+        </div>
+        <p class="empty-hint" id="layout-needs-wide" hidden>Side by side needs a 16:9 picture.</p>
+        <p class="empty-hint" id="layout-key-tip">Ctrl+Alt+K switches layouts from any app, even while recording.</p>
+        <div class="screen-options" id="layout-options" hidden>
+          <button id="layout-swap" class="link">Swap sides</button>
+          <label class="field"><span>Behind</span>
+            <select id="layout-behind">
+              <option value="moving">Moving background</option>
+              <option value="picture">Picture</option>
+              <option value="colour">Plain colour</option>
+            </select>
+          </label>
+          <label class="field" data-behind="moving"><span>Design</span>
+            <select id="layout-motion">
+              <option value="black">Black dots</option>
+              <option value="glow">Soft glow</option>
+              <option value="waves">Waves</option>
+              <option value="dots">Floating lights</option>
+              <option value="ribbons">Ribbons</option>
+            </select>
+          </label>
+          <div class="field" data-behind="moving colour"><span>Colour</span><div class="swatches" id="layout-swatches"></div></div>
+          <label class="field" data-behind="moving colour"><span>Your own</span><input type="color" id="layout-colour"></label>
+          <label class="field" data-behind="moving" title="All the way left stands still"><span>Speed</span><input type="range" id="layout-speed" min="0" max="1" step="0.05"></label>
+          <div class="field" data-behind="picture"><span>Picture</span><button id="layout-picture" class="pick">Choose picture…</button></div>
         </div>
       </section>
 
@@ -121,7 +154,7 @@
         <span class="status-line" id="bg-status" hidden></span>
 
         <h2>Camera shape</h2>
-        <label class="field"><span>Shape</span>
+        <label class="field" id="bubble-shape-row"><span>Shape</span>
           <select id="bubble-shape">
             <option value="full">Fill the frame</option>
             <option value="circle">Circle</option>
@@ -157,7 +190,7 @@
               <option value="sweep">Light sweep</option>
             </select>
           </label>
-          <p class="empty-hint">Drag the bubble on the picture to move it. Pull a corner to resize.</p>
+          <p class="empty-hint" id="bubble-drag-hint">Drag the bubble on the picture to move it. Pull a corner to resize.</p>
         </div>
       </section>
 

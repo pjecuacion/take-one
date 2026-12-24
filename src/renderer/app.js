@@ -11,11 +11,13 @@ import { createCameraPainter } from './scene/camera-painter.js';
 import { sceneFromSettings } from './scene/draw-scene.js';
 import { createOverlayDrawer } from './scene/draw-overlay.js';
 import { createImageCache } from './scene/image-cache.js';
+import { createLayoutPainter } from './scene/layout-painter.js';
 import { mountPicturePanel } from './ui/picture-panel.js';
 import { showMessage } from './ui/messages.js';
 import { offerRecovery } from './recording/recovery-prompt.js';
 import { wireAutoFrame } from './wiring/autoframe-wiring.js';
 import { wireCameraLook } from './wiring/camera-look-wiring.js';
+import { wireLayout } from './wiring/layout-wiring.js';
 import { wireLook } from './wiring/look-wiring.js';
 import { wireMedia } from './wiring/media-wiring.js';
 import { wireOverlays } from './wiring/overlay-wiring.js';
@@ -75,6 +77,7 @@ async function boot() {
       getMask: () => look?.segmenter.mask() ?? null,
       filterFrame: (frame) => (cameraLook ? cameraLook.filter(frame) : frame),
     }),
+    sideBySide: createLayoutPainter({ images }),
     overlay: createOverlayDrawer(images),
   };
   const compositor = createCompositor($('#output'), getScene, painters, { onFrameError: frameErrorMessage });
@@ -82,6 +85,7 @@ async function boot() {
   framer = autoFrame.framer;
   cameraLook = wireCameraLook({ state, compositor, tracker: autoFrame.tracker });
   look = wireLook({ state, compositor });
+  wireLayout({ state });
   overlays = wireOverlays({ state, images, getScene });
   const media = wireMedia({ state, compositor });
   const source = wireSource({ state, compositor, session: media.session });

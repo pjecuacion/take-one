@@ -36,6 +36,10 @@ contextBridge.exposeInMainWorld('takeOne', {
     list: (options) => invoke('screen:list-sources', options), // { thumbnails: false } skips them
     choose: (id, sound) => invoke('screen:choose', id, sound),
   },
+  layout: {
+    holdKey: (on) => invoke('layout:hold-key', on), // Ctrl+Alt+K in every app → false if taken
+    onToggle: (callback) => ipcRenderer.on('layout:toggle', () => callback()),
+  },
   cleanUp: {
     open: () => invoke('cleanup:open'), // the Take One Enhance window (R66)
   },

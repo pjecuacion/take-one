@@ -25,6 +25,12 @@ Free and open source (MIT). Website: https://takeone.princeapps.app
     still work. In 9:16 the screen sits at the top so your face fits below.
   - Take One hides its own windows from the recording, so the teleprompter can sit over the screen.
   - Screen recordings are 1080p and a steady 30 fps.
+- **Side by side** (Screen + camera, 16:9): your screen on one side, you in a tall 9:16 box on the
+  other, with something behind both. Pick it under **Layout**.
+  - **Behind:** a moving background (Black dots, Soft glow, Waves, Floating lights or Ribbons) in any
+    colour and speed, your own picture, or a plain colour. **Swap sides** puts you on the left.
+  - **Ctrl+Alt+K** switches between side by side and the full-size screen with your bubble, from any
+    app and while you record. Use it when small text needs the whole picture.
 - **Picture:** 16:9 (YouTube), 9:16 (Shorts/TikTok/Reels), 1:1 (square posts) or 4:5 (Instagram/X
   feed), plus mirror, zoom and position.
 - **Grid lines (3×3):** guide lines at the thirds of the picture to help you line yourself up.
@@ -143,6 +149,8 @@ node scripts/make-icon.js   # redraw build/icon.png
   unplugged). Your take is saved; choose what to record again.
 - **The window I'm recording froze or went black in the video:** it was probably minimised.
   Windows can't capture a minimised window, so keep it open, or record the whole screen instead.
+- **"Ctrl+Alt+K is used by another app":** use the **Bubble** and **Side by side** buttons, or close
+  the app that has the key.
 - **A window shows up black:** some apps (often video players) block capture. Record the whole
   screen instead.
 

@@ -4,20 +4,30 @@ import { bubbleLayout } from '../scene/bubble-layout.js';
 import { OUTPUT_SIZES } from '../scene/camera-fit.js';
 import { FOLLOW_STYLES, followStep, startFollow } from '../scene/follow.js';
 
-/** The shape the camera picture is cropped to: the frame, or the square bubble (BUG-016). */
-const isFull = (s) => bubbleLayout(s).shape === 'full';
-const cropShape = (s) => (isFull(s) ? OUTPUT_SIZES[s.format] : { w: 1, h: 1 });
-const zoomFor = (s) => autoZoom(s.framing.zoom, isFull(s) ? s.format : 'square');
+/** What the camera picture is cropped to: the frame, the tall box or the square bubble (BUG-016). */
+function cropFormat(s) {
+  const { shape } = bubbleLayout(s);
+  if (shape === 'full') return s.format;
+  return shape === 'tall' ? 'portrait' : 'square';
+}
+const zoomFor = (s) => autoZoom(s.framing.zoom, cropFormat(s));
 
 export function createAutoFramer(tracker) {
   let follow = startFollow(); // camera space
   let lastMs = null;
+  let lastFormat = null;
+
+  /** Aim straight at the face, already settled: for a clean cut to another layout. */
+  function aimNow(face, src, shape, zoom) {
+    follow = { ...startFollow(), pan: panForFace(face, src, shape, zoom), moving: false };
+  }
 
   return {
     /** Call with every camera frame. */
     onFrame(frame, settings) {
       if (!settings.autoFrame) {
         lastMs = null;
+        lastFormat = null;
         follow = startFollow(); // next time it starts by centring the face
         return;
       }
@@ -28,8 +38,12 @@ export function createAutoFramer(tracker) {
       const face = tracker.face();
       if (!face) return;
       const src = { w: frame.displayWidth, h: frame.displayHeight };
-      const shape = cropShape(settings);
+      const format = cropFormat(settings);
+      const shape = OUTPUT_SIZES[format];
       const zoom = zoomFor(settings);
+      // Pan units differ per shape, so an old aim is wrong in a new one.
+      if (lastFormat && lastFormat !== format) aimNow(face, src, shape, zoom);
+      lastFormat = format;
       const style = FOLLOW_STYLES[settings.autoFrameFollow] ?? FOLLOW_STYLES.calm;
       follow = followStep(follow, panForFace(face, src, shape, zoom), panScale(src, shape, zoom), dtSec, style);
     },

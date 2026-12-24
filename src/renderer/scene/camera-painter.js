@@ -1,7 +1,7 @@
 // Draws the camera layer: the fill around a bubble, the backdrop behind you, you, and the border.
 import { createBackdrop, makeCanvas, sizedCanvas } from './backdrop.js';
 import { createBubblePainter } from './bubble-painter.js';
-import { bubbleBox } from './bubble.js';
+import { cameraBox } from './bubble.js';
 import { cameraSourceRect } from './camera-fit.js';
 import { drawCrop, frameSize, viewFraming } from './draw-crop.js';
 
@@ -30,9 +30,9 @@ export function createCameraPainter({ images, getMask, filterFrame = (frame) => 
 
   return function paintCamera(ctx, rawFrame, scene, timeMs) {
     const frame = filterFrame(rawFrame);
-    const { out, background, bubble, mirror } = scene;
+    const { background, bubble, mirror } = scene;
     const full = bubble.shape === 'full';
-    const box = full ? { x: 0, y: 0, w: out.w, h: out.h } : bubbleBox(scene.place, out);
+    const box = cameraBox(scene);
     const src = frameSize(frame);
     const crop = cameraSourceRect(src, box, viewFraming(scene.framing, mirror));
     const drawCamera = (c, x, y, w, h) => drawCrop(c, frame, crop, x, y, w, h, mirror);

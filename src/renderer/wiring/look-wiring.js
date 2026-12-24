@@ -2,20 +2,7 @@
 import { createSegmenter } from '../media/segmenter.js';
 import { mountLookPanel } from '../ui/look-panel.js';
 import { showMessage } from '../ui/messages.js';
-
-async function pickPicture() {
-  try {
-    const picked = await window.takeOne.images.pick();
-    return picked?.src ?? null;
-  } catch (err) {
-    showMessage({
-      title: "That picture can't be used",
-      detail: /unsupported/.test(err.message) ? 'Use a PNG, JPG or WebP file.' : err.message,
-      tone: 'error', timeoutMs: 10_000,
-    });
-    return null;
-  }
-}
+import { pickPicture } from './pick-picture.js';
 
 export function wireLook({ state, compositor }) {
   let panel = null;

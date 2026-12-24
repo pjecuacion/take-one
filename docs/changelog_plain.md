@@ -1,5 +1,17 @@
 # Changelog (plain English)
 
+## [0.12.0] - 2026-12-24
+
+### Added
+- **Side by side**, a new layout for Screen + camera in 16:9: your screen on one side, you in a tall
+  box on the other, nothing overlapping. **Swap sides** puts you on the left.
+- **Moving backgrounds** behind the two boxes: Black dots, Soft glow, Waves, Floating lights and
+  Ribbons. Choose one of 7 colours or your own, and how fast it moves. You can also use your own
+  picture or a plain colour.
+- **Ctrl+Alt+K** switches between side by side and the full-size screen from any app, even while
+  you're recording.
+- Bubble is still the normal layout, so your picture looks the same until you change it.
+
 ## [0.11.0] - 2026-12-01
 
 ### Added

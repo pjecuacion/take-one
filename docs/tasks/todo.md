@@ -1,82 +1,106 @@
-# Take One 0.11.0 — Camera look (soft skin, face light, colour filters)
+# Take One 0.12.0 — Side by side (screen left, you right, moving background)
 
-On 2026-12-01 Prince asked "can we add soft face? like the one i have on my samsung phone?", then
-"brighten sounds good too, but maybe separate function? i also like the LUTs on my samsung phone",
-and chose **built-in filters plus his own LUT files** ("dont stop until all done", so this plan
-runs straight through without a separate OK). He asked for research on the S26 Ultra's filters.
-Branch `change/camera-look`.
+**Status: approved ("Start building") and built 2026-12-24.** Branch `change/side-by-side`.
+
+On 2026-12-24 Prince described a YouTuber's layout: her screen on the left, herself in a tall 9:16
+box on the right, motion graphics behind both. He saw the wireframe and said "That's exactly what
+I want for Take One."
 
 ## What it is
-A new **Camera look** section with three separate controls. All three change only the camera
-picture (not the screen, not overlays), show in the preview and the video, and work offline.
-- **Soft skin:** Off / Light / Medium / Strong. Smooths skin with an edge-keeping blur; eyes,
-  hair, beard and the room stay sharp. Only skin-coloured parts near your face are smoothed.
-- **Face light:** a slider (0 = off). Brightens your face like a small ring light in front of
-  you; the rest of the picture stays as it is. Needs your face found (the auto-frame face finder).
-- **Colour filter:** None, built-in looks, or your own `.cube` LUT files (**Add a LUT file…**),
-  with a **Strength** slider. Applies to the whole camera picture.
+A new **Layout** choice in **Screen + camera**, for 16:9 videos:
+- **Bubble:** what Take One does today. Stays the default, so an update changes nobody's picture.
+- **Side by side:** the screen on one side, a tall 9:16 camera on the other, nothing overlapping.
 
-Defaults: all off (an update must not change anyone's picture by surprise).
+With Side by side on:
+- **Swap sides** puts you on the left and the screen on the right.
+- **Behind** picks what fills the space around both: **Moving** (5 built-in calm backgrounds; Prince asked for
+  **Black dots** on 2026-12-24 after seeing it on YouTube),
+  **Picture** (your own) or **Colour**.
+- Every moving background works in any colour: 7 ready-made ones (Grey, Blue, Teal, Green, Orange,
+  Red, Purple) or your own, plus a **Speed** slider (0 = still). Black dots in Grey is the default.
+  (Prince, 2026-12-24: the first samples "were all purple".)
+- Your camera keeps everything it has now: soft skin, face light, colour filter, background blur,
+  border, mirror, zoom and auto-frame.
+
+**Switch while recording:** Ctrl+Alt+K (planned as Ctrl+Alt+L, but another app on Prince's PC has
+that key) flips between **Side by side** and **Screen big** (the
+normal bubble layout), so small text can fill the frame when it matters. It works while you're in
+another app; today's F8 and F9 only work inside Take One's windows.
+
+## Sizes (1920×1080)
+| Part | Size | Place |
+|---|---|---|
+| Camera | 432 × 768 (9:16) | right, centred top to bottom, 40 px from the edge |
+| Screen | fits in 1366 × 768, never cropped | left, 40 px from the edge, centred in its space |
+| Gap between | 42 px | |
+
+A 16:9 screen comes out at 1365 × 768, 71% of full width and exactly as tall as the camera. (It was
+65% with a taller camera; Prince asked for a bigger screen and smaller face on 2026-12-24.) A 1080p webcam still has enough
+detail for the tall box (it uses a 607 × 1080 slice of the picture).
 
 ## Non-goals
-- Changing face shape, eye size, make-up, or any "beauty" beyond smoothing and light.
-- Filters on the screen recording or on overlays; filters for Take One Enhance (phone files).
-- Shipping Samsung's own filter or LUT files (they're Samsung's); the built-ins are our own looks.
-- 1D `.cube` LUTs and `.3dl` / `.look` files (only 3D `.cube`, the common kind).
+- 9:16, 1:1 and 4:5 videos: they keep the bubble, because there's no room for two boxes.
+- Dragging or resizing the two boxes; more than two layouts; saving layouts by name.
+- Animated change between layouts: it's a clean cut.
+- Your own video loops as a background (a good next step if the built-in ones aren't enough).
+- A virtual camera for Zoom or streams (use OBS Virtual Camera for that).
 
 ## How it's built
-- `src/shared/settings-camera-look.js`: defaults and repair of `settings.cameraLook`
-  (`softSkin`, `faceLight`, `filter`, `filterStrength`, `luts: [{ id, name }]`).
-- `src/shared/cube-lut.js`: reads `.cube` text (size, domain, data) with clear errors.
-- `src/shared/builtin-looks.js`: each built-in look is a small colour recipe, baked to a 33³ LUT.
-- `src/shared/camera-look-params.js`: settings → shader numbers (levels, face ellipse).
-- `src/renderer/look-gl/`: one WebGL2 stage on the graphics card: upload the camera frame,
-  2-pass edge-keeping blur, then a final pass (skin mask × face area → smooth; face light; 3D LUT
-  with strength). When everything is off the frame passes through untouched (no GPU work).
-- `camera-painter.js` gets the filtered picture instead of the raw frame; the rest (backgrounds,
-  bubble, auto-frame, overlays) is unchanged. The face finder also runs when soft skin or face
-  light is on.
-- Main process: `luts:pick` (file dialog, check it parses, copy into `<data>\luts\<hash>.cube`)
-  and `luts:read` (by id only).
-- UI: `src/renderer/ui/camera-look-panel.js` + wiring; new section in `index.html`.
+- `src/shared/settings-layout.js` (new): defaults and repair of `settings.layout`
+  (`mode`, `cameraSide`, `behind`, `motion`, `colour`, `speed`, `picture`).
+- `src/renderer/scene/side-by-side.js` (new): the sizes above as plain maths; says when the layout
+  is in effect (Screen + camera, 16:9, mode on).
+- `src/renderer/scene/motion-background.js` (new): the 4 backgrounds, drawn from the time only, so
+  the same moment always looks the same and tests can check it.
+- `src/renderer/scene/layout-painter.js` (new): background, then the screen box with round corners.
+- `src/renderer/ui/layout-panel.js` (new) and a section in `index.html`.
+- `src/main/layout-hotkey.js` (new): the Ctrl+Alt+K key, on only in Screen + camera at 16:9.
+- Changed: `bubble-layout.js` (new shape `tall`), `draw-scene.js`, `screen-painter.js`,
+  `camera-painter.js`, `bubble-painter.js` (tall box, clip and border), `auto-framer.js` (aims for
+  a 9:16 crop, not a square), `bubble.js` (the tall box can't be dragged), `settings-schema.js`.
+
+## What YouTubers use (checked 2026-12-24)
+Three still frames from each of 72 videos (8 tutorial searches: Claude Code, AI tools, Notion,
+ChatGPT, n8n, productivity, AI agents, Gemini). Only a few put the face in its own box beside the
+content; most use a small bubble over a full screen. Behind the boxes:
+- near-black with faint dots: Jeff Su, "AI Agents, Clearly Explained"
+- dark navy with faint angular shapes: Futurepedia, "From Zero to Your First AI Agent"
+- a bright orange, pink and blue gradient: Paul J Lipsky, "Gemini Has A New AI Super App"
+- plain black, or one flat or gradient panel: Website Learners, George Vlasyev, Patrisha Dictado
+
+## Risks
+- **Dropped frames:** a moving background is redrawn 30 times a second. Kept cheap by drawing it
+  small and scaling it up. Proof needed: largest gap between frames in a real take (LESSON-005).
+- **Auto-frame aiming wrong** in a new box shape (this was BUG-016). Gets its own test.
+- **Hotkey already taken** by another app: Take One says so, and the button still works.
+- **Busy background distracts:** all 4 are slow and low contrast. Prince judges them by eye.
 
 ## Steps
-- [x] Research the S26 Ultra's filters (names and moods) for the built-in list.
-- [x] Settings + `.cube` reader + built-in looks + params, with unit tests.
-- [x] WebGL stage (soft skin, face light, LUT) and the hook in the camera painter.
-- [x] LUT import in the main process + preload.
-- [x] Camera look panel + wiring (face finder shared with auto-frame).
-- [x] End-to-end tests; manual check on the real camera.
-- [x] README, requirements (§15, R77–R81), both changelogs, version 0.11.0, manual checklist.
-- [ ] Review the diff, commit, PR, merge.
+- [x] 1. Settings and size maths, with unit tests.
+- [x] 2. Draw it: screen box, tall camera, plain colour behind. Auto-frame aims at the tall box.
+- [x] 3. The 4 moving backgrounds, plus Picture. Shown to Prince, who added Black dots and colours.
+- [x] 4. The Layout panel: Bubble / Side by side, Swap sides, Behind, colour, speed.
+- [x] 5. Ctrl+Alt+K, and switching during a take.
+- [x] 6. End-to-end tests, then a real take on the real screen. The real webcam was unplugged, so
+  Prince's face in the tall box is still to check (manual checklist 35).
+- [x] 7. README, requirements (§16, from R82), both changelogs, manual checklist, version 0.12.0.
+- [x] 8. Review the diff, commit, PR, merge.
 
-## Tests (where)
-- `tests/unit/cube-lut.test.js`, `builtin-looks.test.js`, `settings-camera-look.test.js`,
-  `camera-look-params.test.js`, `luts.test.js` (main-process import).
-- `tests/integration/camera-look.e2e.test.js`: a mono filter makes the preview grey and records
-  grey; an imported all-red LUT turns the preview red; soft skin and face light run with no error
-  and frames keep flowing; settings survive a restart.
+## Tests (what, how, where)
+- `tests/unit/side-by-side.test.js`: boxes stay inside the frame and never overlap, swap mirrors
+  them, tall and wide screens fit uncropped, other shapes and sources fall back to the bubble.
+- `tests/unit/settings-layout.test.js`: defaults, bad values repaired, old settings load as Bubble.
+- `tests/unit/motion-background.test.js`: same time gives the same picture; speed 0 stands still.
+- `tests/unit/auto-frame-tall.test.js`: a face off to one side ends up centred in the tall box.
+- `tests/integration/side-by-side.e2e.test.js`: preview and saved video show the screen, camera and
+  background in the right places; switching mid-take keeps recording with no large frame gap;
+  settings survive a restart.
+- By hand: text readable at 71%, the hotkey from another app, and the 4 backgrounds by eye.
 
 ## Review
-- **Research:** the S26 Ultra has 10 film-style photo filters and 4 Cine LUT styles. Samsung's own
-  files can't be shipped (their terms forbid sharing them). Their Log LUTs only fit Samsung Log
-  video. So the 14 built-ins are our own recipes in those moods.
-- **Checked on a real face** (the brand avatar photo played as a fake camera):
-  - Light, Medium and Strong get smoother step by step. Eyes, brows, stubble and teeth stay
-    sharp at every level.
-  - Face light brightens only the face.
-  - The first try at *Warm film* looked washed-out, not warm, and *Vivid* made skin orange.
-    Both were retuned and checked again.
-- **Speed:** 30 fps in the preview with everything on, both at 720p and 1080p, the same as with
-  it all off.
-- **A test that could have lied:** the first face-light/soft-skin end-to-end test still passed
-  with the effect switched off, because Chromium's fake camera picture moves. It now uses a
-  still, grainy skin-coloured video (`TAKEONE_FAKE_VIDEO`). With the effect switched off, all 4
-  camera-look tests now fail, as they should.
-- **Tests:**
-  - 438 unit/integration tests.
-  - The end-to-end suite, including the new camera-look and packaged tests. The 8 packaged tests
-    pass on the 0.11.0 build. Two of them had failed only because `dist/` still held an old
-    0.8.0 build.
-- **Still to check by hand:** manual checklist 33–34 on the real webcam (skin smoothing on real
-  skin under real light, and a LUT from CapCut).
+- Built as planned, plus two changes Prince asked for: Black dots, and colours for every background.
+- Real screen take: 1920×1080, 30.3 fps, largest gap 0.041 s.
+- Changed from the plan: the key is Ctrl+Alt+K, because Ctrl+Alt+L was already taken on this PC.
+- Not checked: a real face in the tall box, and pressing the key from another app during a take
+  (tests check that the key is held and what it does, not the physical press).
+- Next idea from Prince (2026-12-24): animated switches from full-screen camera to side by side.
