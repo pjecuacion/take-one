@@ -8,9 +8,10 @@ const CURSORS = { nw: 'nwse-resize', se: 'nwse-resize', ne: 'nesw-resize', sw: '
 
 /**
  * getItems(): what can be clicked, back to front (the camera bubble first, then the overlays).
- * behind: what a drag does where there's nothing to click (see spot-drag.js).
+ * inside: moves your own picture in its box (see spot-drag.js): in Side by side with a plain drag, in
+ * the bubble with Ctrl held, because a plain drag moves the bubble itself.
  */
-export function attachEditor(editCanvas, { actions, getScene, getItems = () => getScene().overlays, behind }) {
+export function attachEditor(editCanvas, { actions, getScene, getItems = () => getScene().overlays, inside }) {
   let drag = null;
   const out = () => getScene().out;
   const rect = () => editCanvas.getBoundingClientRect();
@@ -24,12 +25,14 @@ export function attachEditor(editCanvas, { actions, getScene, getItems = () => g
     return { p, selected, handle, hitId: handle ? selected.id : hitTest(getItems(), p) };
   }
 
+  const movesInside = (e, handle, hitId) => !hitId || (e.ctrlKey && !handle && hitId === 'camera');
+
   function onDown(e) {
     if (e.button !== 0) return;
     const { p, selected, handle, hitId } = pointAt(e);
     actions.select(hitId);
-    if (!hitId) {
-      if (behind.start(p)) editCanvas.setPointerCapture(e.pointerId);
+    if (movesInside(e, handle, hitId)) {
+      if (inside.start(p)) editCanvas.setPointerCapture(e.pointerId);
       return;
     }
     const orig = handle ? selected : getItems().find((o) => o.id === hitId);
@@ -40,14 +43,14 @@ export function attachEditor(editCanvas, { actions, getScene, getItems = () => g
   function hover(e) {
     const { p, handle, hitId } = pointAt(e);
     if (handle) return CURSORS[handle];
-    if (hitId) return 'move';
-    return behind.hits(p) ? 'grab' : 'default';
+    if (!movesInside(e, handle, hitId)) return 'move';
+    return inside.hits(p) ? 'grab' : 'default';
   }
 
   function onMove(e) {
-    if (behind.dragging()) {
+    if (inside.dragging()) {
       editCanvas.style.cursor = 'grabbing';
-      behind.move(toCanvas(e));
+      inside.move(toCanvas(e));
       return;
     }
     if (!drag) {
@@ -67,7 +70,7 @@ export function attachEditor(editCanvas, { actions, getScene, getItems = () => g
   }
 
   function onUp() {
-    behind.end();
+    inside.end();
     const o = drag?.moved ? actions.selected() : null;
     if (o) actions.update(o.id, clampOnCanvas(o, out()), { record: false });
     drag = null;

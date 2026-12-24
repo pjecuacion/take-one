@@ -1,5 +1,7 @@
 // Screen + camera layouts: the camera as a bubble over the screen, side by side with something
 // behind both (0.12.0), or just you, filling the picture (0.13.0). Defaults and repair, shared by the main process and the page.
+import { normalizeSpot } from './settings-look.js';
+
 export const LAYOUT_MODES = ['camera', 'side', 'bubble'];
 export const CAMERA_SIDES = ['right', 'left'];
 export const BEHIND = ['moving', 'picture', 'colour'];
@@ -18,12 +20,9 @@ export function defaultLayout() {
   return {
     mode: 'bubble', cameraSide: 'right', behind: 'moving', motion: 'black', colour: BACKGROUND_COLOURS.Grey, speed: 0.4, picture: null,
     transition: 'pop',
-    spot: null, // which part of the camera shows in Side by side: { x, y } from -1 to 1, or null for the Picture sliders
+    spot: null, // which part of the camera shows in Side by side (see normalizeSpot)
   };
 }
-
-const within = (v) => Math.min(1, Math.max(-1, v));
-const normalizeSpot = (v) => (Number.isFinite(v?.x) && Number.isFinite(v?.y) ? { x: within(v.x), y: within(v.y) } : null);
 
 export function normalizeLayout(v) {
   const l = isObject(v) ? v : {};

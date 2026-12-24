@@ -846,3 +846,12 @@ Prince films off-centre, and the tall box showed the middle of the camera.
 - **R107** Side by side has its own spot (`layout.spot`). Until you choose one it follows the Picture sliders;
   the sliders and **Reset picture** then move that spot while you're in Side by side. Zoom is shared.
 - **R108** Just you and Bubble never move with it, and each scene remembers its own spot.
+
+## 22. Version 0.18.0 — Drag your own picture inside the bubble (asked 2026-12-25)
+- **R109** Holding **Ctrl** and dragging in the bubble chooses which part of the camera shows, also during a
+  take, with the same edges and Auto-frame rule as R106. A plain drag still moves the bubble, and a drag on a
+  corner still resizes it.
+- **R110** The bubble has its own spot (`bubble.spot`), used wherever the camera is a bubble, in every picture
+  shape. Until you choose one it follows the Picture sliders; the sliders and **Reset picture** then move that
+  spot while you're in Bubble. Zoom is shared.
+- **R111** Just you and Side by side never move with it, and each scene remembers it.

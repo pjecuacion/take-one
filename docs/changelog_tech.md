@@ -1,5 +1,19 @@
 # Changelog (technical)
 
+## [0.18.0] - 2026-12-25
+
+### Files
+- Renamed: `side-spot.js` is now `camera-spot.js` (new `spotHome`), as it serves the bubble too.
+- Changed: `spot-drag.js`, `editor.js` (`behind` is now `inside`; Ctrl on the bubble), `overlay-wiring.js`,
+  `settings-look.js` (`normalizeSpot`, `bubble.spot`), `settings-layout.js`, `picture-panel.js`, `index.html`.
+- Tests: `camera-spot.test.js` (was `side-spot`), `bubble-spot.e2e.test.js`, `helpers/colour-camera.js`.
+
+### API
+- Settings: new `bubble.spot`, `{ x, y }` from -1 to 1, or `null` to follow the Picture sliders.
+
+### Migration
+- None: old bubbles and scenes get no spot.
+
 ## [0.17.0] - 2026-12-25
 
 ### Files
