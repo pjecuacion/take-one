@@ -2,7 +2,7 @@
 import { ZOOM_AMOUNTS } from '../../shared/settings-source.js';
 
 const HINTS = {
-  ready: 'From any app, even while recording: Ctrl+Alt+Z.',
+  ready: '',
   window: 'Zoom works when you record a whole screen, not one window.',
   hidden: "Just you doesn't show the screen, so there's nothing to zoom.",
   none: '',

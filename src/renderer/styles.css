@@ -113,6 +113,24 @@ select:disabled, input:disabled, button:disabled { opacity: 0.5; cursor: default
 .layer-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .layer-row button { background: none; border: 0; width: 24px; height: 24px; border-radius: 4px; cursor: pointer; color: var(--muted); }
 .layer-row button:hover { background: var(--border); color: var(--text); }
+.key-field { background: var(--panel-2); border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; cursor: pointer; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.key-field:hover { border-color: var(--select); }
+.key-field.choosing { border-color: var(--select); color: var(--text); }
+#scenes-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+#scenes-list:empty { display: none; }
+.scene { border: 1px solid var(--border); border-radius: 8px; padding: 5px; background: var(--panel-2); }
+.scene.active { border-color: var(--accent); }
+.scene-line { display: flex; align-items: center; gap: 6px; }
+.scene-pick { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; background: none; border: 0; padding: 5px; cursor: pointer; text-align: left; }
+.scene.active .scene-pick { font-weight: 600; }
+.scene-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scene-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); visibility: hidden; }
+.scene.changed .scene-dot { visibility: visible; }
+.scene-rename { flex: 1; }
+.scene .key-field { background: var(--panel); }
+.scene-tools { display: flex; gap: 12px; padding: 4px 5px 2px; }
+.scene-tools button { background: none; border: 0; padding: 0; color: var(--select); cursor: pointer; font-size: 12px; }
+#scene-save { text-align: center; }
 .empty-hint { margin: 0; color: var(--muted); }
 #cleanup-btn { margin-top: 2px; }
 

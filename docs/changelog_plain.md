@@ -1,5 +1,21 @@
 # Changelog (plain English)
 
+## [0.16.0] - 2026-12-25
+
+### Added
+- **Scenes:** save your layout, background, bubble, filter and camera blur as a scene, up to 9. Switch with
+  **Ctrl+Alt+1** to **9** from any app, even while recording, or click the scene.
+- **Your own keys:** click any key in Take One and press the one you want instead. This works for scenes,
+  layouts and zoom.
+- The version is now in the window's title bar, so you can always see which one you have.
+- **A key for each layout:** **Ctrl+1** is Just you, **Ctrl+2** is Side by side, **Ctrl+3** is Bubble.
+
+### Changed
+- **Ctrl+Alt+K** now goes round all three layouts. **Ctrl+Alt+J** is gone: use **Ctrl+1**.
+- While you record your screen and camera in 16:9, Ctrl+1 to 3 don't change tabs in your browser. You can
+  choose other keys under **Layout**.
+- If another app uses more than one of your keys, you get one message about all of them.
+
 ## [0.15.0] - 2026-12-25
 
 ### Added

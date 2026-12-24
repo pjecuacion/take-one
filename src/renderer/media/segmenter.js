@@ -53,6 +53,9 @@ export function createSegmenter({ onUnavailable } = {}) {
   }
 
   return {
+    /** Load the model now, so the first cut-out comes at once. */
+    preload() { if (!segmenter && !loading) load(); },
+    failed: () => failed,
     /** Call with each camera frame while a background effect is on. */
     process(frame) {
       if (failed) return;

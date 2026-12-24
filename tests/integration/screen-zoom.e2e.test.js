@@ -12,13 +12,14 @@ import { CORNERS, useColourScreen } from './helpers/colour-screen.js';
 import { near, readPixel } from './helpers/frames.js';
 import { closeApp, launchApp } from './helpers/launch.js';
 import { frameTimes, probeVideo } from './helpers/probe.js';
+import { isHeld, TEST_KEYS } from './helpers/test-keys.js';
 import { startTake, waitForSaved } from './helpers/ui.js';
 
 const seed = (more = {}) => ({
   countdown: false, source: 'screen+camera', screen: { id: 'test:screen', name: 'Test screen' }, ...more,
 });
-const pressKey = (app) => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].webContents.send('zoom:key', 'zoom'));
-const keyHeld = (app) => app.evaluate(({ globalShortcut }) => globalShortcut.isRegistered('Control+Alt+Z'));
+const pressKey = (app) => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].webContents.send('keys:press', 'zoom'));
+const keyHeld = (app) => isHeld(app, TEST_KEYS.zoom);
 const zoom = (page) => page.evaluate(() => window.__takeOneTest.zoom()?.zoom ?? 1);
 const mouseAt = (page, x, y) => page.evaluate((at) => window.__takeOneTest.forceMouse(at), { x, y });
 

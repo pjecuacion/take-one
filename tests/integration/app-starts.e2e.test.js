@@ -1,6 +1,6 @@
 /*
  * Purpose: the app opens one secure window and refuses to run twice.
- * Expected: title "Take One", version from package.json in the footer, no Node access in the
+ * Expected: version from package.json in the title bar and the footer, no Node access in the
  *   page, and a second copy exits while the first keeps its single window (R29).
  * Related bug/lesson: none.
  * Preconditions: npm install done (Electron binary present). Uses fake media and temp folders.
@@ -14,7 +14,8 @@ const { version } = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 
 
 test('opens one window called Take One', async () => {
   const { app, page } = await launchApp();
-  expect(await page.title()).toBe('Take One');
+  expect(await page.title()).toBe(`Take One ${version}`); // the title bar (R104)
+  expect(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].getTitle())).toBe(`Take One ${version}`);
   expect(app.windows()).toHaveLength(1);
   await expect(page.locator('#app-version')).toHaveText(version);
   await closeApp(app);

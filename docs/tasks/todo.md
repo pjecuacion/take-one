@@ -1,6 +1,6 @@
 # Take One 0.16.0 — Scenes with your own keys
 
-**Status: waiting for Prince's OK.** Asked for on 2026-12-25 ("in OBS I can assign shortcuts to scenes").
+**Status: approved 2026-12-25 ("Start building").** Branch: `change/scenes`. Asked for on 2026-12-25 ("in OBS I can assign shortcuts to scenes").
 The 0.15 plan is in `archive/0.15-plan.md`.
 
 ## Order (one version each)
@@ -14,6 +14,8 @@ The 0.15 plan is in `archive/0.15-plan.md`.
   a take. Clicking a scene does the same.
 - **Your own keys:** click a key, then press the one you want. This also works for the three keys we have
   now (Ctrl+Alt+J, K and Z).
+- **Added while building (2026-12-25):** Ctrl+1, 2 and 3 for Just you, Side by side and Bubble, and
+  Ctrl+Alt+K goes round them, instead of Ctrl+Alt+J and K. The version shows in the title bar.
 - **A scene only changes when you say so.** If you change something after choosing a scene, a dot shows it
   and **Update** saves it. In OBS every change is saved into the scene at once, which is easy to do by
   accident while recording.
@@ -65,12 +67,12 @@ in isn't saved either: that stays on Ctrl+Alt+Z.
 - **Pauses on a busy PC** (BUG-035): the same 0.1 s limit is tested.
 
 ## Steps
-- [ ] 1. Measure a switch that changes layout, filter and camera background at once, during a take.
-- [ ] 2. Scenes in the settings: save, apply, update, repair.
-- [ ] 3. The panel, and a picture of it for Prince to judge.
-- [ ] 4. Scene keys, then changing any key.
-- [ ] 5. Fade when only the look changes.
-- [ ] 6. App tests, README, requirements §20, changelogs, checklist, version 0.16.0, PR, merge.
+- [x] 1. Measure a switch that changes layout, filter and camera background at once, during a take.
+- [x] 2. Scenes in the settings: save, apply, update, repair.
+- [x] 3. The panel, and a picture of it for Prince to judge.
+- [x] 4. Scene keys, then changing any key.
+- [x] 5. Fade when only the look changes.
+- [x] 6. App tests, README, requirements §20, changelogs, checklist, version 0.16.0, PR, merge.
 - [ ] 7. Installer: build and test. Install and release only when Prince says so.
 
 ## Tests
@@ -81,3 +83,10 @@ in isn't saved either: that stays on Ctrl+Alt+Z.
   restart; switching three scenes during a take, each in the video, about 30 fps, no gap over 0.1 s;
   a changed key works and the old one is given back.
 - By hand (checklist): switching from a browser during a real take, and a key another app has.
+
+## Review (2026-12-25)
+- Built as planned, plus a key for each layout and the version in the title bar, both asked for on the day.
+- 676 unit tests and 113 app tests pass.
+- Measured: a switch shows 0.01-0.2 s after the key on a busy PC; the real room never showed. The first
+  switch to a camera background holds the picture for 0.08-0.095 s at 98% graphics load (R101).
+- Not fixed here: a short pause at the very start of a take on a busy PC (BUG-035).

@@ -116,6 +116,21 @@ describe('the clock', () => {
     step(ctx, scene('side'), OUT, 0);
     expect(step(ctx, scene('side', { cameraSide: 'left' }), OUT, 33).view).toBeTruthy();
   });
+  it('a scene with the same layout fades, also where there are no layouts; with Cut it just changes', () => {
+    const at = (switches, layout, more) => ({ ...scene('side', layout, more), switches });
+    for (const more of [{}, { source: 'camera' }]) {
+      const step = start();
+      expect(step(ctx, at(0, {}, more), OUT, 0)).toBeNull();
+      expect(step(ctx, at(1, {}, more), OUT, 100).alpha).toBe(1);
+      expect(step(ctx, at(1, {}, more), OUT, 100 + FADE_MS)).toBeNull();
+      expect(step(ctx, at(2, { transition: 'cut' }, more), OUT, 900)).toBeNull();
+    }
+  });
+  it('a scene with another layout moves the way it says', () => {
+    const step = start();
+    step(ctx, { ...scene('camera'), switches: 0 }, OUT, 0);
+    expect(step(ctx, { ...scene('side', { transition: 'push' }), switches: 1 }, OUT, 100).view).toBeTruthy();
+  });
   it('Fade keeps the old picture and lets it go; Cut does nothing', () => {
     const fade = start();
     fade(ctx, scene('camera'), OUT, 0);

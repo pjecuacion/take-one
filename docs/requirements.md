@@ -807,3 +807,31 @@ Prince liked the idea of a cursor zoom on 2026-12-24 and approved the plan the n
 
 **Not in 0.15.0:** zooming a window, automatic zoom, click rings, a bigger pointer, overlays that stick to
 the zoomed screen, adding a zoom after recording.
+
+## 20. Version 0.16.0 — Scenes with your own keys (agreed 2026-12-25)
+Prince asked for OBS-style scenes with shortcuts and approved the plan the same day.
+
+- **R99** A scene is a saved setup with a name and a key, at most 9. It remembers the layout (with side,
+  what's behind and the switch), the bubble and its place, the camera background, the filter, soft skin and
+  face light, the gap colour and the zoom amount. It never changes the camera, mic, sound, recorded screen,
+  video shape, layers, LUT files or favourites. (`settings-scenes.js`.)
+- **R100** A scene changes only with **Update**; a dot shows when things differ from it. Scenes can be
+  renamed, moved and deleted (with **Undo**).
+- **R101** A switch waits until the scene's filter and camera background are ready, so your real room never
+  shows and nothing pops in late. What scenes use is started when Take One opens. The first switch to
+  a camera background may hold the picture for up to 0.1 s on a PC that's flat out (measured 0.08-0.095 s;
+  0.12-0.17 s without this).
+- **R102** A new layout moves with the scene's own switch. With the same layout, the picture fades (0.24 s),
+  or just changes with **Cut**. Outside Screen + camera at 16:9 a scene changes only the look.
+- **R103** Every key that works from any app can be changed: scenes (Ctrl+Alt+1 to 9 at first), layouts
+  and zoom. A key needs Ctrl or Alt, or is an F key. F8, F9, F12 alone, Alt+F4 and
+  keys already in use are refused with a reason. A key other apps often use gets a warning.
+- **R104** The version is in the window's title bar, always in sight (asked for on 2026-12-25). It was only at
+  the bottom of the side panel.
+- **R105** Each layout has its own key: **Ctrl+1** Just you, **Ctrl+2** Side by side, **Ctrl+3** Bubble, and
+  **Ctrl+Alt+K** goes round all three. Prince asked for these on 2026-12-25. They're held only in Screen +
+  camera at 16:9, because they stop Ctrl+1 to 3 from changing tabs in a browser; the panel says so. This
+  replaces Ctrl+Alt+J (R88) and what Ctrl+Alt+K did (R86).
+
+**Not in 0.16.0:** different layers per scene, different cameras or screens per scene, scene folders per
+channel, sharing scenes, switching by itself.

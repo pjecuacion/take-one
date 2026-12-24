@@ -1,4 +1,4 @@
-// Notices a layout change and runs the switch. Each switch starts from what is on the picture right
+// Notices a layout change or a scene switch and runs the animation. Each switch starts from what is on the picture right
 // then, so pressing the key again halfway never makes anything jump.
 import { makeCanvas, sizedCanvas } from './backdrop.js';
 import { layoutOf, layoutView } from './layout-view.js';
@@ -15,14 +15,25 @@ export function createTransitionClock({ canvas = makeCanvas } = {}) {
   let shown = null; // the view last drawn
   let move = null; // { style, from, startMs, id }
   let count = 0;
+  let switches = 0; // scene switches seen so far
   const old = canvas(); // the last picture, for the fade
 
-  function begin(ctx, scene, timeMs) {
-    const style = scene.layout.transition;
+  function begin(ctx, style, timeMs) {
     move = style === 'cut' ? null : { style, from: shown, startMs: timeMs, id: ++count };
     if (style !== 'fade') return;
     const { width, height } = ctx.canvas;
     sizedCanvas(old, width, height).getContext('2d').drawImage(ctx.canvas, 0, 0);
+  }
+
+  /** A new layout moves its own way; a scene that only looks different fades. */
+  function notice(ctx, scene, next, timeMs) {
+    const style = scene.layout.transition;
+    const switched = (scene.switches ?? 0) !== switches;
+    switches = scene.switches ?? 0;
+    if (key && next && next !== key) begin(ctx, style, timeMs);
+    else if (switched) begin(ctx, style === 'cut' ? 'cut' : 'fade', timeMs);
+    else if (next !== key) move = null;
+    key = next;
   }
 
   /**
@@ -31,13 +42,8 @@ export function createTransitionClock({ canvas = makeCanvas } = {}) {
    */
   return function step(ctx, scene, screenSize, timeMs) {
     const next = keyOf(scene);
-    if (!next) {
-      key = shown = move = null;
-      return null;
-    }
-    const to = layoutView(scene, screenSize);
-    if (key && next !== key) begin(ctx, scene, timeMs);
-    key = next;
+    const to = next ? layoutView(scene, screenSize) : null;
+    notice(ctx, scene, next, timeMs);
     const p = move ? (timeMs - move.startMs) / (move.style === 'fade' ? FADE_MS : SWITCH_MS) : 1;
     if (p >= 1 || p < 0) {
       move = null;
