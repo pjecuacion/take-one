@@ -4,7 +4,7 @@ import { bubbleLayout } from './bubble-layout.js';
 import { drawCrop, frameSize, viewFraming } from './draw-crop.js';
 import { paintMoving } from './moving-painter.js';
 import { paintScreen } from './screen-painter.js';
-import { framingFor } from './side-spot.js';
+import { framingFor } from './camera-spot.js';
 import { isScreenSource } from '../../shared/settings-source.js';
 
 /** Everything the drawing needs, taken from settings. `framing` can be overridden by auto-frame. */

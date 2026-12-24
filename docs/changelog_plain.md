@@ -1,5 +1,16 @@
 # Changelog (plain English)
 
+## [0.18.0] - 2026-12-25
+
+### Added
+- **Move yourself inside the bubble:** hold **Ctrl** and drag in the bubble to choose which part of the
+  camera shows. A plain drag still moves the bubble itself. It works while you record too, and each scene
+  remembers it.
+
+### Changed
+- In Bubble, **Left / right** and **Up / down** under **Picture** move only the bubble's picture. Just you
+  and Side by side stay where they are.
+
 ## [0.17.0] - 2026-12-25
 
 ### Added

@@ -2,7 +2,7 @@
 // follows), zoom and position.
 import { AUTO_FRAME_FOLLOWS } from '../../shared/settings-schema.js';
 import { OUTPUT_SIZES } from '../scene/camera-fit.js';
-import { framingFor, withPosition } from '../scene/side-spot.js';
+import { framingFor, withPosition } from '../scene/camera-spot.js';
 
 const $ = (selector) => document.querySelector(selector);
 const FORMAT_IDS = ['landscape', 'portrait', 'square', 'feed'];
@@ -32,7 +32,7 @@ export function mountPicturePanel(state) {
     button.addEventListener('click', () => set({ autoFrameFollow: follow }));
   }
   el.zoom.addEventListener('input', () => setFraming({ zoom: Number(el.zoom.value) }));
-  // In Side by side these move its own spot; zoom is the same in every layout (R107).
+  // In Side by side and Bubble these move its own spot; zoom is the same in every layout (R107).
   el.panX.addEventListener('input', () => state.update((s) => withPosition(s, { panX: Number(el.panX.value) })));
   el.panY.addEventListener('input', () => state.update((s) => withPosition(s, { panY: Number(el.panY.value) })));
   el.reset.addEventListener('click', () => {

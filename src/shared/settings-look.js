@@ -21,8 +21,13 @@ export function defaultBubble() {
   return {
     shape: 'full', around: 'colour', aroundColour: '#111827', aroundPicture: null,
     border: 'none', borderColour: '#ffffff', borderWidth: 10, laserStyle: 'rainbow',
+    spot: null, // which part of the camera shows in the bubble (see normalizeSpot)
   };
 }
+
+const within = (v) => Math.min(1, Math.max(-1, v));
+/** Which part of the camera shows: { x, y } from -1 to 1, or null for the Picture sliders. */
+export const normalizeSpot = (v) => (Number.isFinite(v?.x) && Number.isFinite(v?.y) ? { x: within(v.x), y: within(v.y) } : null);
 
 export const defaultPlace = () => ({ cx: 0.5, cy: 0.5, size: 0.7 });
 
@@ -49,6 +54,7 @@ export function normalizeBubble(v) {
     borderColour: colour(b.borderColour, d.borderColour),
     borderWidth: clamp(b.borderWidth, 1, 60, d.borderWidth),
     laserStyle: oneOf(LASER_STYLES, b.laserStyle, d.laserStyle),
+    spot: normalizeSpot(b.spot),
   };
 }
 

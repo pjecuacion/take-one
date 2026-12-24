@@ -1,6 +1,7 @@
 /*
- * Purpose: Side by side has its own spot in the camera picture, chosen by dragging (0.17.0, R106-R108).
- * Expected: the picture follows the mouse exactly and stops at its edge; Just you and Bubble don't move;
+ * Purpose: Side by side and the bubble each have their own spot in the camera picture, chosen by dragging
+ *   (0.17.0, R106-R108; 0.18.0, R109-R111).
+ * Expected: the picture follows the mouse exactly and stops at its edge; the other layouts don't move;
  *   without a spot the Picture sliders count; auto-frame refuses the drag; a damaged spot is dropped.
  * Related bug/lesson: none.
  * Preconditions: none.
@@ -9,8 +10,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { createSpotDrag } from '../../src/renderer/overlays/spot-drag.js';
 import { cameraSourceRect } from '../../src/renderer/scene/camera-fit.js';
 import { sideBoxes } from '../../src/renderer/scene/side-by-side.js';
-import { dragPosition, framingFor, withPosition } from '../../src/renderer/scene/side-spot.js';
+import { dragPosition, framingFor, withPosition } from '../../src/renderer/scene/camera-spot.js';
 import { normalizeLayout } from '../../src/shared/settings-layout.js';
+import { normalizeBubble } from '../../src/shared/settings-look.js';
 import { applySetup, isChanged, setupOf } from '../../src/shared/settings-scenes.js';
 import { defaultSettings } from '../../src/shared/settings-schema.js';
 
@@ -47,6 +49,20 @@ describe('its own spot', () => {
     }
     expect(withPosition(settings({ mode: 'bubble' }), { panX: 0.6 }).layout.spot).toBeNull();
   });
+  it('the bubble has its own, in every shape of picture, and Side by side keeps its spot', () => {
+    const side = withPosition(settings(), { panX: -0.5 });
+    const both = withPosition({ ...side, layout: { ...side.layout, mode: 'bubble' } }, { panX: 0.6 });
+    expect(both.bubble.spot).toEqual({ x: 0.6, y: 0 });
+    expect(both.layout.spot).toEqual({ x: -0.5, y: 0 });
+    expect(framingFor({ ...both, format: 'portrait' }).panX).toBe(0.6);
+    expect(framingFor({ ...both, layout: { ...both.layout, mode: 'side' } }).panX).toBe(-0.5);
+    expect(framingFor({ ...both, layout: { ...both.layout, mode: 'camera' } }).panX).toBe(0);
+    const cameraOnly = { ...both, source: 'camera' };
+    expect(framingFor({ ...cameraOnly, bubble: { ...both.bubble, shape: 'full' } }).panX).toBe(0);
+    expect(framingFor({ ...cameraOnly, bubble: { ...both.bubble, shape: 'circle' } }).panX).toBe(0.6);
+    const scene = { setup: setupOf(both) };
+    expect(applySetup(settings(), scene.setup).bubble.spot).toEqual({ x: 0.6, y: 0 });
+  });
   it('is remembered by a scene', () => {
     const left = withPosition(settings(), { panX: -0.5 });
     const scene = { setup: setupOf(left) };
@@ -57,6 +73,8 @@ describe('its own spot', () => {
   });
   it('is repaired: out of range is pulled in, damaged is dropped', () => {
     expect(normalizeLayout({ spot: { x: 4, y: -0.2 } }).spot).toEqual({ x: 1, y: -0.2 });
+    expect(normalizeBubble({ spot: { x: -3, y: 0 } }).spot).toEqual({ x: -1, y: 0 });
+    expect(normalizeBubble({ spot: 'x' }).spot).toBeNull();
     for (const spot of [undefined, null, 'x', {}, { x: 1 }, { x: NaN, y: 0 }]) expect(normalizeLayout({ spot }).spot).toBeNull();
   });
 });
@@ -86,9 +104,20 @@ describe('dragging', () => {
     expect(onRefused).toHaveBeenCalledOnce();
     expect(now().layout.spot).toBeNull();
   });
-  it('does nothing without a camera, or in the other layouts', () => {
+  it('follows the mouse inside the bubble, and leaves the bubble where it is', () => {
+    const place = { cx: 0.5, cy: 0.5, size: 0.5 };
+    const s = settings({ mode: 'bubble' }, { screenBubblePlace: { ...defaultSettings('x').screenBubblePlace, landscape: place } });
+    const { drag, now } = make(s);
+    expect(drag.start({ x: 200, y: 540 })).toBe(false);
+    expect(drag.start({ x: 960, y: 540 })).toBe(true);
+    drag.move({ x: 860, y: 540 });
+    const shift = (now().bubble.spot.x * (1920 - 1080)) / 2; // camera pixels
+    expect(shift * (540 / 1080)).toBeCloseTo(100, 3); // the bubble is 540 wide and shows 1080
+    expect(now().screenBubblePlace.landscape).toEqual(place);
+  });
+  it('does nothing without a camera, or in Just you', () => {
     expect(make(settings(), null).drag.hits(inside)).toBe(false);
-    expect(make(settings({ mode: 'bubble' })).drag.hits(inside)).toBe(false);
+    expect(make(settings({ mode: 'camera' })).drag.hits(inside)).toBe(false);
     const { drag, now } = make(settings());
     drag.start(inside);
     now().layout.mode = 'camera'; // a key was pressed mid-drag

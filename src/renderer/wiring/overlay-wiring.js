@@ -37,7 +37,7 @@ function imageAdder(actions) {
   };
 }
 
-/** Drag your own picture in Side by side. cameraTrack(): the live camera, or nothing. */
+/** Drag your own picture in Side by side or the bubble. cameraTrack(): the live camera, or nothing. */
 function spotDrag(state, cameraTrack) {
   return createSpotDrag({
     state,
@@ -65,7 +65,7 @@ export function wireOverlays({ state, images, getScene, cameraTrack }) {
     const bubble = bubbleItem(s, OUTPUT_SIZES[s.format]);
     return bubble ? [bubble, ...s.overlays[s.format]] : s.overlays[s.format];
   };
-  attachEditor(editLayer, { actions, getScene, getItems, behind: spotDrag(state, cameraTrack) });
+  attachEditor(editLayer, { actions, getScene, getItems, inside: spotDrag(state, cameraTrack) });
 
   render = () => {
     layers.render(actions.list(), actions.selectedId());

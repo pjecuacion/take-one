@@ -3,7 +3,7 @@ import { autoZoom, panForFace, panScale } from '../scene/auto-frame.js';
 import { bubbleLayout } from '../scene/bubble-layout.js';
 import { OUTPUT_SIZES } from '../scene/camera-fit.js';
 import { FOLLOW_STYLES, followStep, startFollow } from '../scene/follow.js';
-import { framingFor } from '../scene/side-spot.js';
+import { framingFor } from '../scene/camera-spot.js';
 
 /** What the camera picture is cropped to: the frame, the tall box or the square bubble (BUG-016). */
 function cropFormat(s) {
