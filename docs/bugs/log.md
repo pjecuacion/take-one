@@ -37,4 +37,4 @@
 | [BUG-033](BUG-033.md) | Peaks went over −1 dB after the AAC step | Fixed in 0.9.1 | Low | 2026-11-30 |
 | [BUG-034](BUG-034.md) | Enhance could get stuck on "working" | Fixed in 0.14.1 | Medium | 2026-11-30 |
 | [BUG-035](BUG-035.md) | A short pause (0.10-0.22 s) in 4 test takes on a busy PC | Open (watching) | Medium | 2026-12-24 |
-| [BUG-036](BUG-036.md) | Filter pictures stayed blank when the PC was short of memory | Open | Low | 2026-12-24 |
+| [BUG-036](BUG-036.md) | Filter pictures stayed blank when the PC was short of memory | Fixed in 0.15.0 | Low | 2026-12-24 |

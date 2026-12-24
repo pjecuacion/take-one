@@ -6,22 +6,33 @@ import { frameSize } from '../scene/draw-crop.js';
 
 export const THUMB = { w: 112, h: 63 };
 const REST_MS = 25; // between tiles, so a busy PC keeps its time for the take
+const RETRY_MS = 300;
+const TROUBLE_MS = 2000; // say so when there's still no picture after this long
 
-export function createLookThumbs({ ask, loadLut }) {
+/** onTrouble(on): the pictures can't be drawn right now, or they can again. */
+export function createLookThumbs({ ask, loadLut, onTrouble = () => {}, now = () => performance.now() }) {
   let ready = false; // the worker has a still
   let waiting = null; // called when the next still is in
   let run = 0;
+  let askedMs = 0;
+  let troubled = false;
+
+  function trouble(on) {
+    if (on !== troubled) onTrouble(on);
+    troubled = on;
+  }
 
   async function keepStill(frame, mirror, done) {
-    const r = cameraSourceRect(frameSize(frame), THUMB, { zoom: 1, panX: 0, panY: 0 });
-    const size = { resizeWidth: THUMB.w, resizeHeight: THUMB.h, resizeQuality: 'medium' };
+    const crop = cameraSourceRect(frameSize(frame), THUMB, { zoom: 1, panX: 0, panY: 0 });
     try {
-      const bitmap = await createImageBitmap(frame, r.sx, r.sy, r.sw, r.sh, size);
-      await ask('still', { bitmap, mirror, ...THUMB }, [bitmap]);
+      const copy = frame.clone();
+      await ask('still', { frame: copy, crop, mirror, ...THUMB }, [copy]);
       ready = true;
+      trouble(false);
       done();
-    } catch {
-      waiting ??= done; // that frame was no good: use the next one
+    } catch { // that frame was no good, or the PC is short of memory (BUG-036): use a later one
+      if (now() - askedMs > TROUBLE_MS) trouble(true);
+      setTimeout(() => { waiting ??= done; }, RETRY_MS);
     }
   }
 
@@ -43,7 +54,10 @@ export function createLookThumbs({ ask, loadLut }) {
     async draw(tiles, { fresh }) {
       run += 1;
       const mine = run;
-      if (fresh || !ready) await new Promise((done) => { waiting = done; });
+      if (fresh || !ready) {
+        askedMs = now();
+        await new Promise((done) => { waiting = done; });
+      }
       for (const tile of tiles) {
         if (mine !== run) return;
         try {
@@ -52,6 +66,9 @@ export function createLookThumbs({ ask, loadLut }) {
         await new Promise((done) => { setTimeout(done, REST_MS); });
       }
     },
-    stop() { run += 1; },
+    stop() {
+      run += 1;
+      trouble(false);
+    },
   };
 }
