@@ -73,7 +73,10 @@ export function mountLookPanel(state, { pickPicture }) {
     const overScreen = isScreenSource(s.source);
     $('#bubble-options').hidden = shape === 'full' || shape === 'none';
     $('#bubble-around-rows').hidden = overScreen;
-    $('#bubble-shape-hint').hidden = !(overScreen && shape !== 'none' && bubble.shape === 'full');
+    const sideBySide = shape === 'tall';
+    $('#bubble-shape-hint').hidden = !(overScreen && shape !== 'none' && !sideBySide && bubble.shape === 'full');
+    $('#bubble-shape-row').hidden = sideBySide; // side by side has its own tall shape
+    $('#bubble-drag-hint').hidden = sideBySide;
   }
 
   state.subscribe(render);

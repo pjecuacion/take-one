@@ -1,7 +1,6 @@
 # Take One 0.12.0 — Side by side (screen left, you right, moving background)
 
-**Status: approved 2026-12-24 ("Start building"). Steps 1-3 built; Prince is looking at the
-backgrounds and colours.** Branch `change/side-by-side`.
+**Status: approved ("Start building") and built 2026-12-24.** Branch `change/side-by-side`.
 
 On 2026-12-24 Prince described a YouTuber's layout: her screen on the left, herself in a tall 9:16
 box on the right, motion graphics behind both. He saw the wireframe and said "That's exactly what
@@ -23,7 +22,8 @@ With Side by side on:
 - Your camera keeps everything it has now: soft skin, face light, colour filter, background blur,
   border, mirror, zoom and auto-frame.
 
-**Switch while recording:** Ctrl+Alt+L flips between **Side by side** and **Screen big** (the
+**Switch while recording:** Ctrl+Alt+K (planned as Ctrl+Alt+L, but another app on Prince's PC has
+that key) flips between **Side by side** and **Screen big** (the
 normal bubble layout), so small text can fill the frame when it matters. It works while you're in
 another app; today's F8 and F9 only work inside Take One's windows.
 
@@ -54,7 +54,7 @@ detail for the tall box (it uses a 607 × 1080 slice of the picture).
   the same moment always looks the same and tests can check it.
 - `src/renderer/scene/layout-painter.js` (new): background, then the screen box with round corners.
 - `src/renderer/ui/layout-panel.js` (new) and a section in `index.html`.
-- `src/main/layout-hotkey.js` (new): the Ctrl+Alt+L key, on only in Screen + camera at 16:9.
+- `src/main/layout-hotkey.js` (new): the Ctrl+Alt+K key, on only in Screen + camera at 16:9.
 - Changed: `bubble-layout.js` (new shape `tall`), `draw-scene.js`, `screen-painter.js`,
   `camera-painter.js`, `bubble-painter.js` (tall box, clip and border), `auto-framer.js` (aims for
   a 9:16 crop, not a square), `bubble.js` (the tall box can't be dragged), `settings-schema.js`.
@@ -78,12 +78,13 @@ content; most use a small bubble over a full screen. Behind the boxes:
 ## Steps
 - [x] 1. Settings and size maths, with unit tests.
 - [x] 2. Draw it: screen box, tall camera, plain colour behind. Auto-frame aims at the tall box.
-- [x] 3. The 4 moving backgrounds, plus Picture. **Show Prince the 4 before going on.**
-- [ ] 4. The Layout panel: Bubble / Side by side, Swap sides, Behind, colour, speed.
-- [ ] 5. Ctrl+Alt+L, and switching during a take.
-- [ ] 6. End-to-end tests, then a real take on the real screen and webcam.
-- [ ] 7. README, requirements (§16, from R82), both changelogs, manual checklist, version 0.12.0.
-- [ ] 8. Review the diff, commit, PR, merge.
+- [x] 3. The 4 moving backgrounds, plus Picture. Shown to Prince, who added Black dots and colours.
+- [x] 4. The Layout panel: Bubble / Side by side, Swap sides, Behind, colour, speed.
+- [x] 5. Ctrl+Alt+K, and switching during a take.
+- [x] 6. End-to-end tests, then a real take on the real screen. The real webcam was unplugged, so
+  Prince's face in the tall box is still to check (manual checklist 35).
+- [x] 7. README, requirements (§16, from R82), both changelogs, manual checklist, version 0.12.0.
+- [x] 8. Review the diff, commit, PR, merge.
 
 ## Tests (what, how, where)
 - `tests/unit/side-by-side.test.js`: boxes stay inside the frame and never overlap, swap mirrors
@@ -97,4 +98,9 @@ content; most use a small bubble over a full screen. Behind the boxes:
 - By hand: text readable at 71%, the hotkey from another app, and the 4 backgrounds by eye.
 
 ## Review
-(Filled in when done.)
+- Built as planned, plus two changes Prince asked for: Black dots, and colours for every background.
+- Real screen take: 1920×1080, 30.3 fps, largest gap 0.041 s.
+- Changed from the plan: the key is Ctrl+Alt+K, because Ctrl+Alt+L was already taken on this PC.
+- Not checked: a real face in the tall box, and pressing the key from another app during a take
+  (tests check that the key is held and what it does, not the physical press).
+- Next idea from Prince (2026-12-24): animated switches from full-screen camera to side by side.

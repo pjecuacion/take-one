@@ -17,6 +17,7 @@ import { showMessage } from './ui/messages.js';
 import { offerRecovery } from './recording/recovery-prompt.js';
 import { wireAutoFrame } from './wiring/autoframe-wiring.js';
 import { wireCameraLook } from './wiring/camera-look-wiring.js';
+import { wireLayout } from './wiring/layout-wiring.js';
 import { wireLook } from './wiring/look-wiring.js';
 import { wireMedia } from './wiring/media-wiring.js';
 import { wireOverlays } from './wiring/overlay-wiring.js';
@@ -84,6 +85,7 @@ async function boot() {
   framer = autoFrame.framer;
   cameraLook = wireCameraLook({ state, compositor, tracker: autoFrame.tracker });
   look = wireLook({ state, compositor });
+  wireLayout({ state });
   overlays = wireOverlays({ state, images, getScene });
   const media = wireMedia({ state, compositor });
   const source = wireSource({ state, compositor, session: media.session });

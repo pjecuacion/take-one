@@ -1,11 +1,12 @@
 // Starts Take One: one secure window (or only the teleprompter, R52, or only the clean-up window,
 // R59), the app:// protocol and the IPC handlers.
-import { app, BrowserWindow, session } from 'electron';
+import { app, BrowserWindow, globalShortcut, ipcMain, session } from 'electron';
 import path from 'node:path';
 import { applyPathOverrides, applySwitches, imagesDir, SRC_DIR, usesFakeScreen } from './paths.js';
 import { registerScreenCapture } from './screen-capture.js';
 import { handleAppProtocol, registerAppScheme } from './protocol.js';
 import { registerIpc } from './ipc.js';
+import { createLayoutHotkey } from './layout-hotkey.js';
 import { guardClose } from './close-guard.js';
 import { waitForFinalizes } from './finalize-jobs.js';
 import { createPrompter } from './prompter-window.js';
@@ -15,6 +16,10 @@ import { filesToCleanUp, wantsCleanUp, wantsPrompterOnly } from './start-mode.js
 let mainWindow = null;
 let prompter = null;
 let cleanUp = null;
+const layoutKey = createLayoutHotkey({
+  shortcuts: globalShortcut,
+  onPress: () => mainWindow?.webContents.send('layout:toggle'),
+});
 
 function createWindow() {
   const win = new BrowserWindow({
@@ -53,6 +58,7 @@ function openMainWindow() {
   guardClose(mainWindow);
   mainWindow.on('closed', () => {
     mainWindow = null;
+    layoutKey.set(false); // other apps can use Ctrl+Alt+K again
     prompter.close(); // the teleprompter closes with the app
   });
 }
@@ -82,6 +88,7 @@ async function start() {
   handleAppProtocol({ srcDir: SRC_DIR, imagesDir: imagesDir(app) });
   allowOnlyCapture();
   registerIpc(app);
+  ipcMain.handle('layout:hold-key', (_e, on) => layoutKey.set(on));
   const capture = registerScreenCapture({ isTest: usesFakeScreen() });
   // On its own, the teleprompter is always hidden from screen recordings and screen sharing.
   prompter = createPrompter(app, () => mainWindow, () => !mainWindow || capture.isHidden());

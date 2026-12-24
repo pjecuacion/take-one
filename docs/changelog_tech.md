@@ -1,5 +1,29 @@
 # Changelog (technical)
 
+## [0.12.0] - 2026-12-24
+
+### Files
+- New shared: `settings-layout.js` (`layout` defaults/repair, `canSideBySide`, `isSideBySide`,
+  `BACKGROUND_COLOURS`).
+- New renderer: `scene/side-by-side.js` (box sizes), `scene/motion-background.js`,
+  `scene/motion-palette.js`, `scene/dot-field.js`, `scene/layout-painter.js`, `ui/layout-panel.js`,
+  `wiring/layout-wiring.js`, `wiring/pick-picture.js` (moved out of `look-wiring.js`).
+- New main: `layout-hotkey.js` (global Ctrl+Alt+K, held only in Screen + camera at 16:9).
+- Changed: `bubble-layout.js` (shape `tall`), `bubble.js`, `draw-scene.js`, `camera-painter.js`,
+  `bubble-painter.js`, `screen-painter.js`, `auto-framer.js` (9:16 crop), `settings-schema.js`,
+  `app.js`, `main.js`, `preload.cjs`, `look-panel.js`, `index.html`, `styles.css`.
+- README, requirements §16 (R82–R86), manual checklist 35–36.
+- Tests: new unit `settings-layout`, `side-by-side`, `auto-frame-tall`, `motion-background`,
+  `motion-palette`, `layout-hotkey`; new e2e `side-by-side`, `layout-panel`.
+
+### API
+- Settings: new `layout: { mode, cameraSide, behind, motion, colour, speed, picture }`.
+- Preload: `takeOne.layout.holdKey(on)` → `false` if another app has the key;
+  `takeOne.layout.onToggle(callback)`.
+
+### Migration
+- None: old settings files get `layout.mode: 'bubble'`.
+
 ## [0.11.0] - 2026-12-01
 
 ### Files

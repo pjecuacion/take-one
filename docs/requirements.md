@@ -729,3 +729,23 @@ are our own recipes in those moods.
 
 **Not in 0.11.0:** face shape or eye changes, make-up, film grain, filters for the screen or for
 Take One Enhance, 1D LUTs and `.3dl` files.
+
+## 16. Version 0.12.0 — Side by side (agreed 2026-12-24)
+Prince described a YouTuber's layout (screen left, a tall 9:16 camera right, motion graphics behind),
+approved the wireframe, then asked for a near-black dotted background, a bigger screen and
+backgrounds in any colour.
+
+- **R82** Screen + camera has a **Layout**: **Bubble** (the default, as before) or **Side by side**.
+  Side by side needs 16:9; other shapes keep the bubble and the panel says why.
+- **R83** Side by side at 1920×1080: the camera is 432×768 and the screen fits uncropped in 1366×768,
+  40 px from the edges with a 42 px gap. **Swap sides** mirrors it. The camera keeps its look,
+  background, border and auto-frame, and can't be dragged. (`side-by-side.js`.)
+- **R84** **Behind** both boxes: a moving background, a picture or a plain colour.
+- **R85** 5 moving backgrounds (Black dots is the default), in 7 ready-made colours or any other, with
+  a speed (0 stands still). The colours used stay close to the one picked. Takes stay at ~30 fps.
+- **R86** **Ctrl+Alt+K** switches between the two layouts from any app and during a take, as a clean
+  cut. It's held only in Screen + camera at 16:9. If another app has it, a message says so and the
+  buttons still work. (Planned as Ctrl+Alt+L, which another app on Prince's PC already uses.)
+
+**Not in 0.12.0:** animated change between layouts, side by side in tall or square videos, moving or
+resizing the boxes, your own video as a background.
