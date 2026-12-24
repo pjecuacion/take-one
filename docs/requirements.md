@@ -767,3 +767,22 @@ fade only as an option. They approved the clip of Pop, then asked for it to be s
 
 **Not in 0.13.0:** sound effects on a switch, your own speeds, a style per key, animation in tall or
 square videos, Swing and Stripes from the demo.
+
+## 18. Version 0.14.0 — Many more colour filters (agreed 2026-12-24)
+Prince asked for a lot more filters, most of all cinematic ones, in more groups, like CapCut has.
+All looks are our own recipes and names.
+
+- **R90** 62 built-in looks in 8 groups: Cinematic 16, Film 10, Retro 6, Night & city 6, Portrait 6,
+  Nature & travel 6, Everyday 6, Black & white 6. The ids of the first 14 never change. No new look is
+  nearly the same as another, and Portrait looks keep skin a natural colour. (`src/shared/looks/`.)
+- **R91** The **Colour filter** button opens the picker: one group at a time, with a small picture of
+  your camera with each look on it. It opens at the group your look is in and takes a new picture
+  each time it's opened. This replaces the list in R79; "My LUT files" (R80) is the group **My LUTs**.
+- **R92** A star puts a look under **Favourites**, the first group. Saved with the settings. Removing a
+  LUT file takes it out of Favourites.
+- **R93** Baking looks and drawing the small pictures happens off the main thread, so opening and
+  picking looks during a take leaves no gap over 0.1 s. On a PC that other programs keep at 90-100%,
+  a short pause can still slip in (BUG-035). (`look-worker.js`.)
+
+**Not in 0.14.0:** film grain, light leaks, dust and blurry glow (these filters only change colour);
+filters on the screen recording or on overlays.

@@ -38,3 +38,10 @@ export async function listFiles(folder) {
 export async function listUnfinished(folder) {
   return fs.readdir(path.join(folder, '.unfinished')).catch(() => []);
 }
+
+/** Open the colour filter picker, go to a group and choose a look. */
+export async function pickLook(page, group, filter) {
+  if (await page.locator('#look-tiles').isHidden()) await page.click('#colour-filter');
+  await page.click(`[data-group="${group}"]`);
+  await page.click(`[data-filter="${filter}"] .look-pick`);
+}

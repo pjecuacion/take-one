@@ -50,14 +50,15 @@ Free and open source (MIT). Website: https://takeone.princeapps.app
     freckles and pores; Strong can look airbrushed on a big screen.
   - **Face light:** a slider that brightens your face like a small ring light in front of you.
     The rest of the picture stays as it is.
-  - **Colour filter:** 14 built-in looks. *Everyday:* Soft film, Muted, Clear, Vivid, Cool,
-    Natural, Warm film, Glow, and two black-and-whites. *Cinema:* Teal & orange, Pastel, Cosy and
-    Gritty. **Strength** turns any look up or down.
+  - **Colour filter:** 62 built-in looks in 8 groups: Cinematic (Blockbuster, Golden hour, Cold
+    thriller, Neon night and 12 more), Film, Retro, Night & city, Portrait, Nature & travel,
+    Everyday, and Black & white. You see yourself with each look before you pick it. The star keeps
+    a look under **Favourites**, and **Strength** turns it up or down.
   - **Your own LUT files:** **Add a LUT file (.cube)…** uses colour filters from CapCut, Premiere,
     DaVinci Resolve or a LUT pack, so your recordings can match your edits. Take One keeps its own
     copy. 3D `.cube` files only.
-  - The looks follow the moods of the Galaxy S26 Ultra's camera filters and Cine LUTs, but
-    they're Take One's own recipes, not Samsung's files. Samsung's free *Samsung Log* LUTs are
+  - The looks are Take One's own recipes, not Samsung's or CapCut's files. The first 14 follow the
+    moods of the Galaxy S26 Ultra's camera filters and Cine LUTs. Samsung's free *Samsung Log* LUTs are
     made for Samsung Log video only; on a webcam they look far too strong.
   - It all runs on your graphics card. It changes only the camera, not the screen or overlays.
 - **Background, like Teams:**

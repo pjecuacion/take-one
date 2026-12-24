@@ -100,6 +100,7 @@ select:disabled, input:disabled, button:disabled { opacity: 0.5; cursor: default
 .source-card span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .picker-actions { display: flex; justify-content: flex-end; }
 .segmented button { background: var(--panel-2); border: 0; padding: 7px; cursor: pointer; }
+.segmented.four button { padding: 7px 2px; font-size: 12px; }
 .segmented button.active { background: var(--accent); font-weight: 600; }
 
 .add-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
@@ -134,3 +135,20 @@ select:disabled, input:disabled, button:disabled { opacity: 0.5; cursor: default
 .message-action { background: none; border: 0; color: var(--select); padding: 0; cursor: pointer; font-weight: 600; }
 .message-close { position: absolute; right: 8px; top: 6px; background: none; border: 0; color: var(--muted); cursor: pointer; }
 .message { position: relative; }
+
+/* Colour filter picker */
+#colour-filter::after { content: '▾'; float: right; color: var(--muted); }
+#colour-filter.open::after { content: '▴'; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { background: var(--panel-2); border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
+.chip.active { background: var(--accent); border-color: var(--accent); font-weight: 600; }
+.look-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.look-tile { position: relative; min-width: 0; }
+.look-pick { width: 100%; background: none; border: 0; padding: 0; cursor: pointer; font-size: 11px; color: var(--muted); }
+.look-pick canvas { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 6px; background: var(--panel-2); outline: 1px solid var(--border); }
+.look-pick span { display: block; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.look-tile.active canvas { outline: 2px solid var(--accent); }
+.look-tile.active span { color: var(--text); font-weight: 600; }
+.look-star { position: absolute; top: 2px; right: 2px; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: rgb(0 0 0 / 55%); color: #fff; opacity: 0; cursor: pointer; line-height: 1; }
+.look-tile:hover .look-star, .look-star:focus-visible { opacity: 0.9; }
+.look-tile.starred .look-star { opacity: 1; color: #fbbf24; }

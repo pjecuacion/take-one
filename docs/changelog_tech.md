@@ -1,5 +1,26 @@
 # Changelog (technical)
 
+## [0.14.0] - 2026-12-24
+
+### Files
+- New shared: `looks/*.js` (one file per group of looks); `colour-ops.js` gains `cast`, `turnHue`, `band`.
+- New renderer: `look-gl/look-worker.js` (bakes looks and draws tiles off the main thread),
+  `look-gl/look-jobs.js` (sends it work), `look-gl/look-thumbs.js`, `look-gl/colour-pixels.js`,
+  `ui/look-tiles.js` (the picker).
+- Changed: `builtin-looks.js` (`LOOK_GROUPS`), `settings-camera-look.js`, `filter-options.js` (groups
+  instead of a `<select>`), `lut-source.js`, `camera-look-panel.js`, `camera-look-wiring.js`,
+  `index.html`, `styles.css`.
+- README, requirements §18 (R90–R93), manual checklist 39, BUG-035 notes.
+- Tests: new e2e `look-tiles`; `builtin-looks`, `filter-options`, `settings-camera-look` and the e2e
+  `camera-look` extended; new helper `pickLook`.
+
+### API
+- Settings: new `cameraLook.favourites` (filter ids).
+- `createLutSource({ readLut, bakeLook })`: baking is passed in and may be async.
+
+### Migration
+- None: old settings files get an empty `favourites`, and the 14 old look ids still work.
+
 ## [0.13.0] - 2026-12-24
 
 ### Files

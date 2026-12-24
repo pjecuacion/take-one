@@ -1,30 +1,28 @@
-// The Colour filter list: None, the built-in looks in two groups, then your own LUT files.
-import { BUILTIN_LOOKS } from '../../shared/builtin-looks.js';
+// The groups of colour filters: your favourites, the built-in looks, then your own LUT files.
+import { BUILTIN_LOOKS, LOOK_GROUPS } from '../../shared/builtin-looks.js';
 import { lutFilter } from '../../shared/settings-camera-look.js';
 
-const GROUPS = [
-  { key: 'everyday', label: 'Everyday looks' },
-  { key: 'cinema', label: 'Cinema looks' },
-];
+export const NO_FILTER = { value: 'none', label: 'No filter' };
 
-/** [{ label|null, options: [{ value, label }] }] for the <select>; groups with nothing are left out. */
-export function filterOptions(luts) {
-  const groups = [{ label: null, options: [{ value: 'none', label: 'None' }] }];
-  for (const g of GROUPS) {
-    groups.push({ label: g.label, options: BUILTIN_LOOKS.filter((l) => l.group === g.key).map((l) => ({ value: l.id, label: l.name })) });
-  }
-  if (luts.length) groups.push({ label: 'My LUT files', options: luts.map((l) => ({ value: lutFilter(l.id), label: l.name })) });
-  return groups;
+const builtin = ({ id, name }) => ({ value: id, label: name });
+const own = ({ id, name }) => ({ value: lutFilter(id), label: name });
+
+/** [{ key, label, options: [{ value, label }] }]; Favourites and My LUTs only when there are some. */
+export function filterGroups({ luts, favourites }) {
+  const groups = LOOK_GROUPS.map((g) => ({ key: g.key, label: g.label, options: g.looks.map(builtin) }));
+  if (luts.length) groups.push({ key: 'mine', label: 'My LUTs', options: luts.map(own) });
+  const all = groups.flatMap((g) => g.options);
+  const stars = favourites.map((f) => all.find((o) => o.value === f)).filter(Boolean);
+  return stars.length ? [{ key: 'favourites', label: '★ Favourites', options: stars }, ...groups] : groups;
 }
 
-/** Fill a <select> with filterOptions(luts). */
-export function fillFilterSelect(select, luts) {
-  select.replaceChildren(...filterOptions(luts).map((g) => {
-    const opts = g.options.map((o) => Object.assign(document.createElement('option'), { value: o.value, textContent: o.label }));
-    if (!g.label) return opts;
-    const group = document.createElement('optgroup');
-    group.label = g.label;
-    group.append(...opts);
-    return [group];
-  }).flat());
+/** The name to show for a filter. */
+export function filterName(filter, luts) {
+  return [NO_FILTER, ...BUILTIN_LOOKS.map(builtin), ...luts.map(own)].find((o) => o.value === filter)?.label ?? NO_FILTER.label;
+}
+
+/** The group to open first: the one your filter is in. */
+export function groupOf(filter, groups) {
+  const found = groups.find((g) => g.key !== 'favourites' && g.options.some((o) => o.value === filter));
+  return (found ?? groups[0]).key;
 }

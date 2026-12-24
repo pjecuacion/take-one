@@ -1,5 +1,21 @@
 # Changelog (plain English)
 
+## [0.14.0] - 2026-12-24
+
+### Added
+- **48 new colour filters**, 62 in all, in 8 groups: **Cinematic** (16, such as Blockbuster, Golden
+  hour, Cold thriller and Neon night), **Film**, **Retro**, **Night & city**, **Portrait**,
+  **Nature & travel**, **Everyday** and **Black & white**.
+- **See yourself with each look** before you pick it: the Colour filter button opens small pictures
+  of your camera, one group at a time.
+- **Favourites:** the star on a picture keeps that look in the first group.
+
+### Changed
+- Your own LUT files are now in the group **My LUTs**. The filter you had picked stays picked.
+
+### Fixed
+- The **Strong** button for Soft skin was slightly cut off.
+
 ## [0.13.0] - 2026-12-24
 
 ### Added
