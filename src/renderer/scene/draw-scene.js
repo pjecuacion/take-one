@@ -2,6 +2,7 @@
 import { cameraSourceRect, OUTPUT_SIZES } from './camera-fit.js';
 import { bubbleLayout } from './bubble-layout.js';
 import { drawCrop, frameSize, viewFraming } from './draw-crop.js';
+import { paintMoving } from './moving-painter.js';
 import { paintScreen } from './screen-painter.js';
 import { isScreenSource } from '../../shared/settings-source.js';
 
@@ -37,23 +38,39 @@ function drawNoCamera(ctx, out) {
   ctx.fillText('No camera picture', out.w / 2, out.h / 2);
 }
 
+/** The screen and the camera where the layout puts them. */
+function paintSettled(ctx, frames, scene, { camera = paintPlainCamera, layout }, timeMs) {
+  const { out, source = 'camera' } = scene;
+  // Just you: the screen never shows, not even when the camera is gone.
+  const onlyCamera = source === 'camera' || (source !== 'screen' && scene.bubble?.shape === 'full');
+  if (scene.bubble?.shape === 'tall' && layout) layout.sideBySide(ctx, frames.screen, scene, timeMs);
+  else if (!onlyCamera && isScreenSource(source)) paintScreen(ctx, frames.screen, scene);
+  if (frames.camera && source !== 'screen') camera(ctx, frames.camera, scene, timeMs);
+  else if (onlyCamera) drawNoCamera(ctx, out);
+}
+
 /**
  * frames = { camera, screen }; either may be null. Overlays always draw, so they can be placed.
  * In the screen modes the screen goes first and the camera (if any) is the bubble on top, or next
  * to it in side by side.
- * painters: { camera(ctx, frame, scene, timeMs), sideBySide(ctx, screenFrame, scene, timeMs),
- * overlay(ctx, overlay, timeMs) }.
+ * painters: { camera(ctx, frame, scene, timeMs), overlay(ctx, overlay, timeMs), layout (see
+ * layout-painter.js), transition(ctx, scene, screenSize, timeMs) (see transition-clock.js) }.
  */
 export function drawScene(ctx, frames, scene, painters = {}, timeMs = 0) {
-  const { camera = paintPlainCamera, sideBySide = paintScreen, overlay = () => {} } = painters;
-  const { out, source = 'camera' } = scene;
+  const { layout, transition = () => null, overlay = () => {} } = painters;
+  const { out } = scene;
+  const change = transition(ctx, scene, frames.screen && frameSize(frames.screen), timeMs);
   ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, out.w, out.h);
-  if (scene.bubble?.shape === 'tall') sideBySide(ctx, frames.screen, scene, timeMs);
-  else if (isScreenSource(source)) paintScreen(ctx, frames.screen, scene);
-  if (frames.camera && source !== 'screen') camera(ctx, frames.camera, scene, timeMs);
-  else if (source === 'camera') drawNoCamera(ctx, out);
+  if (change?.view) paintMoving(ctx, frames, { ...scene, view: change.view }, { layout, camera: painters.camera }, timeMs);
+  else paintSettled(ctx, frames, scene, painters, timeMs);
   for (const o of scene.overlays) {
     if (o.visible) overlay(ctx, o, timeMs);
+  }
+  if (change?.picture) {
+    ctx.save();
+    ctx.globalAlpha = change.alpha;
+    ctx.drawImage(change.picture, 0, 0, out.w, out.h);
+    ctx.restore();
   }
 }

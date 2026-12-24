@@ -49,12 +49,23 @@
 
       <section class="panel" id="layout-panel" hidden>
         <h2>Layout</h2>
-        <div class="segmented">
-          <button id="layout-bubble" title="Your camera is a bubble over the full-size screen">Bubble</button>
+        <div class="segmented three">
+          <button id="layout-camera" title="Your camera fills the picture. The screen isn't shown.">Just you</button>
           <button id="layout-side" title="The screen on one side, you in a tall box on the other">Side by side</button>
+          <button id="layout-bubble" title="Your camera is a bubble over the full-size screen">Bubble</button>
         </div>
-        <p class="empty-hint" id="layout-needs-wide" hidden>Side by side needs a 16:9 picture.</p>
-        <p class="empty-hint" id="layout-key-tip">Ctrl+Alt+K switches layouts from any app, even while recording.</p>
+        <p class="empty-hint" id="layout-needs-wide" hidden>Just you and Side by side need a 16:9 picture.</p>
+        <div class="screen-options" id="layout-switching">
+          <label class="field" title="How the picture moves when you change layout"><span>Switch</span>
+            <select id="layout-transition">
+              <option value="pop">Pop</option>
+              <option value="push">Push</option>
+              <option value="fade">Fade</option>
+              <option value="cut">Cut (no animation)</option>
+            </select>
+          </label>
+          <p class="empty-hint">From any app, even while recording: Ctrl+Alt+J for just you and back, Ctrl+Alt+K for side by side or bubble.</p>
+        </div>
         <div class="screen-options" id="layout-options" hidden>
           <button id="layout-swap" class="link">Swap sides</button>
           <label class="field"><span>Behind</span>

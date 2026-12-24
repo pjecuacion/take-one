@@ -20,7 +20,8 @@ export function cameraBox({ out, bubble, place, layout }) {
   return bubbleBox(place, out);
 }
 
-export const cornerRadius = (box, shape) => (shape === 'tall' ? SIDE_RADIUS : box.w * ROUNDED_RADIUS);
+/** A box on the move between layouts brings its own radius (r). */
+export const cornerRadius = (box, shape) => box.r ?? (shape === 'tall' ? SIDE_RADIUS : box.w * ROUNDED_RADIUS);
 
 /** The reverse of bubbleBox, kept square, at least 15% big, with its centre on the frame. */
 export function placeFromBox(box, out) {

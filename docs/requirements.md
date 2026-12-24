@@ -749,3 +749,21 @@ backgrounds in any colour.
 
 **Not in 0.12.0:** animated change between layouts, side by side in tall or square videos, moving or
 resizing the boxes, your own video as a background.
+
+## 17. Version 0.13.0 — Animated switches (agreed 2026-12-24)
+Prince asked for "cool animations" from full screen to the screen share, "like popping up", with a
+fade only as an option. They approved the clip of Pop, then asked for it to be snappier.
+
+- **R87** A third layout, **Just you**: the camera fills the picture and the screen stays connected.
+  The screen never shows in it, not even when the camera is gone. Like Side by side, it needs 16:9.
+- **R88** **Ctrl+Alt+J** goes to Just you and back to the layout before it (Side by side if there was
+  none), from any app and during a take. Held like Ctrl+Alt+K (R86); if another app has either key,
+  the message names it and the other key still works.
+- **R89** **Switch** sets how every change of layout moves, both ways: **Pop** (the default; you move
+  aside and the screen springs up), **Push** (the screen slides in), **Fade** or **Cut**. Pop and Push
+  take 0.34 s, Fade 0.24 s. Your face never jumps or stretches, a popping screen never covers it, and
+  a key pressed halfway carries on from there (Pop and Push). Takes stay at ~30 fps with no gap over
+  0.1 s. This replaces "as a clean cut" in R86.
+
+**Not in 0.13.0:** sound effects on a switch, your own speeds, a style per key, animation in tall or
+square videos, Swing and Stripes from the demo.

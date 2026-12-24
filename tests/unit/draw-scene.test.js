@@ -54,3 +54,14 @@ it('no camera still draws overlays', () => {
   drawScene(fakeCtx(), { camera: null }, scene({}, [{ id: 'a', visible: true }]), { overlay: (_c, o) => drawn.push(o.id) });
   expect(drawn).toEqual(['a']);
 });
+
+it('Just you never shows the screen, even when the camera is gone (R87)', () => {
+  const settings = { ...defaultSettings('x'), source: 'screen+camera' };
+  const scene = sceneFromSettings({ ...settings, layout: { ...settings.layout, mode: 'camera' } });
+  const drawn = [];
+  const ctx = new Proxy({}, { get: (_t, k) => (...args) => { drawn.push([k, ...args]); return {}; }, set: () => true });
+  const screen = { displayWidth: 1920, displayHeight: 1080 };
+  drawScene(ctx, { camera: null, screen }, scene);
+  expect(drawn.some(([name, first]) => name === 'drawImage' && first === screen)).toBe(false);
+  expect(drawn.find(([name]) => name === 'fillText')[1]).toBe('No camera picture');
+});

@@ -16,3 +16,12 @@ export async function readPixel(file, timeSec, x, y) {
 }
 
 export const near = (rgb, target, tolerance = 40) => rgb.every((v, i) => Math.abs(v - target[i]) <= tolerance);
+
+/** One pixel in every frame of a video, in order: [[r, g, b], …]. */
+export async function readPixelTrack(file, x, y) {
+  const { stdout } = await run(ffmpegPath, [
+    '-hide_banner', '-loglevel', 'error', '-i', file, '-fps_mode', 'passthrough',
+    '-vf', `format=rgb24,crop=1:1:${Math.round(x)}:${Math.round(y)}`, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-',
+  ], { encoding: 'buffer' });
+  return Array.from({ length: stdout.length / 3 }, (_v, i) => [...stdout.subarray(i * 3, i * 3 + 3)]);
+}

@@ -1,6 +1,7 @@
-// "Layout" in Screen + camera: Bubble or Side by side, and what's behind the two boxes (R82-R86).
+// "Layout" in Screen + camera: Just you, Side by side or Bubble, how a switch moves, and what's
+// behind the two boxes (R82-R89).
 // It stays usable during a take, so you can switch while recording.
-import { BACKGROUND_COLOURS, canSideBySide, isSideBySide } from '../../shared/settings-layout.js';
+import { BACKGROUND_COLOURS, canSideBySide, isJustYou, isSideBySide, LAYOUT_MODES } from '../../shared/settings-layout.js';
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -20,7 +21,7 @@ function swatches(root, onPick) {
 
 export function mountLayoutPanel(state, { pickPicture }) {
   const set = (changes) => state.update((s) => ({ ...s, layout: { ...s.layout, ...changes } }));
-  const el = { behind: $('#layout-behind'), motion: $('#layout-motion'), colour: $('#layout-colour'), speed: $('#layout-speed') };
+  const el = Object.fromEntries(['transition', 'behind', 'motion', 'colour', 'speed'].map((key) => [key, $(`#layout-${key}`)]));
   const colours = swatches($('#layout-swatches'), (colour) => set({ colour }));
 
   async function choosePicture() {
@@ -28,11 +29,11 @@ export function mountLayoutPanel(state, { pickPicture }) {
     if (picture) set({ picture, behind: 'picture' });
   }
 
-  $('#layout-bubble').addEventListener('click', () => set({ mode: 'bubble' }));
-  $('#layout-side').addEventListener('click', () => set({ mode: 'side' }));
+  for (const mode of LAYOUT_MODES) $(`#layout-${mode}`).addEventListener('click', () => set({ mode }));
   $('#layout-swap').addEventListener('click', () => {
     set({ cameraSide: state.get().layout.cameraSide === 'right' ? 'left' : 'right' });
   });
+  el.transition.addEventListener('change', () => set({ transition: el.transition.value }));
   el.behind.addEventListener('change', () => {
     set({ behind: el.behind.value });
     if (el.behind.value === 'picture' && !state.get().layout.picture) choosePicture();
@@ -44,13 +45,16 @@ export function mountLayoutPanel(state, { pickPicture }) {
 
   function render(s) {
     const { layout } = s;
+    const possible = canSideBySide(s);
     const side = isSideBySide(s);
+    const mode = possible ? layout.mode : 'bubble';
     $('#layout-panel').hidden = s.source !== 'screen+camera';
-    $('#layout-side').disabled = !canSideBySide(s);
-    $('#layout-needs-wide').hidden = canSideBySide(s);
-    $('#layout-key-tip').hidden = !canSideBySide(s);
-    $('#layout-side').classList.toggle('active', side);
-    $('#layout-bubble').classList.toggle('active', !side);
+    for (const m of LAYOUT_MODES) {
+      $(`#layout-${m}`).classList.toggle('active', m === mode);
+      $(`#layout-${m}`).disabled = !possible && m !== 'bubble';
+    }
+    $('#layout-needs-wide').hidden = possible;
+    $('#layout-switching').hidden = !possible;
     $('#layout-options').hidden = !side;
     for (const row of document.querySelectorAll('[data-behind]')) {
       row.hidden = !row.dataset.behind.split(' ').includes(layout.behind);
@@ -60,7 +64,7 @@ export function mountLayoutPanel(state, { pickPicture }) {
     }
     for (const button of colours) button.classList.toggle('active', button.dataset.colour === layout.colour.toLowerCase());
     $('#layout-picture').textContent = layout.picture ? 'Change picture…' : 'Choose picture…';
-    $('#screen-fill-row').hidden = side; // the gap colour belongs to the bubble layout
+    $('#screen-fill-row').hidden = side || isJustYou(s); // the gap colour belongs to the bubble layout
   }
 
   state.subscribe(render);

@@ -1,4 +1,5 @@
 // Background (your room, blur, picture, colour, green screen) and camera shape controls.
+import { isJustYou } from '../../shared/settings-layout.js';
 import { isScreenSource } from '../../shared/settings-source.js';
 import { bubbleLayout } from '../scene/bubble-layout.js';
 
@@ -73,10 +74,10 @@ export function mountLookPanel(state, { pickPicture }) {
     const overScreen = isScreenSource(s.source);
     $('#bubble-options').hidden = shape === 'full' || shape === 'none';
     $('#bubble-around-rows').hidden = overScreen;
-    const sideBySide = shape === 'tall';
-    $('#bubble-shape-hint').hidden = !(overScreen && shape !== 'none' && !sideBySide && bubble.shape === 'full');
-    $('#bubble-shape-row').hidden = sideBySide; // side by side has its own tall shape
-    $('#bubble-drag-hint').hidden = sideBySide;
+    const ownShape = shape === 'tall' || isJustYou(s); // these layouts set the shape themselves
+    $('#bubble-shape-hint').hidden = !(overScreen && shape !== 'none' && !ownShape && bubble.shape === 'full');
+    $('#bubble-shape-row').hidden = ownShape;
+    $('#bubble-drag-hint').hidden = ownShape;
   }
 
   state.subscribe(render);

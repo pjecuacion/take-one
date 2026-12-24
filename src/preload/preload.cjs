@@ -37,8 +37,8 @@ contextBridge.exposeInMainWorld('takeOne', {
     choose: (id, sound) => invoke('screen:choose', id, sound),
   },
   layout: {
-    holdKey: (on) => invoke('layout:hold-key', on), // Ctrl+Alt+K in every app → false if taken
-    onToggle: (callback) => ipcRenderer.on('layout:toggle', () => callback()),
+    holdKeys: (on) => invoke('layout:hold-keys', on), // the layout keys in every app → those already taken
+    onKey: (callback) => ipcRenderer.on('layout:key', (_event, action) => callback(action)),
   },
   cleanUp: {
     open: () => invoke('cleanup:open'), // the Take One Enhance window (R66)

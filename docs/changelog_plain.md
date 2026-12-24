@@ -1,5 +1,20 @@
 # Changelog (plain English)
 
+## [0.13.0] - 2026-12-24
+
+### Added
+- **Animated switches** between layouts, about a third of a second long. Choose the style under
+  **Layout → Switch**:
+  - **Pop** (the default): you move aside and the screen springs up next to you.
+  - **Push**: the screen slides in while you move over.
+  - **Fade**, or **Cut** for no animation, as before.
+- **Just you**, a third layout for Screen + camera in 16:9: your camera fills the picture while the
+  screen stays ready behind it.
+- **Ctrl+Alt+J** goes to Just you and back to the layout you had, from any app, even while recording.
+
+### Changed
+- **Ctrl+Alt+K** now uses the animation too. Pick **Cut** if you liked the instant change.
+
 ## [0.12.0] - 2026-12-24
 
 ### Added

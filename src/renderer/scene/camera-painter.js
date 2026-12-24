@@ -4,12 +4,14 @@ import { createBubblePainter } from './bubble-painter.js';
 import { cameraBox } from './bubble.js';
 import { cameraSourceRect } from './camera-fit.js';
 import { drawCrop, frameSize, viewFraming } from './draw-crop.js';
+import { createCropGlide } from './crop-glide.js';
 
 /** filterFrame(frame) → the frame with the camera look applied (soft skin, face light, filter). */
 export function createCameraPainter({ images, getMask, filterFrame = (frame) => frame }) {
   const backdrop = createBackdrop(images);
   const bubblePainter = createBubblePainter({ images });
   const personCanvas = makeCanvas();
+  const glideCrop = createCropGlide();
 
   /** You without your room: the camera crop, kept only where the mask says "person". */
   function paintPerson(ctx, frame, crop, box, mirror, mask, src) {
@@ -30,17 +32,18 @@ export function createCameraPainter({ images, getMask, filterFrame = (frame) => 
 
   return function paintCamera(ctx, rawFrame, scene, timeMs) {
     const frame = filterFrame(rawFrame);
-    const { background, bubble, mirror } = scene;
-    const full = bubble.shape === 'full';
-    const box = cameraBox(scene);
+    const { background, bubble, mirror, view } = scene;
+    const full = bubble.shape === 'full' && !view;
+    const home = cameraBox(scene);
+    const box = view?.camera ?? home; // on the move between two layouts
     const src = frameSize(frame);
-    const crop = cameraSourceRect(src, box, viewFraming(scene.framing, mirror));
+    const crop = glideCrop(cameraSourceRect(src, home, viewFraming(scene.framing, mirror)), home, box, src, view);
     const drawCamera = (c, x, y, w, h) => drawCrop(c, frame, crop, x, y, w, h, mirror);
 
     // In the screen modes the screen is what's around the bubble.
     if (!full && scene.source === 'camera') bubblePainter.paintAround(ctx, frame, scene, src);
     ctx.save();
-    if (!full) bubblePainter.clip(ctx, box, bubble.shape);
+    if (!full) bubblePainter.clip(ctx, box, view ? 'moving' : bubble.shape);
     const mask = background.mode !== 'none' ? getMask() : null;
     if (mask) {
       backdrop(ctx, box, background, drawCamera);
@@ -49,6 +52,7 @@ export function createCameraPainter({ images, getMask, filterFrame = (frame) => 
       drawCamera(ctx, box.x, box.y, box.w, box.h);
     }
     ctx.restore();
-    if (!full) bubblePainter.paintBorder(ctx, box, bubble, timeMs);
+    if (view) bubblePainter.paintBorder(ctx, box, { ...bubble, shape: 'moving', borderWidth: bubble.borderWidth * view.border }, timeMs);
+    else if (!full) bubblePainter.paintBorder(ctx, box, bubble, timeMs);
   };
 }
