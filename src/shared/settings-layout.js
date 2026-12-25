@@ -14,11 +14,14 @@ export const TRANSITIONS = ['pop', 'push', 'fade', 'cut'];
 export const MOTIONS = ['black', 'plus', 'dashes', 'lines', 'squares', 'rings', 'glow', 'waves', 'dots', 'ribbons'];
 
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const amount = (v, fallback) => (Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : fallback);
 const oneOf = (list, v, fallback) => (list.includes(v) ? v : fallback);
 
 export function defaultLayout() {
   return {
-    mode: 'bubble', cameraSide: 'right', behind: 'moving', motion: 'black', colour: BACKGROUND_COLOURS.Grey, speed: 0.4, picture: null,
+    mode: 'bubble', cameraSide: 'right', behind: 'moving', motion: 'black', colour: BACKGROUND_COLOURS.Grey, speed: 0.4,
+    strength: 0.5, // how clearly the shapes of a moving background show: 0.5 is as designed
+    picture: null,
     transition: 'pop',
     spot: null, // which part of the camera shows in Side by side (see normalizeSpot)
   };
@@ -33,7 +36,8 @@ export function normalizeLayout(v) {
     behind: oneOf(BEHIND, l.behind, d.behind),
     motion: oneOf(MOTIONS, l.motion, d.motion),
     colour: typeof l.colour === 'string' && /^#[0-9a-f]{6}$/i.test(l.colour) ? l.colour : d.colour,
-    speed: Number.isFinite(l.speed) ? Math.min(1, Math.max(0, l.speed)) : d.speed,
+    speed: amount(l.speed, d.speed),
+    strength: amount(l.strength, d.strength),
     transition: oneOf(TRANSITIONS, l.transition, d.transition),
     spot: normalizeSpot(l.spot),
     picture: typeof l.picture === 'string' && l.picture ? l.picture : null,

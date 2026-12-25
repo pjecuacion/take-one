@@ -37,10 +37,12 @@ test('the controls change the layout, and it is still there after a restart', as
   await page.selectOption('#layout-motion', 'waves');
   await page.click('.swatch[title="Teal"]');
   await page.locator('#layout-speed').fill('0');
-  const picked = { mode: 'side', cameraSide: 'left', behind: 'moving', motion: 'waves', colour: '#14b8a6', speed: 0, transition: 'push' };
+  await page.locator('#layout-strength').fill('0.8');
+  const picked = { mode: 'side', cameraSide: 'left', behind: 'moving', motion: 'waves', colour: '#14b8a6', speed: 0, strength: 0.8, transition: 'push' };
   expect(await layout(page)).toMatchObject(picked);
   await page.selectOption('#layout-behind', 'colour');
   await expect(page.locator('#layout-motion')).toBeHidden();
+  await expect(page.locator('#layout-strength')).toBeHidden();
   await expect(page.locator('#layout-swatches')).toBeVisible();
   await closeApp(app);
 

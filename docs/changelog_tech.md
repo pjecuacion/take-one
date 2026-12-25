@@ -1,5 +1,18 @@
 # Changelog (technical)
 
+## [0.21.0] - 2026-12-25
+
+### Files
+- Changed: `motion-background.js`, `simple-patterns.js` (shapes draw with `ink(alpha)`), `settings-layout.js`,
+  `layout-panel.js`, `index.html`.
+- Tests: `motion-background.test.js`, `settings-layout.test.js`, `layout-panel.e2e.test.js`.
+
+### API
+- Settings: new `layout.strength`, 0 to 1. Each shape's alpha is multiplied by `strength * 2`, at most 1.
+
+### Migration
+- None: settings and scenes without it get 0.5, which draws exactly what 0.20.0 drew.
+
 ## [0.20.0] - 2026-12-25
 
 ### Files
