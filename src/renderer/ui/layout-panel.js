@@ -21,7 +21,7 @@ function swatches(root, onPick) {
 
 export function mountLayoutPanel(state, { pickPicture }) {
   const set = (changes) => state.update((s) => ({ ...s, layout: { ...s.layout, ...changes } }));
-  const el = Object.fromEntries(['transition', 'behind', 'motion', 'colour', 'speed'].map((key) => [key, $(`#layout-${key}`)]));
+  const el = Object.fromEntries(['transition', 'behind', 'motion', 'colour', 'speed', 'strength'].map((key) => [key, $(`#layout-${key}`)]));
   const colours = swatches($('#layout-swatches'), (colour) => set({ colour }));
 
   async function choosePicture() {
@@ -40,7 +40,7 @@ export function mountLayoutPanel(state, { pickPicture }) {
   });
   el.motion.addEventListener('change', () => set({ motion: el.motion.value }));
   el.colour.addEventListener('input', () => set({ colour: el.colour.value }));
-  el.speed.addEventListener('input', () => set({ speed: Number(el.speed.value) }));
+  for (const key of ['speed', 'strength']) el[key].addEventListener('input', () => set({ [key]: Number(el[key].value) }));
   $('#layout-picture').addEventListener('click', choosePicture);
 
   function render(s) {

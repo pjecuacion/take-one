@@ -1,5 +1,5 @@
 // The simple backgrounds: one small shape repeated over near-black, in the main colour. Each is drawn
-// only from `t` (seconds of movement), in units of a picture 360 high, so every size looks the same.
+// only from `t` (seconds of movement), in units of a picture 360 high, so every size looks the same. ink(alpha) is the colour to draw with.
 import { css, mix } from './motion-palette.js';
 
 const TAU = Math.PI * 2;
@@ -17,7 +17,7 @@ function stroke(ctx, x, y, q, a) {
 /** Round dots in shifted rows that grow and shrink. */
 function dots(ctx, w, h, t, ink) {
   const step = 24;
-  ctx.fillStyle = css(ink, 0.42);
+  ctx.fillStyle = ink(0.42);
   for (let y = step / 2, row = 0; y < h; y += step * 0.866, row += 1) {
     for (let x = 4 + ((row % 2) * step) / 2; x < w; x += step) {
       ctx.beginPath();
@@ -34,7 +34,7 @@ function plus(ctx, w, h, t, ink) {
   for (let y = step / 2; y < h; y += step) {
     for (let x = 20; x < w; x += step) {
       const k = swell(x / w, y / h, t);
-      ctx.strokeStyle = css(ink, 0.12 + 0.45 * k);
+      ctx.strokeStyle = ink(0.12 + 0.45 * k);
       ctx.beginPath();
       stroke(ctx, x, y, 5.5, (k * TAU) / 4);
       stroke(ctx, x, y, 5.5, ((k + 1) * TAU) / 4);
@@ -48,7 +48,7 @@ function dashes(ctx, w, h, t, ink) {
   const step = 22;
   ctx.lineWidth = 2;
   ctx.lineCap = 'round';
-  ctx.strokeStyle = css(ink, 0.4);
+  ctx.strokeStyle = ink(0.4);
   ctx.beginPath();
   for (let y = step / 2; y < h; y += step) {
     for (let x = 12; x < w; x += step) {
@@ -64,7 +64,7 @@ function lines(ctx, w, h, t, ink) {
   const count = 24;
   ctx.lineWidth = 1.3;
   for (let i = 0; i < count; i += 1) {
-    ctx.strokeStyle = css(ink, 0.16 + 0.3 * (0.5 + 0.5 * Math.sin(i * 0.5 - t * 0.5)));
+    ctx.strokeStyle = ink(0.16 + 0.3 * (0.5 + 0.5 * Math.sin(i * 0.5 - t * 0.5)));
     ctx.beginPath();
     for (let x = 0; x <= w; x += 10) {
       const bend = Math.sin(((x / w) * 1.4 + t * 0.05 + i * 0.03) * TAU) * Math.sin(((x / w) * 0.5 + i * 0.02) * TAU);
@@ -81,7 +81,7 @@ function squares(ctx, w, h, t, ink) {
     for (let i = 0; i * step < w; i += 1) {
       const turn = (i * 0.754877 + row * 0.56984) % 1; // evenly scattered, never random
       const lit = Math.max(0, Math.sin((turn + t * 0.06) * TAU)) ** 3;
-      ctx.fillStyle = css(ink, 0.05 + 0.32 * lit);
+      ctx.fillStyle = ink(0.05 + 0.32 * lit);
       ctx.fillRect(i * step + 2, row * step - 2, step - 4, step - 4);
     }
   }
@@ -94,7 +94,7 @@ function rings(ctx, w, h, t, ink) {
   ctx.lineWidth = 2;
   for (let i = 0; i < count; i += 1) {
     const r = (i + ((t * 0.22) % 1)) * gap;
-    ctx.strokeStyle = css(ink, 0.42 * Math.min(1, r / 60) * (1 - r / (count * gap)));
+    ctx.strokeStyle = ink(0.42 * Math.min(1, r / 60) * (1 - r / (count * gap)));
     ctx.beginPath();
     ctx.arc(w * 0.1, h * 1.02, r, 0, TAU);
     ctx.stroke();
@@ -104,12 +104,13 @@ function rings(ctx, w, h, t, ink) {
 const SHAPES = { dots, plus, dashes, lines, squares, rings };
 
 /** Draws one of them over the whole picture. */
-export const simplePattern = (name) => (ctx, w, h, t, { main }) => {
+export const simplePattern = (name) => (ctx, w, h, t, { main, ink }) => {
   const scale = h / HEIGHT;
   ctx.fillStyle = css(mix(main, [11, 11, 13], 0.93));
   ctx.fillRect(0, 0, w, h);
   ctx.save();
   ctx.scale(scale, scale);
-  SHAPES[name](ctx, w / scale, HEIGHT, t, mix(main, [255, 255, 255], 0.3));
+  const light = mix(main, [255, 255, 255], 0.3);
+  SHAPES[name](ctx, w / scale, HEIGHT, t, (alpha) => ink(light, alpha));
   ctx.restore();
 };

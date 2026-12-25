@@ -881,3 +881,8 @@ Prince asked for whooshes on a change of layout, and for dots that don't look co
   and in time, and peaks stay under -1 dB. A take without a mic gets it too. (`whoosh-mix.js`.)
 - **R121** If it can't be added, the take is saved without it and the message says so. A take rescued after a
   crash has no whooshes.
+
+## 25. Version 0.21.0 — Strength of the moving backgrounds (asked 2026-12-25)
+- **R122** A **Strength** slider sets how clearly the shapes of a moving background show over the dark base: left
+  hides them, the middle (the default) is the look as designed, right is twice as solid. It works for all 10
+  designs, also during a take, is saved, and each scene remembers it.

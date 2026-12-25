@@ -1,5 +1,11 @@
 # Changelog (plain English)
 
+## [0.21.0] - 2026-12-25
+
+### Added
+- **Strength** slider for the moving backgrounds, under **Layout** in Side by side: make the dots, lines and
+  other shapes fainter or bolder. The middle is the look you had before.
+
 ## [0.20.0] - 2026-12-25
 
 ### Added

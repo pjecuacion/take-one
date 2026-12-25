@@ -1,6 +1,6 @@
 // The moving backgrounds behind side by side. Each is drawn only from `phase` (seconds of movement)
 // and one main colour: the same phase always gives the same picture. All are dark, slow and low
-// contrast, so eyes stay on the screen and the face.
+// contrast, so eyes stay on the screen and the face. p.ink(colour, alpha) is the colour at the strength you set.
 import { css, palette } from './motion-palette.js';
 import { simplePattern } from './simple-patterns.js';
 
@@ -17,8 +17,8 @@ function glow(ctx, w, h, t, p) {
     const y = (cy + 0.16 * Math.cos(t * speed * TAU * 0.8 + i * 2)) * h;
     const r = size * h;
     const light = ctx.createRadialGradient(x, y, 0, x, y, r);
-    light.addColorStop(0, css(rgb, 0.5));
-    light.addColorStop(1, css(rgb, 0));
+    light.addColorStop(0, p.ink(rgb, 0.5));
+    light.addColorStop(1, p.ink(rgb, 0));
     ctx.fillStyle = light;
     ctx.fillRect(0, 0, w, h);
   });
@@ -37,7 +37,7 @@ function waves(ctx, w, h, t, p) {
       }
       ctx.lineTo(w, h);
       ctx.closePath();
-      ctx.fillStyle = css(rgb, 0.26);
+      ctx.fillStyle = p.ink(rgb, 0.26);
       ctx.fill();
     });
 }
@@ -54,7 +54,7 @@ function dots(ctx, w, h, t, p) {
     const x = (spread(i, 0.6180340) + 0.012 * Math.sin(t * 0.5 + i)) * w;
     ctx.beginPath();
     ctx.arc(x, (1.06 - 1.12 * rise) * h, r, 0, TAU);
-    ctx.fillStyle = css([p.main, p.warm, p.cool][i % 3], 0.2 + 0.25 * (1 - near));
+    ctx.fillStyle = p.ink([p.main, p.warm, p.cool][i % 3], 0.2 + 0.25 * (1 - near));
     ctx.fill();
   }
 }
@@ -72,7 +72,7 @@ function ribbons(ctx, w, h, t, p) {
     ctx.lineTo(x + step * 0.62, h);
     ctx.lineTo(x, h);
     ctx.closePath();
-    ctx.fillStyle = css([p.main, p.warm, p.cool][(i + 6) % 3], 0.2);
+    ctx.fillStyle = p.ink([p.main, p.warm, p.cool][(i + 6) % 3], 0.2);
     ctx.fill();
   }
 }
@@ -87,8 +87,10 @@ const DRAW = { ...SIMPLE, glow, waves, dots, ribbons };
 /** Fine detail needs the full size; the soft ones are drawn smaller and scaled up. */
 export const motionScale = (motion) => (motion in SIMPLE ? 1 : 0.5);
 
-export function drawMotion(ctx, { w, h }, { motion, colour }, phase) {
-  const p = palette(colour);
+/** strength 0…1: how clearly the shapes show over the dark base. 0 hides them, 0.5 is as designed, 1 is double. */
+export function drawMotion(ctx, { w, h }, { motion, colour, strength = 0.5 }, phase) {
+  const ink = (rgb, alpha) => css(rgb, Math.min(1, alpha * strength * 2));
+  const p = { ...palette(colour), ink };
   ctx.fillStyle = css(p.base);
   ctx.fillRect(0, 0, w, h);
   DRAW[motion](ctx, w, h, phase, p);
