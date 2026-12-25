@@ -9,8 +9,8 @@ const TAU = Math.PI * 2;
 /** Big soft lights drifting around. */
 function glow(ctx, w, h, t, p) {
   const lights = [
-    [p.main, 0.2, 0.25, 0.62, 0.11], [p.warm, 0.8, 0.2, 0.5, -0.09],
-    [p.cool, 0.7, 0.85, 0.6, 0.07], [p.main, 0.15, 0.9, 0.45, -0.13],
+    [p.main, 0.2, 0.25, 0.42, 0.11], [p.warm, 0.8, 0.2, 0.34, -0.09],
+    [p.cool, 0.7, 0.85, 0.4, 0.07], [p.main, 0.15, 0.9, 0.3, -0.13],
   ];
   lights.forEach(([rgb, cx, cy, size, speed], i) => {
     const x = (cx + 0.14 * Math.sin(t * speed * TAU + i)) * w;
@@ -26,12 +26,12 @@ function glow(ctx, w, h, t, p) {
 
 /** Layered hills of colour rolling along the bottom. */
 function waves(ctx, w, h, t, p) {
-  [[p.cool, 0.42, 0.09, 1.1, 0.05], [p.main, 0.58, 0.08, 1.5, -0.07], [p.warm, 0.72, 0.06, 1.9, 0.09]]
+  [[p.cool, 0.42, 0.06, 1.7, 0.05], [p.main, 0.58, 0.054, 2.3, -0.07], [p.warm, 0.72, 0.04, 2.9, 0.09]]
     .forEach(([rgb, top, height, bumps, speed], i) => {
       ctx.beginPath();
       ctx.moveTo(0, h);
-      for (let k = 0; k <= 48; k += 1) {
-        const x = k / 48;
+      for (let k = 0; k <= 72; k += 1) {
+        const x = k / 72;
         const angle = (x * bumps + t * speed) * TAU + i * 1.7;
         ctx.lineTo(x * w, (top + height * Math.sin(angle) + height * 0.4 * Math.sin(angle * 1.7 + i)) * h);
       }
@@ -42,14 +42,14 @@ function waves(ctx, w, h, t, p) {
     });
 }
 
-const DOTS = 46;
+const DOTS = 70;
 const spread = (i, k) => (i * k) % 1; // evenly scattered, never random
 
 /** Soft round lights floating up, near ones bigger and quicker. */
 function dots(ctx, w, h, t, p) {
   for (let i = 1; i <= DOTS; i += 1) {
     const near = spread(i, 0.7548777);
-    const r = (0.008 + 0.034 * near * near) * h;
+    const r = (0.005 + 0.023 * near * near) * h;
     const rise = (spread(i, 0.5698403) + t * (0.012 + 0.025 * near)) % 1;
     const x = (spread(i, 0.6180340) + 0.012 * Math.sin(t * 0.5 + i)) * w;
     ctx.beginPath();
@@ -61,10 +61,11 @@ function dots(ctx, w, h, t, p) {
 
 /** Wide slanted bands of light sliding sideways. */
 function ribbons(ctx, w, h, t, p) {
-  const step = w / 5;
+  const step = w / 8;
   const slant = h * 0.55;
   const slide = (t * 0.02 * w) % (step * 3); // 3 colours, so it repeats without a jump
-  for (let i = -5; i < 7; i += 1) {
+  const first = -3 * Math.ceil(slant / step / 3 + 4 / 3); // far enough left for a tall picture too
+  for (let i = first; i < 9; i += 1) {
     const x = i * step + slide;
     ctx.beginPath();
     ctx.moveTo(x + slant, 0);
@@ -72,7 +73,7 @@ function ribbons(ctx, w, h, t, p) {
     ctx.lineTo(x + step * 0.62, h);
     ctx.lineTo(x, h);
     ctx.closePath();
-    ctx.fillStyle = p.ink([p.main, p.warm, p.cool][(i + 6) % 3], 0.2);
+    ctx.fillStyle = p.ink([p.main, p.warm, p.cool][(i - first) % 3], 0.2);
     ctx.fill();
   }
 }

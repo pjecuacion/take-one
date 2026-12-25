@@ -1,5 +1,16 @@
 # Changelog (plain English)
 
+## [0.22.0] - 2026-12-25
+
+### Added
+- **Deep swoosh**, a new whoosh under **Layout**: lower and longer than Deep, with a rumble. It sounds best on
+  headphones or bigger speakers, as small ones can't play much bass.
+
+### Changed
+- **Smaller shapes in all 10 moving backgrounds:** the dots, plus signs, dashes, lines, squares, rings, lights,
+  waves and ribbons are about a third smaller, and most sit closer together. Colour, speed and strength
+  settings stay as they were.
+
 ## [0.21.0] - 2026-12-25
 
 ### Added

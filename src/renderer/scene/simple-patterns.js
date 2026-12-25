@@ -1,9 +1,9 @@
 // The simple backgrounds: one small shape repeated over near-black, in the main colour. Each is drawn
-// only from `t` (seconds of movement), in units of a picture 360 high, so every size looks the same. ink(alpha) is the colour to draw with.
+// only from `t` (seconds of movement), in units of a picture 540 high, so every size looks the same. ink(alpha) is the colour to draw with.
 import { css, mix } from './motion-palette.js';
 
 const TAU = Math.PI * 2;
-const HEIGHT = 360;
+const HEIGHT = 540;
 
 /** 0…1: slow, bent waves crossing the whole picture. */
 export const swell = (x, y, t) => 0.5 + 0.5 * Math.sin((x * 1.1 + y * 0.8 - t * 0.09) * TAU + Math.sin((y * 1.3 + t * 0.05) * TAU));
@@ -61,7 +61,7 @@ function dashes(ctx, w, h, t, ink) {
 
 /** Thin lines from side to side that bend slowly. */
 function lines(ctx, w, h, t, ink) {
-  const count = 24;
+  const count = 36;
   ctx.lineWidth = 1.3;
   for (let i = 0; i < count; i += 1) {
     ctx.strokeStyle = ink(0.16 + 0.3 * (0.5 + 0.5 * Math.sin(i * 0.5 - t * 0.5)));
@@ -89,7 +89,7 @@ function squares(ctx, w, h, t, ink) {
 
 /** Rings that spread slowly from the bottom left corner. */
 function rings(ctx, w, h, t, ink) {
-  const count = 17;
+  const count = 26;
   const gap = 46;
   ctx.lineWidth = 2;
   for (let i = 0; i < count; i += 1) {

@@ -886,3 +886,9 @@ Prince asked for whooshes on a change of layout, and for dots that don't look co
 - **R122** A **Strength** slider sets how clearly the shapes of a moving background show over the dark base: left
   hides them, the middle (the default) is the look as designed, right is twice as solid. It works for all 10
   designs, also during a take, is saved, and each scene remembers it.
+
+## 26. Version 0.22.0 — Smaller shapes and a deep swoosh (asked 2026-12-25)
+- **R123** The shapes of all 10 moving backgrounds are about a third smaller than in 0.21.0, with more of them, so
+  the picture is still filled. (`simple-patterns.js`, `motion-background.js`.)
+- **R124** A 5th whoosh, **Deep swoosh** (saved as `swoosh`): 0.85 s, very low, with a rumble. Prince picked it from
+  3 samples. The other four sounds are unchanged. (`whoosh.js`.)
