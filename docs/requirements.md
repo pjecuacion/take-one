@@ -862,3 +862,5 @@ Prince films off-centre, and the tall box showed the middle of the camera.
   follows Just you.
 - **R113** Zoom and position are saved, come back after a restart, and each scene remembers them.
 - **R114** Spots saved before 0.19 keep the zoom they were seen with. Auto-frame uses the layout's own zoom.
+- **R115** Holding **Ctrl** and scrolling over your picture zooms it, 0.1 a step from 1× to 3×, in Side by side
+  and Bubble, also during a take and with Auto-frame on. Not in Just you: the Zoom slider does that.

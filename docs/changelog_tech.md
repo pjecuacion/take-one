@@ -4,8 +4,8 @@
 
 ### Files
 - Changed: `camera-spot.js`, `settings-look.js` (`normalizeSpot`, new `fillSpotZoom`), `settings-schema.js`,
-  `auto-framer.js`, `picture-panel.js`.
-- Tests: `layout-zoom.test.js`, `layout-zoom.e2e.test.js`.
+  `auto-framer.js`, `picture-panel.js`, `spot-drag.js` (`zoom`), `editor.js` (Ctrl + wheel), `index.html`.
+- Tests: `spot-zoom.test.js`, `layout-zoom.test.js`, `layout-zoom.e2e.test.js`.
 
 ### API
 - Settings: `layout.spot` and `bubble.spot` are now `{ x, y, zoom }`, zoom from 1 to 3.

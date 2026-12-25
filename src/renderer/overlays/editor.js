@@ -9,7 +9,7 @@ const CURSORS = { nw: 'nwse-resize', se: 'nwse-resize', ne: 'nesw-resize', sw: '
 /**
  * getItems(): what can be clicked, back to front (the camera bubble first, then the overlays).
  * inside: moves your own picture in its box (see spot-drag.js): in Side by side with a plain drag, in
- * the bubble with Ctrl held, because a plain drag moves the bubble itself.
+ * the bubble with Ctrl held, because a plain drag moves the bubble itself. Ctrl + the wheel zooms it.
  */
 export function attachEditor(editCanvas, { actions, getScene, getItems = () => getScene().overlays, inside }) {
   let drag = null;
@@ -76,6 +76,12 @@ export function attachEditor(editCanvas, { actions, getScene, getItems = () => g
     drag = null;
   }
 
+  function onWheel(e) {
+    if (!e.ctrlKey) return;
+    e.preventDefault();
+    inside.zoom(toCanvas(e), e.deltaY);
+  }
+
   function onKey(e) {
     const command = keyToCommand({
       key: e.key, ctrlKey: e.ctrlKey, shiftKey: e.shiftKey, targetTag: e.target.tagName, targetType: e.target.type,
@@ -97,6 +103,7 @@ export function attachEditor(editCanvas, { actions, getScene, getItems = () => g
   editCanvas.addEventListener('pointermove', onMove);
   editCanvas.addEventListener('pointerup', onUp);
   editCanvas.addEventListener('pointercancel', onUp);
+  editCanvas.addEventListener('wheel', onWheel, { passive: false });
   window.addEventListener('keydown', onKey);
   return {
     detach() {
@@ -105,6 +112,7 @@ export function attachEditor(editCanvas, { actions, getScene, getItems = () => g
       editCanvas.removeEventListener('pointermove', onMove);
       editCanvas.removeEventListener('pointerup', onUp);
       editCanvas.removeEventListener('pointercancel', onUp);
+      editCanvas.removeEventListener('wheel', onWheel);
     },
   };
 }
