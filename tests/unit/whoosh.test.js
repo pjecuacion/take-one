@@ -1,17 +1,18 @@
 /*
- * Purpose: the whoosh sounds, their settings, and noting when the layout changes in a take (R118-R121).
+ * Purpose: the whoosh sounds, their settings, and noting when the layout changes in a take (R118-R121, R124).
  * Expected: each sound is the same every time, starts and ends silent and isn't like the others; settings
  *   are repaired and off at first; only moving switches in a take with the whoosh on are noted; anything odd
  *   from the page is dropped.
  * Related bug/lesson: none.
  * Preconditions: a stand-in clock and canvas.
  */
+import fs from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { createSwitchSounds } from '../../src/renderer/recording/switch-sounds.js';
 import { sceneFromSettings } from '../../src/renderer/scene/draw-scene.js';
 import { createTransitionClock } from '../../src/renderer/scene/transition-clock.js';
 import { defaultSettings, normalizeSettings } from '../../src/shared/settings-schema.js';
-import { makeWhoosh, normalizeSounds, WHOOSHES } from '../../src/shared/whoosh.js';
+import { makeWhoosh, normalizeSounds, WHOOSH_SOUNDS, WHOOSHES } from '../../src/shared/whoosh.js';
 
 const NAMES = Object.keys(WHOOSHES);
 const max = (list) => list.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
@@ -30,17 +31,25 @@ describe.each(NAMES)('%s', (name) => {
     expect(max(sound.slice(-480))).toBeLessThan(0.05);
   });
 });
-it('deep is the lowest and airy the highest', () => {
-  const [soft, quick, deep, airy] = NAMES.map((n) => pitch(makeWhoosh(n)));
+it('deep swoosh is the lowest and airy the highest', () => {
+  const [soft, quick, deep, swoosh, airy] = NAMES.map((n) => pitch(makeWhoosh(n)));
+  expect(swoosh).toBeLessThan(deep / 2);
   expect(deep).toBeLessThan(soft);
   expect(soft).toBeLessThan(quick);
   expect(quick).toBeLessThan(airy);
+});
+
+it('the list in the app has every sound', () => {
+  const html = fs.readFileSync('src/renderer/index.html', 'utf8');
+  const list = html.match(/<select id="whoosh-sound">([\s\S]*?)<\/select>/)[1];
+  expect([...list.matchAll(/value="(\w+)"/g)].map((m) => m[1])).toEqual(WHOOSH_SOUNDS);
 });
 
 it('settings: off at first, kept when good, repaired when damaged', () => {
   expect(defaultSettings('x').whoosh).toEqual({ sound: 'off', volume: 0.5 });
   const whooshOf = (whoosh) => normalizeSettings({ whoosh }, 'x').whoosh;
   expect(whooshOf({ sound: 'deep', volume: 0.2 })).toEqual({ sound: 'deep', volume: 0.2 });
+  expect(whooshOf({ sound: 'swoosh', volume: 0.2 })).toEqual({ sound: 'swoosh', volume: 0.2 });
   expect(whooshOf({ sound: 'bang', volume: 7 })).toEqual({ sound: 'off', volume: 1 });
   expect(whooshOf(null)).toEqual({ sound: 'off', volume: 0.5 });
 });
