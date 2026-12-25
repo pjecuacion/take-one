@@ -1,5 +1,18 @@
 # Changelog (technical)
 
+## [0.23.1] - 2026-12-25
+
+### Files
+- New: `src/main/take-priority.js`. Changed: `src/main/recording-ipc.js` (raise on `rec:begin`, lower on
+  `rec:finish` and `rec:abort`).
+- Tests: `take-priority.test.js`, `BUG-037-busy-pc-drops-frames.e2e.test.js`.
+
+### API
+- None.
+
+### Migration
+- None.
+
 ## [0.23.0] - 2026-12-25
 
 ### Files

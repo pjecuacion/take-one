@@ -38,3 +38,4 @@
 | [BUG-034](BUG-034.md) | Enhance could get stuck on "working" | Fixed in 0.14.1 | Medium | 2026-11-30 |
 | [BUG-035](BUG-035.md) | A short pause (0.10-0.22 s) in 4 test takes on a busy PC | Open (watching) | Medium | 2026-12-24 |
 | [BUG-036](BUG-036.md) | Filter pictures stayed blank when the PC was short of memory | Fixed in 0.15.0 | Low | 2026-12-24 |
+| [BUG-037](BUG-037.md) | A take lost frames while other programs kept the PC busy | Fixed in 0.23.1 | High | 2026-12-25 |
