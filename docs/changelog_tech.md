@@ -1,5 +1,19 @@
 # Changelog (technical)
 
+## [0.24.0] - 2026-12-26
+
+### Files
+- New: `src/renderer/ui/camera-size-note.js`.
+- Changed: `devices.js` (`videoConstraints(id, in4k)`, `openCamera(id, in4k)`), `media-session.js`
+  (`setCamera4k`), `media-wiring.js`, `device-panel.js`, `index.html`, `settings-schema.js`.
+- Tests: `devices.test.js`, `camera-size-note.test.js`, `settings-schema.test.js`, `webcam-4k.e2e.test.js`.
+
+### API
+- New setting `camera4k` (true/false, default false).
+
+### Migration
+- None. Older settings get `camera4k: false`.
+
 ## [0.23.1] - 2026-12-25
 
 ### Files

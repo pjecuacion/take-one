@@ -36,14 +36,15 @@ export function pickDevice(devices, saved) {
   return { device: devices[0], fellBack: Boolean(saved?.id || saved?.label) };
 }
 
-export function videoConstraints(id) {
+/** In 4K at least 24 frames a second: many webcams only do 4K at 15, which looks choppy (R133). */
+export function videoConstraints(id, in4k = false) {
   return {
     audio: false,
     video: {
       ...(id ? { deviceId: { exact: id } } : {}),
-      width: { ideal: 1920 },
-      height: { ideal: 1080 },
-      frameRate: { ideal: 30, max: 30 },
+      width: { ideal: in4k ? 3840 : 1920 },
+      height: { ideal: in4k ? 2160 : 1080 },
+      frameRate: { ideal: 30, max: 30, ...(in4k ? { min: 24 } : {}) },
     },
   };
 }
@@ -61,7 +62,17 @@ export function audioConstraints(id, noiseReduction) {
   };
 }
 
-export const openCamera = (id) => navigator.mediaDevices.getUserMedia(videoConstraints(id));
+/** With 4K on, a camera that can't keep up at any size is opened the normal way. */
+export async function openCamera(id, in4k = false) {
+  const open = (big) => navigator.mediaDevices.getUserMedia(videoConstraints(id, big));
+  if (!in4k) return open(false);
+  try {
+    return await open(true);
+  } catch (err) {
+    if (err?.name !== 'OverconstrainedError') throw err;
+    return open(false);
+  }
+}
 export const openMic = (id, noiseReduction) => navigator.mediaDevices.getUserMedia(audioConstraints(id, noiseReduction));
 
 export function describeMediaError(err, kind) {

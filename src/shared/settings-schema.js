@@ -23,6 +23,7 @@ export function defaultSettings(outputFolder) {
     version: SETTINGS_VERSION,
     source: 'camera',
     camera: { id: null, label: null },
+    camera4k: false, // ask the camera for 4K; the video stays 1080p (R132)
     mic: { id: null, label: null },
     noiseReduction: false,
     voiceCleanUp: true, // after Stop: YouTube loudness, less rumble and hiss, the OBS EQ (R54)
@@ -92,6 +93,7 @@ export function normalizeSettings(saved, outputFolder) {
     ...d,
     source: normalizeSource(raw.source),
     camera: device(raw.camera),
+    camera4k: bool(raw.camera4k, d.camera4k),
     mic: device(raw.mic),
     noiseReduction: bool(raw.noiseReduction, d.noiseReduction),
     voiceCleanUp: bool(raw.voiceCleanUp, d.voiceCleanUp),

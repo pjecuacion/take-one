@@ -43,7 +43,7 @@ export function createMediaSession({ state, onStreams, onDevices }) {
     } else {
       try {
         const stream = kind === 'camera'
-          ? await openCamera(device.id)
+          ? await openCamera(device.id, state.get().camera4k)
           : await openMic(device.id, state.get().noiseReduction);
         if (mine !== latest[kind]) {
           stream.getTracks().forEach((t) => t.stop()); // a newer pick replaced this one
@@ -112,6 +112,10 @@ export function createMediaSession({ state, onStreams, onDevices }) {
     setNoiseReduction(on) {
       state.update((s) => ({ ...s, noiseReduction: on }));
       return reopen('mic');
+    },
+    setCamera4k(on) {
+      state.update((s) => ({ ...s, camera4k: on }));
+      return reopen('camera');
     },
     setLocked(on) {
       locked = on;

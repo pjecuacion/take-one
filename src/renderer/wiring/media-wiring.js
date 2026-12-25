@@ -12,9 +12,11 @@ export function wireMedia({ state, compositor }) {
   const panel = mountDevicePanel({
     onPickCamera: (id) => session.pick('camera', id),
     onPickMic: (id) => session.pick('mic', id),
+    on4k: (on) => session.setCamera4k(on),
     onNoise: (on) => session.setNoiseReduction(on),
     onVoice: (on) => state.update((s) => ({ ...s, voiceCleanUp: on })),
   });
+  panel.set4k(state.get().camera4k);
   panel.setNoise(state.get().noiseReduction);
   panel.setVoice(state.get().voiceCleanUp);
   // The same clean-up for files you already have, in its own window (R66).
@@ -33,6 +35,7 @@ export function wireMedia({ state, compositor }) {
       liveCamera = camera;
       compositor.setCamera(camera);
     }
+    panel.setCameraSize(camera?.getSettings() ?? null);
   }
 
   session = createMediaSession({
