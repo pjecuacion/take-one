@@ -53,7 +53,7 @@ it('old settings get no scenes and the usual keys', () => {
   const s = normalizeSettings({ source: 'camera' }, 'C:/x');
   expect(s.scenes).toEqual([]);
   expect(s.activeScene).toBeNull();
-  expect(s.keys).toEqual({ 'layout-camera': 'Control+1', 'layout-side': 'Control+2', 'layout-bubble': 'Control+3', 'layout-next': 'Control+Alt+K', zoom: 'Control+Alt+Z' });
+  expect(s.keys).toEqual({ 'layout-camera': 'Control+1', 'layout-side': 'Control+2', 'layout-bubble': 'Control+3', 'layout-next': 'Control+Alt+K', zoom: 'Control+Alt+Z', ticker: 'Control+Alt+T' });
 });
 
 it('repairs damaged scenes and keys', () => {
@@ -63,7 +63,7 @@ it('repairs damaged scenes and keys', () => {
     scenes: [scene(), scene(), 5, { id: 'b', name: '  ', key: 'Control+Alt+1', setup: null }, { id: 'c', name: 'x'.repeat(99), key: 'Control+Alt+Z' }],
   };
   const s = normalizeSettings(raw, 'C:/x');
-  expect(s.keys).toEqual({ 'layout-camera': null, 'layout-side': 'Control+2', 'layout-bubble': 'Control+3', 'layout-next': 'Control+Alt+K', zoom: 'Control+Alt+Z' });
+  expect(s.keys).toEqual({ 'layout-camera': null, 'layout-side': 'Control+2', 'layout-bubble': 'Control+3', 'layout-next': 'Control+Alt+K', zoom: 'Control+Alt+Z', ticker: 'Control+Alt+T' });
   expect(s.scenes.map(({ id, key }) => [id, key])).toEqual([['a', 'Control+Alt+1'], ['b', null], ['c', null]]);
   expect(s.scenes[1]).toMatchObject({ name: 'Scene 2', setup: setupOf(base) });
   expect(s.scenes[2].name).toHaveLength(40);
@@ -83,4 +83,11 @@ it('finds a free key and knows who has which', () => {
   expect(freeSceneKey(s)).toBe('Control+Alt+3');
   expect(keysInUse(s)).toContainEqual({ action: 'scene:a', name: 'Demo', key: 'Control+Alt+1' });
   expect(keysInUse(s)).toContainEqual({ action: 'zoom', name: 'Zoom to mouse', key: 'Control+Alt+2' });
+});
+
+it('the new ticker key never takes a key you already use', () => {
+  const keysOf = (raw) => normalizeSettings(raw, 'C:/x');
+  const mine = keysOf({ scenes: [scene({ key: 'Control+Alt+T' })] });
+  expect([mine.keys.ticker, mine.scenes[0].key]).toEqual([null, 'Control+Alt+T']);
+  expect(keysOf({ keys: { zoom: 'Control+Alt+T' } }).keys).toMatchObject({ zoom: 'Control+Alt+T', ticker: null });
 });

@@ -1,5 +1,13 @@
 # Changelog (plain English)
 
+## [0.23.0] - 2026-12-25
+
+### Added
+- **Ticker:** a bar at the top or bottom of the video with your own messages scrolling by, like on a live
+  stream. Type one message per line, add a label such as "New", and choose the colours, size and speed. It's off
+  until you turn it on.
+- **Ctrl+Alt+T** shows or hides it from any app, also while you record. You can choose another key.
+
 ## [0.22.0] - 2026-12-25
 
 ### Added

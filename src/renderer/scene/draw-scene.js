@@ -1,4 +1,4 @@
-// Draws one output frame: the screen (in the screen modes), the camera, then the visible overlays on top.
+// Draws one output frame: the screen (in the screen modes), the camera, then the visible overlays and the ticker on top.
 import { cameraSourceRect, OUTPUT_SIZES } from './camera-fit.js';
 import { bubbleLayout } from './bubble-layout.js';
 import { drawCrop, frameSize, viewFraming } from './draw-crop.js';
@@ -22,6 +22,7 @@ export function sceneFromSettings(settings, framing = framingFor(settings)) {
     bubble: { ...settings.bubble, shape },
     place,
     layout: settings.layout,
+    ticker: settings.ticker,
   };
 }
 
@@ -56,10 +57,11 @@ function paintSettled(ctx, frames, scene, { camera = paintPlainCamera, layout },
  * to it in side by side.
  * painters: { camera(ctx, frame, scene, timeMs), overlay(ctx, overlay, timeMs), layout (see
  * layout-painter.js), transition(ctx, scene, screenSize, timeMs) (see transition-clock.js),
- * zoom(timeMs): the zoom on the screen, or null (see screen-zoom.js) }.
+ * zoom(timeMs): the zoom on the screen, or null (see screen-zoom.js),
+ * ticker(ctx, scene, timeMs) (see ticker.js): last, so a change of layout never moves it }.
  */
 export function drawScene(ctx, frames, settled, painters = {}, timeMs = 0) {
-  const { layout, transition = () => null, overlay = () => {}, zoom = () => null } = painters;
+  const { layout, transition = () => null, overlay = () => {}, zoom = () => null, ticker = () => {} } = painters;
   const scene = { ...settled, zoom: zoom(timeMs) };
   const { out } = scene;
   const change = transition(ctx, scene, frames.screen && frameSize(frames.screen), timeMs);
@@ -76,4 +78,5 @@ export function drawScene(ctx, frames, settled, painters = {}, timeMs = 0) {
     ctx.drawImage(change.picture, 0, 0, out.w, out.h);
     ctx.restore();
   }
+  ticker(ctx, scene, timeMs);
 }
