@@ -9,6 +9,7 @@ import { defaultCameraLook, normalizeCameraLook } from './settings-camera-look.j
 import { defaultLayout, normalizeLayout } from './settings-layout.js';
 import { DEFAULT_KEYS, normalizeKeys, normalizeScenes } from './settings-scenes.js';
 import { defaultTicker, normalizeTicker } from './settings-ticker.js';
+import { DEFAULT_VIDEO_SIZE, VIDEO_SIZES } from './video-size.js';
 import { defaultWhoosh, normalizeWhoosh } from './whoosh.js';
 
 export const SETTINGS_VERSION = 1;
@@ -23,11 +24,12 @@ export function defaultSettings(outputFolder) {
     version: SETTINGS_VERSION,
     source: 'camera',
     camera: { id: null, label: null },
-    camera4k: false, // ask the camera for 4K; the video stays 1080p (R132)
+    camera4k: false, // ask the camera for its 4K picture (R132)
     mic: { id: null, label: null },
     noiseReduction: false,
     voiceCleanUp: true, // after Stop: YouTube loudness, less rumble and hiss, the OBS EQ (R54)
     format: 'landscape',
+    videoSize: DEFAULT_VIDEO_SIZE, // how sharp the saved video is (R135)
     mirror: false, // the preview is the recording: mirrored would flip any writing behind you
     grid: true, // 3×3 guide lines, in the preview only (R53)
     autoFrame: false,
@@ -98,6 +100,7 @@ export function normalizeSettings(saved, outputFolder) {
     noiseReduction: bool(raw.noiseReduction, d.noiseReduction),
     voiceCleanUp: bool(raw.voiceCleanUp, d.voiceCleanUp),
     format: FORMATS.includes(raw.format) ? raw.format : d.format,
+    videoSize: VIDEO_SIZES.includes(raw.videoSize) ? raw.videoSize : d.videoSize,
     mirror: bool(raw.mirror, d.mirror),
     grid: bool(raw.grid, d.grid),
     autoFrame: bool(raw.autoFrame, d.autoFrame),

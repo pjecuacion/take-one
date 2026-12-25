@@ -22,10 +22,14 @@ export function createCompositor(canvas, getScene, painters, { onFrameError } = 
 
   function render(timeMs) {
     const scene = getScene();
-    if (canvas.width !== scene.out.w || canvas.height !== scene.out.h) {
-      canvas.width = scene.out.w;
-      canvas.height = scene.out.h;
+    const { out, scale } = scene;
+    const width = Math.round(out.w * scale);
+    const height = Math.round(out.h * scale);
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
     }
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
     drawScene(ctx, { camera: camera.latest, screen: screen.latest }, scene, painters, timeMs);
   }
 

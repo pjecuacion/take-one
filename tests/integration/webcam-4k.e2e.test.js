@@ -42,7 +42,7 @@ test('4K shows more detail, stays smooth and is remembered', async () => {
   await page.waitForTimeout(1000);
   const before = await detail(page);
   await page.check('#camera-4k-toggle');
-  await expect(note).toHaveText('Getting 3840 × 2160 from the camera. The video stays 1080p.');
+  await expect(note).toHaveText('Getting 3840 × 2160 from the camera.');
   await expect.poll(() => detail(page)).toBeGreaterThan(before + 20);
 
   await startTake(page);

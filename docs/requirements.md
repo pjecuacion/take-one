@@ -51,7 +51,7 @@ open it → pick camera and mic → add overlays → record → get an MP4 that'
   `<folder>\YYYY-MM-DD HH-mm-ss.mp4`. It never overwrites; a clash gets " (2)", " (3)" and so on.
 - **R20** Default folder `Videos\Take One`, with a **Change folder** button. After each take you get
   **Show in folder** and **Play**.
-- **R21** Warns before starting if the disk has less than 2 GB free.
+- **R21** Warns before starting if the disk has less than 2 GB free (more for bigger videos, R139).
 - **R22** Remembers all settings and overlays between sessions.
 
 ### 2.4 Never lose a take
@@ -406,7 +406,7 @@ Integration tests record in real time, so each takes a few seconds. Unit tests m
   camera in Screen + camera doesn't stop the take: the bubble goes, the screen keeps recording, and
   a message says so. *(Decided after the review: the screen is the main picture there, and
   stopping would lose everything said after the unplug.)*
-- **R48** Screen recordings are 1080p in 16:9 (the other shapes keep their sizes). Bigger screens
+- **R48** Screen recordings have the chosen video size (R135; 1080p at first). Bigger screens
   are scaled down to fit.
 - **R49** "Screen only" turns the camera off (its light goes out). The camera comes back when you
   switch to a camera source.
@@ -911,7 +911,19 @@ Prince asked for whooshes on a change of layout, and for dots that don't look co
 
 ## 28. Version 0.24.0 — The camera's 4K picture (asked 2026-12-26)
 - **R132** A switch, **Use the camera's 4K picture** (off at first, remembered), asks the camera for 3840 × 2160
-  instead of 1920 × 1080. The saved video stays 1080p. It can't be changed during a take. (`devices.js`.)
+  instead of 1920 × 1080. The size of the saved video is R135. It can't be changed during a take. (`devices.js`.)
 - **R133** 4K only counts at 24 frames a second or more. A camera that can't do that is opened at its normal size.
 - **R134** A line under the switch says what size the camera really sends, and where to look if it isn't 4K.
   (`camera-size-note.js`.)
+
+## 29. Version 0.25.0 — Save videos in 1440p or 4K (asked 2026-12-26)
+- **R135** **Picture → Video size**: 1080p (at first), 1440p or 4K, in every shape. 4K is 3840 × 2160 in 16:9 and
+  2160 × 3840 in 9:16. Remembered, and locked during a take. (`video-size.js`, `video-size-panel.js`.)
+- **R136** Everything stays in the same place at every size. The picture is laid out on the 1080p grid and drawn 1.33
+  or 2 times bigger, helper pictures and shadows too. (`compositor.js`, `pixel-scale.js`.)
+- **R137** Choosing 1440p or 4K also turns on the camera's 4K picture (R132). It can be turned off again.
+- **R138** A bigger video gets more data: at most 12, 20 or 40 Mbps. A line under the choice says how many MB a minute
+  that is at most (90, 150, 300).
+- **R139** The question about free space comes under 2, 4 or 7 GB. (`preflight.js`.)
+- **R140** The video encoder is started again after a change of size, so the first take in it doesn't freeze (BUG-031).
+- Not in it: 60 frames a second, and capturing a screen above 2560 × 1440.

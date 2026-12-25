@@ -3,6 +3,7 @@
 import { createBackdrop, makeCanvas, sizedCanvas } from './backdrop.js';
 import { frameSize } from './draw-crop.js';
 import { createPhase, drawMotion, motionScale } from './motion-background.js';
+import { pixelScale } from './pixel-scale.js';
 import { drawNoScreen, drawScreenPicture } from './screen-painter.js';
 import { fitInside, SIDE_RADIUS, sideBoxes } from './side-by-side.js';
 
@@ -18,7 +19,7 @@ export function createLayoutPainter({ images }) {
       backdrop(ctx, { x: 0, y: 0, ...out }, { mode: layout.behind, picture: layout.picture, colour: layout.colour });
       return;
     }
-    const scale = motionScale(layout.motion);
+    const scale = motionScale(layout.motion) * pixelScale(ctx);
     const s = sizedCanvas(small, out.w * scale, out.h * scale);
     drawMotion(s.getContext('2d'), { w: s.width, h: s.height }, layout, phase(timeMs, layout.speed));
     ctx.imageSmoothingQuality = 'high';

@@ -1,6 +1,7 @@
 // The checks before a take: a folder that works, enough space (or "record anyway"), and
 // something to record: a screen in the screen modes, else a camera. Each shows its own message.
 import { isScreenSource } from '../../shared/settings-source.js';
+import { lowSpaceGb } from '../../shared/video-size.js';
 import * as say from './take-messages.js';
 
 /** True when the source has its picture; otherwise shows why not and returns false. */
@@ -23,7 +24,8 @@ export async function preflight(checks, { lowSpaceOk, recordAnyway }) {
   const { state, session, api, chooseFolder } = checks;
   const check = await api.checkFolder(state.get().outputFolder);
   if (!check.ok) return say.showFolderProblem(chooseFolder), false;
-  if (check.lowSpace && !lowSpaceOk) return say.askLowSpace(recordAnyway), false;
+  const neededGb = lowSpaceGb(state.get().videoSize);
+  if (check.freeBytes < neededGb * 1024 ** 3 && !lowSpaceOk) return say.askLowSpace(recordAnyway, neededGb), false;
   await session.screenReady?.();
   if (!sourceReady(checks)) return false;
   if (!session.micTrack()) say.showNoMic();

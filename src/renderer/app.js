@@ -18,6 +18,7 @@ import { mountPicturePanel } from './ui/picture-panel.js';
 import { showMessage } from './ui/messages.js';
 import { offerRecovery } from './recording/recovery-prompt.js';
 import { createSwitchSounds } from './recording/switch-sounds.js';
+import { mountVideoSizePanel } from './ui/video-size-panel.js';
 import { mountWhooshPanel } from './ui/whoosh-panel.js';
 import { wireAutoFrame } from './wiring/autoframe-wiring.js';
 import { wireCameraLook } from './wiring/camera-look-wiring.js';
@@ -106,6 +107,7 @@ async function boot() {
   const whooshPanel = mountWhooshPanel(state);
   scenes = wireScenes({ state, keys, look, cameraLooks: cameraLook, images });
   const media = wireMedia({ state, compositor });
+  const videoSizePanel = mountVideoSizePanel(state, { onBigger: media.use4kCamera });
   overlays = wireOverlays({ state, images, getScene, cameraTrack: media.session.cameraTrack });
   const source = wireSource({ state, compositor, session: media.session, onTarget: zoom.setTarget });
   const controller = wireRecording({
@@ -117,6 +119,7 @@ async function boot() {
     onLock: (locked) => {
       media.setLocked(locked);
       picturePanel.setLocked(locked);
+      videoSizePanel.setLocked(locked);
       source.setLocked(locked);
       whooshPanel.setLocked(locked);
     },

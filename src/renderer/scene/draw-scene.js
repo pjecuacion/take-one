@@ -6,12 +6,14 @@ import { paintMoving } from './moving-painter.js';
 import { paintScreen } from './screen-painter.js';
 import { framingFor } from './camera-spot.js';
 import { isScreenSource } from '../../shared/settings-source.js';
+import { videoScale } from '../../shared/video-size.js';
 
 /** Everything the drawing needs, taken from settings. `framing` can be overridden by auto-frame. */
 export function sceneFromSettings(settings, framing = framingFor(settings)) {
   const { shape, place } = bubbleLayout(settings);
   return {
     out: OUTPUT_SIZES[settings.format],
+    scale: videoScale(settings.videoSize), // the grid above, drawn this many times bigger
     format: settings.format,
     source: settings.source,
     screenFill: settings.screen.fill,

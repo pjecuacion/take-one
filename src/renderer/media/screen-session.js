@@ -1,6 +1,6 @@
 // The screen (or window) being recorded. Opened through the source the main process was told
 // about, or in tests from the second fake camera. Says when it goes away (e.g. the window closed).
-// Sharp enough to zoom in on: more than the video's 1080p, but not so much that it slows takes down.
+// Sharp enough to zoom in on: up to 2560 × 1440, but not so much that it slows takes down.
 const BIGGEST = { width: { max: 2560 }, height: { max: 1440 } };
 const live = (track) => (track && track.readyState !== 'ended' ? track : null);
 

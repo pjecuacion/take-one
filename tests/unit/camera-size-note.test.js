@@ -12,8 +12,8 @@ it('says nothing with the switch off or no camera', () => {
   expect(cameraSizeNote(true, null)).toBe('');
   expect(cameraSizeNote(true, {})).toBe('');
 });
-it('confirms 4K, and that the video stays 1080p', () => {
-  expect(cameraSizeNote(true, { width: 3840, height: 2160 })).toBe('Getting 3840 × 2160 from the camera. The video stays 1080p.');
+it('confirms 4K', () => {
+  expect(cameraSizeNote(true, { width: 3840, height: 2160 })).toBe('Getting 3840 × 2160 from the camera.');
 });
 it('says so when the camera sends less', () => {
   expect(cameraSizeNote(true, { width: 1920, height: 1080 })).toContain('sends 1920 × 1080, not 4K');

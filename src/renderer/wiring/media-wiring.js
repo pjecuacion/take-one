@@ -47,6 +47,12 @@ export function wireMedia({ state, compositor }) {
   return {
     session,
     start: () => session.start(),
+    /** The switch for the camera's 4K picture goes on, if it isn't yet. */
+    use4kCamera() {
+      if (state.get().camera4k) return;
+      panel.set4k(true);
+      session.setCamera4k(true);
+    },
     setLocked(locked) {
       panel.setLocked(locked);
       session.setLocked(locked);

@@ -5,6 +5,20 @@ import { createRecordingController } from '../recording/controller.js';
 import { mountRecordBar } from '../ui/record-bar.js';
 import { showMessage } from '../ui/messages.js';
 
+/** Keeps the encoder ready for the chosen video size. Returns whether it's ready right now. */
+function keepEncoderWarm({ state, track, type }) {
+  if (!type) return () => true;
+  let size = state.get().videoSize;
+  let current = warmUpEncoder(track, type, size);
+  state.subscribe(({ videoSize }) => {
+    if (videoSize === size) return; // it's locked during a take, so this never runs then
+    size = videoSize;
+    current.stop();
+    current = warmUpEncoder(track, type, size);
+  });
+  return () => current.warm();
+}
+
 /** session: camera/mic/screen/audio tracks (see the controller); chooseScreen opens the picker. */
 export function wireRecording({ state, session, compositor, onLock, chooseScreen, switchSounds }) {
   const recordingType = pickRecordingType((t) => MediaRecorder.isTypeSupported(t));
@@ -21,7 +35,7 @@ export function wireRecording({ state, session, compositor, onLock, chooseScreen
     onTake: (event) => prompter.recording(event), // the teleprompter scrolls while recording
   });
   bar.render('idle');
-  const warmUp = recordingType ? warmUpEncoder(compositor.outputTrack, recordingType) : { warm: () => true };
+  const encoderWarm = keepEncoderWarm({ state, track: compositor.outputTrack, type: recordingType });
   document.querySelector('#prompter-btn').addEventListener('click', () => prompter.toggle());
   window.takeOne.app.onPressRecord(() => controller.press()); // F9 pressed in the teleprompter
 
@@ -45,5 +59,5 @@ export function wireRecording({ state, session, compositor, onLock, chooseScreen
     }
   }, true);
 
-  return { ...controller, encoderWarm: warmUp.warm };
+  return { ...controller, encoderWarm };
 }

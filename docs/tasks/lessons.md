@@ -198,3 +198,10 @@
   `start()`, about 0.25 s earlier (8 takes measured).
 - **Rule:** anything that has to line up with the file counts from the call to `start()`.
 - Test: `tests/integration/whoosh.e2e.test.js` ("just as the picture starts to move").
+
+## LESSON-017 — measure file sizes with a picture that looks real (2026-12-26)
+- **What went wrong:** the 0.25.0 plan said 48 MB a minute in 1080p and 107 in 4K. Prince's own 1080p takes are 90.
+- **Why:** the made-up camera picture was clean and easy to pack. A real camera has noise in every frame.
+- **Rule:** before giving sizes or speeds, compare the made-up picture with a real take, or give the most it can be
+  (the data rate).
+- Test: `tests/unit/video-size.test.js` (the line in the app gives the most it can be).

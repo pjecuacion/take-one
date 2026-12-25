@@ -140,7 +140,7 @@
         <h2>Camera and mic</h2>
         <label class="field"><span>Camera</span><select id="camera-select"></select></label>
         <p class="empty-hint" id="eye-contact-tip" hidden></p>
-        <label class="switch" title="A sharper you when zoomed in or side by side. The video itself stays 1080p"><input type="checkbox" id="camera-4k-toggle"><span>Use the camera's 4K picture</span></label>
+        <label class="switch" title="A sharper you when zoomed in or side by side"><input type="checkbox" id="camera-4k-toggle"><span>Use the camera's 4K picture</span></label>
         <p class="empty-hint" id="camera-size-note" hidden></p>
         <label class="field"><span>Mic</span><select id="mic-select"></select></label>
         <div class="meter" title="Mic level"><div id="mic-level"></div></div>
@@ -158,6 +158,14 @@
           <button id="format-square" title="Square posts">1:1</button>
           <button id="format-feed" title="Instagram and X feed">4:5</button>
         </div>
+        <div class="field"><span>Video size</span>
+          <div class="segmented three">
+            <button id="video-size-1080p" title="Small files. Fine for most videos">1080p</button>
+            <button id="video-size-1440p" title="Sharper screen text">1440p</button>
+            <button id="video-size-4k" title="The sharpest. Best for small text on your screen, but big files">4K</button>
+          </div>
+        </div>
+        <p class="empty-hint" id="video-size-note"></p>
         <label class="switch"><input type="checkbox" id="mirror-toggle"><span>Mirror</span></label>
         <label class="switch" title="Guide lines to line yourself up. They're never in the video."><input type="checkbox" id="grid-toggle"><span>Grid lines (3×3)</span></label>
         <label class="switch"><input type="checkbox" id="autoframe-toggle"><span>Auto-frame (follow my face)</span></label>

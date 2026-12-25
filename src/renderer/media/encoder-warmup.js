@@ -5,13 +5,17 @@ import { recorderOptions } from './recorder.js';
 
 const GIVE_UP_MS = 60_000; // e.g. Screen only with nothing chosen yet: no frames to warm up with
 
-/** Returns { warm() }: true once the encoder has produced video (or there was nothing to do). */
-export function warmUpEncoder(track, type) {
+/**
+ * Returns { warm(), stop() }. warm(): true once the encoder has produced video (or there was nothing to do).
+ * Call it again when the video size changes: the encoder starts over for a new size.
+ */
+export function warmUpEncoder(track, type, videoSize) {
   let warm = false;
+  let stop = () => {};
   try {
-    const recorder = new MediaRecorder(new MediaStream([track]), recorderOptions(type));
+    const recorder = new MediaRecorder(new MediaStream([track]), recorderOptions(type, videoSize));
     let giveUp = null;
-    const stop = () => {
+    stop = () => {
       clearTimeout(giveUp);
       if (recorder.state !== 'inactive') recorder.stop();
     };
@@ -25,5 +29,5 @@ export function warmUpEncoder(track, type) {
   } catch {
     warm = true; // nothing to warm up; the first take just starts a little slower
   }
-  return { warm: () => warm };
+  return { warm: () => warm, stop };
 }

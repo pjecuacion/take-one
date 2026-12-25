@@ -24,7 +24,7 @@ Free and open source (MIT). Website: https://takeone.princeapps.app
   - Your camera becomes a bubble you drag and resize. Backgrounds, the laser ring and all overlays
     still work. In 9:16 the screen sits at the top so your face fits below.
   - Take One hides its own windows from the recording, so the teleprompter can sit over the screen.
-  - Screen recordings are 1080p and a steady 30 fps.
+  - Screen recordings are a steady 30 fps.
 - **Scenes:** set up your layout, background, bubble, filter and camera blur, then press **Save as scene**.
   Switch between up to 9 scenes with **Ctrl+Alt+1** to **9** from any app, even while recording, or click one.
   - A dot means things have changed since you saved the scene. Press **Update** to keep the change.
@@ -48,6 +48,9 @@ Free and open source (MIT). Website: https://takeone.princeapps.app
   second. Choose **Pop**, **Push**, **Fade** or **Cut** (no animation) under **Layout → Switch**.
 - **Picture:** 16:9 (YouTube), 9:16 (Shorts/TikTok/Reels), 1:1 (square posts) or 4:5 (Instagram/X
   feed), plus mirror, zoom and position.
+- **Video size:** 1080p, 1440p or 4K, under Picture. Pick 4K when people must read small text on your screen,
+  most of all in Side by side. Nothing moves, it only gets sharper. Files get bigger: up to about 90, 150 or 300 MB
+  a minute.
 - **Grid lines (3×3):** guide lines at the thirds of the picture to help you line yourself up.
   They're on by default, show only in the preview (never in the video), and switch off under
   Picture.
