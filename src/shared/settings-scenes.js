@@ -10,10 +10,11 @@ export const MAX_SCENES = 9;
 export const MAX_SCENE_NAME = 40;
 export const DEFAULT_KEYS = {
   'layout-camera': 'Control+1', 'layout-side': 'Control+2', 'layout-bubble': 'Control+3', 'layout-next': 'Control+Alt+K',
-  zoom: 'Control+Alt+Z',
+  zoom: 'Control+Alt+Z', ticker: 'Control+Alt+T',
 };
 const KEY_NAMES = {
   'layout-camera': 'Just you', 'layout-side': 'Side by side', 'layout-bubble': 'Bubble', 'layout-next': 'Next layout', zoom: 'Zoom to mouse',
+  ticker: 'Ticker',
 };
 
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -67,9 +68,12 @@ export function freeSceneKey(settings) {
 
 export const cleanSceneName = (v) => (typeof v === 'string' ? v.trim().slice(0, MAX_SCENE_NAME) : '');
 
-export function normalizeKeys(v) {
+/** A key that is new in this version (not in v) stays empty when you already use it for something else. */
+export function normalizeKeys(v, scenes) {
   const given = isObject(v) ? v : {};
-  const pick = ([action, key]) => [action, given[action] === null ? null : goodKey(given[action]) ?? key];
+  const yours = new Set([...Object.values(given), ...(Array.isArray(scenes) ? scenes : []).map((s) => s?.key)]);
+  const usual = (action, key) => (action === 'ticker' && given[action] === undefined && yours.has(key) ? null : key);
+  const pick = ([action, key]) => [action, given[action] === null ? null : goodKey(given[action]) ?? usual(action, key)];
   return Object.fromEntries(Object.entries(DEFAULT_KEYS).map(pick));
 }
 

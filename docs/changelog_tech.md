@@ -1,5 +1,21 @@
 # Changelog (technical)
 
+## [0.23.0] - 2026-12-25
+
+### Files
+- New: `src/shared/settings-ticker.js`, `src/renderer/scene/ticker.js`, `src/renderer/ui/ticker-panel.js`,
+  `src/renderer/wiring/ticker-wiring.js`.
+- Changed: `settings-schema.js`, `settings-scenes.js` (key `ticker`), `draw-scene.js` (`painters.ticker`, drawn
+  last), `app.js`, `index.html`.
+- Tests: `ticker.test.js`, `ticker.e2e.test.js`, `settings-scenes.test.js`, `helpers/test-keys.js`.
+
+### API
+- Settings: new `ticker: { on, text, label, place, colour, textColour, strength, size, speed }` and `keys.ticker`.
+
+### Migration
+- None: old settings get an empty ticker that is off. If you already use Ctrl+Alt+T for something else, the
+  ticker starts with no key.
+
 ## [0.22.0] - 2026-12-25
 
 ### Files

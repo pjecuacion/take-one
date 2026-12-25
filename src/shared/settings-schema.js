@@ -8,6 +8,7 @@ import {
 import { defaultCameraLook, normalizeCameraLook } from './settings-camera-look.js';
 import { defaultLayout, normalizeLayout } from './settings-layout.js';
 import { DEFAULT_KEYS, normalizeKeys, normalizeScenes } from './settings-scenes.js';
+import { defaultTicker, normalizeTicker } from './settings-ticker.js';
 import { defaultWhoosh, normalizeWhoosh } from './whoosh.js';
 
 export const SETTINGS_VERSION = 1;
@@ -42,6 +43,7 @@ export function defaultSettings(outputFolder) {
     screenBubblePlace: perFormat((f) => ({ ...SCREEN_BUBBLE_PLACES[f] })),
     layout: defaultLayout(), // bubble, or side by side with a background (R82)
     whoosh: defaultWhoosh(), // the sound of a change of layout, in the saved video (R118)
+    ticker: defaultTicker(), // the scrolling bar (R125)
     scenes: [], // saved setups: { id, name, key, setup } (R99)
     activeScene: null, // the id of the scene chosen last
     keys: { ...DEFAULT_KEYS }, // the other keys that work from any app (R103)
@@ -84,7 +86,7 @@ export function normalizeSettings(saved, outputFolder) {
   const places = objectOr(raw.bubblePlace);
   const screenPlaces = objectOr(raw.screenBubblePlace);
   const cameraLook = normalizeCameraLook(raw.cameraLook);
-  const keys = normalizeKeys(raw.keys);
+  const keys = normalizeKeys(raw.keys, raw.scenes);
   const scenes = normalizeScenes(raw.scenes, { keys, luts: cameraLook.luts });
   return {
     ...d,
@@ -110,6 +112,7 @@ export function normalizeSettings(saved, outputFolder) {
     screenBubblePlace: perFormat((f) => normalizePlace(screenPlaces[f], SCREEN_BUBBLE_PLACES[f])),
     layout: normalizeLayout(raw.layout),
     whoosh: normalizeWhoosh(raw.whoosh),
+    ticker: normalizeTicker(raw.ticker),
     scenes,
     activeScene: scenes.some(({ id }) => id === raw.activeScene) ? raw.activeScene : null,
     keys,

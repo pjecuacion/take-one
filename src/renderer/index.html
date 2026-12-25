@@ -253,6 +253,28 @@
         </div>
       </section>
 
+      <section class="panel" id="ticker-panel">
+        <h2>Ticker</h2>
+        <label class="switch" title="A bar with your messages scrolling by, like on a live stream"><input type="checkbox" id="ticker-toggle"><span>Show the ticker</span></label>
+        <textarea id="ticker-text" rows="3" aria-label="Ticker messages, one per line" placeholder="Your messages, one per line"></textarea>
+        <p class="empty-hint" id="ticker-empty" hidden>Type a message to see the ticker.</p>
+        <div class="field"><span>Show or hide key</span><button id="key-ticker" class="pick"></button></div>
+        <div class="screen-options" id="ticker-options" hidden>
+          <label class="field" title="Stays in place at the left. Leave it empty for no label"><span>Label</span><input type="text" id="ticker-label" placeholder="For example: New"></label>
+          <div class="field"><span>Position</span>
+            <div class="segmented two">
+              <button id="ticker-top">Top</button>
+              <button id="ticker-bottom" title="YouTube's captions and progress bar can cover it here">Bottom</button>
+            </div>
+          </div>
+          <label class="field" title="All the way left is the slowest"><span>Speed</span><input type="range" id="ticker-speed" min="0" max="1" step="0.05"></label>
+          <label class="field"><span>Text size</span><input type="range" id="ticker-size" step="1"></label>
+          <label class="field"><span>Bar colour</span><input type="color" id="ticker-colour"></label>
+          <label class="field" title="All the way left hides the bar and leaves the text"><span>Bar strength</span><input type="range" id="ticker-strength" min="0" max="1" step="0.05"></label>
+          <label class="field"><span>Text colour</span><input type="color" id="ticker-textColour"></label>
+        </div>
+      </section>
+
       <section class="panel" id="layers-panel">
         <h2>Overlays</h2>
         <div class="add-grid">

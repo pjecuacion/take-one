@@ -3,7 +3,7 @@
 const odd = (n) => `Control+Alt+Shift+F${n}`;
 
 export const TEST_KEYS = {
-  'layout-camera': odd(1), 'layout-side': odd(2), 'layout-bubble': odd(3), 'layout-next': odd(4), zoom: odd(5),
+  'layout-camera': odd(1), 'layout-side': odd(2), 'layout-bubble': odd(3), 'layout-next': odd(4), zoom: odd(5), ticker: odd(12),
 };
 export const SCENE_KEYS = [odd(6), odd(7), odd(10)];
 export const SPARE_KEY = odd(11);

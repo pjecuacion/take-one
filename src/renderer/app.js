@@ -12,6 +12,7 @@ import { sceneFromSettings } from './scene/draw-scene.js';
 import { createOverlayDrawer } from './scene/draw-overlay.js';
 import { createImageCache } from './scene/image-cache.js';
 import { createLayoutPainter } from './scene/layout-painter.js';
+import { createTicker } from './scene/ticker.js';
 import { createTransitionClock } from './scene/transition-clock.js';
 import { mountPicturePanel } from './ui/picture-panel.js';
 import { showMessage } from './ui/messages.js';
@@ -28,6 +29,7 @@ import { wireOverlays } from './wiring/overlay-wiring.js';
 import { wireRecording } from './wiring/recording-wiring.js';
 import { wireScenes } from './wiring/scenes-wiring.js';
 import { wireSource } from './wiring/source-wiring.js';
+import { wireTicker } from './wiring/ticker-wiring.js';
 import { wireZoom } from './wiring/zoom-wiring.js';
 
 const $ = (selector) => document.querySelector(selector);
@@ -92,6 +94,7 @@ async function boot() {
     layout: createLayoutPainter({ images }),
     transition: createTransitionClock({ onMove: switchSounds.note }),
     overlay: createOverlayDrawer(images),
+    ticker: createTicker(),
   };
   const compositor = createCompositor($('#output'), getScene, painters, { onFrameError: frameErrorMessage });
   const autoFrame = wireAutoFrame({ state, compositor, picturePanel });
@@ -99,6 +102,7 @@ async function boot() {
   cameraLook = wireCameraLook({ state, compositor, tracker: autoFrame.tracker });
   look = wireLook({ state, compositor });
   wireLayout({ state, keys });
+  wireTicker({ state, keys });
   const whooshPanel = mountWhooshPanel(state);
   scenes = wireScenes({ state, keys, look, cameraLooks: cameraLook, images });
   const media = wireMedia({ state, compositor });

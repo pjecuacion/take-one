@@ -892,3 +892,15 @@ Prince asked for whooshes on a change of layout, and for dots that don't look co
   the picture is still filled. (`simple-patterns.js`, `motion-background.js`.)
 - **R124** A 5th whoosh, **Deep swoosh** (saved as `swoosh`): 0.85 s, very low, with a rumble. Prince picked it from
   3 samples. The other four sounds are unchanged. (`whoosh.js`.)
+
+## 27. Version 0.23.0 — Scrolling ticker (agreed 2026-12-25)
+- **R125** A **ticker**: a bar across the whole width with your messages scrolling from right to left, one after
+  another with a dot between them, without end. Off and empty at first. (`ticker.js`, `settings-ticker.js`.)
+- **R126** You set the messages (one per line), an optional **label** that stays at the left, top or bottom, speed,
+  text size, bar colour and strength, and text colour, also during a take. All of it is remembered.
+- **R127** A key (**Ctrl+Alt+T** at first) shows or hides it from any app. It's only held while there's a message,
+  and an update never takes a key you already use.
+- **R128** It's drawn on top of everything and a change of layout never moves it. Each time it's switched on it
+  starts at the first message.
+- **R129** In 9:16 it keeps clear of the top 10% and bottom 20%, where apps put buttons and titles.
+- **R130** Scenes don't change it. (Like overlays, it isn't part of a scene.)

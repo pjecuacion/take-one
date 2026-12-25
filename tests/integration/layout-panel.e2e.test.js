@@ -19,7 +19,7 @@ const seed = (more = {}) => ({
   countdown: false, source: 'screen+camera', screen: { id: 'test:screen', name: 'Test screen' }, ...more,
 });
 const layout = (page) => page.evaluate(() => window.__takeOneTest.getState().layout);
-const { zoom: _zoom, ...LAYOUT_KEYS } = TEST_KEYS;
+const LAYOUT_KEYS = Object.fromEntries(Object.entries(TEST_KEYS).filter(([action]) => action.startsWith('layout-')));
 const keyHeld = async (app) => (await Promise.all(Object.values(LAYOUT_KEYS).map((k) => isHeld(app, k)))).every(Boolean);
 // What the main process sends when a layout key is pressed (the real keys: settings-scenes.test.js).
 const pressKey = (app, action = 'layout-next') => app.evaluate(({ BrowserWindow }, a) => BrowserWindow.getAllWindows()[0].webContents.send('keys:press', a), action);
