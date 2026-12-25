@@ -17,9 +17,10 @@ export const recorderOptions = (type) => ({
  * onWriteError: a chunk couldn't be written (disk full…).
  * onRecorderError: the recorder broke or stopped by itself mid-take.
  * voice: the voice clean-up the tidy-up does after Stop ('voice', 'loudness' or 'off').
+ * switchSounds: the whooshes for the changes of layout (see switch-sounds.js).
  */
 export function createRecorder({
-  videoTrack, audioTrack, type, api, folder, onWriteError, onRecorderError, voice = 'off',
+  videoTrack, audioTrack, type, api, folder, onWriteError, onRecorderError, voice = 'off', switchSounds = null,
 }) {
   const stream = new MediaStream([videoTrack, audioTrack].filter(Boolean));
   const recorder = new MediaRecorder(stream, recorderOptions(type));
@@ -46,6 +47,7 @@ export function createRecorder({
     return new Promise((resolve, reject) => {
       recorder.onstart = resolve;
       recorder.onerror = (e) => reject(e.error ?? new Error('The recorder failed to start.'));
+      switchSounds?.begin(); // the file's time starts here, about 0.25 s before onstart (LESSON-016)
       recorder.start(TIMESLICE_MS);
     });
   }
@@ -69,6 +71,7 @@ export function createRecorder({
     /** Stops, waits for the last chunk to reach disk, then tidies the file. */
     async stop() {
       stopping = true;
+      const sounds = switchSounds?.end() ?? [];
       const elapsedSec = (performance.now() - startedAt) / 1000;
       if (recorder.state !== 'inactive') {
         await new Promise((resolve) => {
@@ -77,7 +80,7 @@ export function createRecorder({
         });
       }
       await chain;
-      return api.finish(id, writeError ? null : elapsedSec, voice);
+      return api.finish(id, writeError ? null : elapsedSec, voice, sounds);
     },
   };
 }

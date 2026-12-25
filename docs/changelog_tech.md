@@ -1,5 +1,23 @@
 # Changelog (technical)
 
+## [0.20.0] - 2026-12-25
+
+### Files
+- New: `src/shared/whoosh.js` (sounds, settings), `src/shared/whoosh-mix.js` (ffmpeg graph),
+  `src/main/whoosh-track.js`, `src/renderer/recording/switch-sounds.js`, `src/renderer/ui/whoosh-panel.js`,
+  `src/renderer/scene/simple-patterns.js`. Removed: `src/renderer/scene/dot-field.js`.
+- Changed: `finalize.js`, `ffmpeg-args.js`, `recording-ipc.js`, `preload.cjs`, `recorder.js`, `controller.js`,
+  `recording-wiring.js`, `take-messages.js`, `transition-clock.js` (`onMove`), `motion-background.js`,
+  `settings-layout.js`, `settings-schema.js`, `app.js`, `index.html`.
+- Tests: `whoosh.test.js`, `whoosh-mix.node.test.js`, `whoosh.e2e.test.js`, `helpers/whoosh-sound.js`.
+
+### API
+- `rec:finish` takes a 4th value, `sounds`: `[{ atSec, sound, volume }]`. The result may have `whoosh: 'failed'`.
+- Settings: new `whoosh: { sound, volume }`; `layout.motion` also takes `plus`, `dashes`, `lines`, `squares`, `rings`.
+
+### Migration
+- None: `black` keeps its id and now draws the new Dots.
+
 ## [0.19.0] - 2026-12-25
 
 ### Files

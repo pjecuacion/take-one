@@ -8,6 +8,7 @@ import {
 import { defaultCameraLook, normalizeCameraLook } from './settings-camera-look.js';
 import { defaultLayout, normalizeLayout } from './settings-layout.js';
 import { DEFAULT_KEYS, normalizeKeys, normalizeScenes } from './settings-scenes.js';
+import { defaultWhoosh, normalizeWhoosh } from './whoosh.js';
 
 export const SETTINGS_VERSION = 1;
 export const FORMATS = ['landscape', 'portrait', 'square', 'feed'];
@@ -40,6 +41,7 @@ export function defaultSettings(outputFolder) {
     screen: defaultScreen(),
     screenBubblePlace: perFormat((f) => ({ ...SCREEN_BUBBLE_PLACES[f] })),
     layout: defaultLayout(), // bubble, or side by side with a background (R82)
+    whoosh: defaultWhoosh(), // the sound of a change of layout, in the saved video (R118)
     scenes: [], // saved setups: { id, name, key, setup } (R99)
     activeScene: null, // the id of the scene chosen last
     keys: { ...DEFAULT_KEYS }, // the other keys that work from any app (R103)
@@ -107,6 +109,7 @@ export function normalizeSettings(saved, outputFolder) {
     screen: normalizeScreen(raw.screen),
     screenBubblePlace: perFormat((f) => normalizePlace(screenPlaces[f], SCREEN_BUBBLE_PLACES[f])),
     layout: normalizeLayout(raw.layout),
+    whoosh: normalizeWhoosh(raw.whoosh),
     scenes,
     activeScene: scenes.some(({ id }) => id === raw.activeScene) ? raw.activeScene : null,
     keys,

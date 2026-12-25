@@ -16,6 +16,8 @@ import { createTransitionClock } from './scene/transition-clock.js';
 import { mountPicturePanel } from './ui/picture-panel.js';
 import { showMessage } from './ui/messages.js';
 import { offerRecovery } from './recording/recovery-prompt.js';
+import { createSwitchSounds } from './recording/switch-sounds.js';
+import { mountWhooshPanel } from './ui/whoosh-panel.js';
 import { wireAutoFrame } from './wiring/autoframe-wiring.js';
 import { wireCameraLook } from './wiring/camera-look-wiring.js';
 import { wireKeys } from './wiring/keys-wiring.js';
@@ -79,6 +81,7 @@ async function boot() {
     return { ...sceneFromSettings(s, framer ? framer.framing(s) : undefined), switches: scenes?.switches() };
   };
   const zoom = wireZoom({ state, keys });
+  const switchSounds = createSwitchSounds(state);
   const painters = {
     zoom: zoom.view,
     camera: createCameraPainter({
@@ -87,7 +90,7 @@ async function boot() {
       filterFrame: (frame) => (cameraLook ? cameraLook.filter(frame) : frame),
     }),
     layout: createLayoutPainter({ images }),
-    transition: createTransitionClock(),
+    transition: createTransitionClock({ onMove: switchSounds.note }),
     overlay: createOverlayDrawer(images),
   };
   const compositor = createCompositor($('#output'), getScene, painters, { onFrameError: frameErrorMessage });
@@ -96,6 +99,7 @@ async function boot() {
   cameraLook = wireCameraLook({ state, compositor, tracker: autoFrame.tracker });
   look = wireLook({ state, compositor });
   wireLayout({ state, keys });
+  const whooshPanel = mountWhooshPanel(state);
   scenes = wireScenes({ state, keys, look, cameraLooks: cameraLook, images });
   const media = wireMedia({ state, compositor });
   overlays = wireOverlays({ state, images, getScene, cameraTrack: media.session.cameraTrack });
@@ -104,11 +108,13 @@ async function boot() {
     state,
     session: liveTracks({ state, media, source }),
     compositor,
+    switchSounds,
     chooseScreen: source.chooseScreen,
     onLock: (locked) => {
       media.setLocked(locked);
       picturePanel.setLocked(locked);
       source.setLocked(locked);
+      whooshPanel.setLocked(locked);
     },
   });
 

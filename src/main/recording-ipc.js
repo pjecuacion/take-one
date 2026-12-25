@@ -37,9 +37,9 @@ export function registerRecordingIpc() {
   const sink = createRecordingSink();
   ipcMain.handle('rec:begin', (_e, folder, ext) => sink.begin(folder, ext === 'webm' ? 'webm' : 'mp4'));
   ipcMain.handle('rec:append', (_e, id, bytes) => sink.append(id, Buffer.from(bytes)));
-  ipcMain.handle('rec:finish', async (_e, id, expectedSec, voice) => {
+  ipcMain.handle('rec:finish', async (_e, id, expectedSec, voice, sounds) => {
     const raw = await sink.end(id);
-    return trackFinalize(finalizeRecording({ ...raw, expectedSec, voice })); // finalize checks `voice`
+    return trackFinalize(finalizeRecording({ ...raw, expectedSec, voice, sounds })); // finalize checks the last two
   });
   ipcMain.handle('rec:check-folder', (_e, folder) => checkFolder(folder));
   ipcMain.handle('rec:abort', (_e, id) => sink.abort(id));

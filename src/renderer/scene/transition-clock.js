@@ -10,7 +10,8 @@ const keyOf = (scene) => {
   return mode && (mode === 'side' ? `side-${scene.layout.cameraSide}` : mode);
 };
 
-export function createTransitionClock({ canvas = makeCanvas } = {}) {
+/** onMove(): the layout starts to change (not for Cut, or a scene that only looks different). */
+export function createTransitionClock({ canvas = makeCanvas, onMove = () => {} } = {}) {
   let key = null;
   let shown = null; // the view last drawn
   let move = null; // { style, from, startMs, id }
@@ -30,8 +31,10 @@ export function createTransitionClock({ canvas = makeCanvas } = {}) {
     const style = scene.layout.transition;
     const switched = (scene.switches ?? 0) !== switches;
     switches = scene.switches ?? 0;
-    if (key && next && next !== key) begin(ctx, style, timeMs);
-    else if (switched) begin(ctx, style === 'cut' ? 'cut' : 'fade', timeMs);
+    if (key && next && next !== key) {
+      begin(ctx, style, timeMs);
+      if (move) onMove();
+    } else if (switched) begin(ctx, style === 'cut' ? 'cut' : 'fade', timeMs);
     else if (next !== key) move = null;
     key = next;
   }

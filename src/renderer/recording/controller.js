@@ -17,7 +17,7 @@ const RECORDER_PROBLEM = 'Recording stopped unexpectedly. We saved what was reco
  * chooseScreen() opens the screen picker.
  */
 export function createRecordingController({
-  state, session, compositor, recordingType, bar, onLock, chooseFolder, onTake = () => {}, chooseScreen = () => {},
+  state, session, compositor, recordingType, bar, onLock, chooseFolder, onTake = () => {}, chooseScreen = () => {}, switchSounds,
 }) {
   const api = window.takeOne.recording;
   const checks = { state, session, api, chooseFolder, chooseScreen };
@@ -67,6 +67,7 @@ export function createRecordingController({
         videoTrack: compositor.outputTrack,
         audioTrack: session.audioTrack?.() ?? session.micTrack(),
         voice: session.voiceMode?.() ?? 'off',
+        switchSounds,
         type: recordingType,
         api,
         folder: state.get().outputFolder,
@@ -101,7 +102,7 @@ export function createRecordingController({
     lastResult = result;
     bar.setElapsed('00:00');
     if (result.ok) {
-      say.showSaved(result.file, rs.error, result.voiceCleanUp);
+      say.showSaved(result.file, rs.error, result);
       dispatch({ type: 'saved' });
     } else {
       say.showSaveFailed(result);

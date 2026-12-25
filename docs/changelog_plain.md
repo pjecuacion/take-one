@@ -1,5 +1,16 @@
 # Changelog (plain English)
 
+## [0.20.0] - 2026-12-25
+
+### Added
+- **Whoosh:** a short sound in the saved video each time your layout moves. Choose Soft, Quick, Deep or Airy
+  under **Layout**, set how loud, and press **Listen** to try it. It's off until you choose one. You don't hear
+  it while you record. **Cut** has no whoosh.
+- **5 new simple backgrounds:** Plus signs, Dashes, Thin lines, Squares and Rings, in any colour.
+
+### Changed
+- **Black dots** is now **Dots**, with a new look of its own: round dots that grow and shrink.
+
 ## [0.19.0] - 2026-12-25
 
 ### Added

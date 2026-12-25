@@ -11,7 +11,7 @@ export const BACKGROUND_COLOURS = {
 };
 /** How a switch between layouts moves. */
 export const TRANSITIONS = ['pop', 'push', 'fade', 'cut'];
-export const MOTIONS = ['black', 'glow', 'waves', 'dots', 'ribbons'];
+export const MOTIONS = ['black', 'plus', 'dashes', 'lines', 'squares', 'rings', 'glow', 'waves', 'dots', 'ribbons'];
 
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const oneOf = (list, v, fallback) => (list.includes(v) ? v : fallback);
