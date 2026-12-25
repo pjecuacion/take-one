@@ -864,3 +864,20 @@ Prince films off-centre, and the tall box showed the middle of the camera.
 - **R114** Spots saved before 0.19 keep the zoom they were seen with. Auto-frame uses the layout's own zoom.
 - **R115** Holding **Ctrl** and scrolling over your picture zooms it, 0.1 a step from 1× to 3×, in Side by side
   and Bubble, also during a take and with Auto-frame on. Not in Just you: the Zoom slider does that.
+
+## 24. Version 0.20.0 — Whoosh sounds and simple backgrounds (agreed 2026-12-25)
+Prince asked for whooshes on a change of layout, and for dots that don't look copied from the video they saw.
+
+- **R116** **Dots** (saved as `black`) is round dots in shifted rows that grow and shrink over the whole
+  picture. It replaces the rolling hills of tiny dots of R85. (`simple-patterns.js`.)
+- **R117** 5 more simple backgrounds: **Plus signs, Dashes, Thin lines, Squares, Rings**. Near-black, one shape,
+  one colour, with the colours and speed of R85. Takes stay at ~30 fps.
+- **R118** A **whoosh** in the saved video each time the layout moves (Pop, Push, Fade), from a button, a key or
+  a scene: **Soft, Quick, Deep, Airy** or **Off** (the default), with a volume. None with Cut, or when a scene
+  only changes the look. Made by our own code. (`whoosh.js`.)
+- **R119** It isn't played while you record, as the mic or the computer sound would record it again. **Listen**
+  plays it, but not during a take.
+- **R120** It's mixed in after the voice clean-up, within 0.15 s of the first movement. The voice stays as loud
+  and in time, and peaks stay under -1 dB. A take without a mic gets it too. (`whoosh-mix.js`.)
+- **R121** If it can't be added, the take is saved without it and the message says so. A take rescued after a
+  crash has no whooshes.

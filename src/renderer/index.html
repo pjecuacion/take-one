@@ -82,6 +82,21 @@
               <option value="cut">Cut (no animation)</option>
             </select>
           </label>
+          <label class="field" title="A sound for each change of layout"><span>Whoosh</span>
+            <select id="whoosh-sound">
+              <option value="off">Off</option>
+              <option value="soft">Soft</option>
+              <option value="quick">Quick</option>
+              <option value="deep">Deep</option>
+              <option value="airy">Airy</option>
+            </select>
+          </label>
+          <div class="screen-options" id="whoosh-options" hidden>
+            <label class="field"><span>Whoosh volume</span><input type="range" id="whoosh-volume" min="0" max="1" step="0.05"></label>
+            <div class="field"><span>Try it</span><button id="whoosh-listen" class="pick">Listen</button></div>
+            <p class="empty-hint">You hear it in the saved video, not while you record.</p>
+            <p class="empty-hint" id="whoosh-cut" hidden>Switch is set to Cut, so there's no whoosh.</p>
+          </div>
           <div class="field"><span>Just you key</span><button id="key-layout-camera" class="pick"></button></div>
           <div class="field"><span>Side by side key</span><button id="key-layout-side" class="pick"></button></div>
           <div class="field"><span>Bubble key</span><button id="key-layout-bubble" class="pick"></button></div>
@@ -100,7 +115,12 @@
           </label>
           <label class="field" data-behind="moving"><span>Design</span>
             <select id="layout-motion">
-              <option value="black">Black dots</option>
+              <option value="black">Dots</option>
+              <option value="plus">Plus signs</option>
+              <option value="dashes">Dashes</option>
+              <option value="lines">Thin lines</option>
+              <option value="squares">Squares</option>
+              <option value="rings">Rings</option>
               <option value="glow">Soft glow</option>
               <option value="waves">Waves</option>
               <option value="dots">Floating lights</option>

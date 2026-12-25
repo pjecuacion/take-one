@@ -183,3 +183,18 @@
   counts after the run.
 - **Right way:** `set -o pipefail; npx playwright test x | grep ... && git commit ...`
 - No test: process rule.
+
+## LESSON-015 — a picture Prince likes shows a feeling, not a design to rebuild (2026-12-25)
+- **What went wrong:** Black dots was built very close to the video in Prince's screenshot. Prince: "it feels
+  like I blatantly copied it".
+- **Why:** "I like that" was read as "make that".
+- **Rule:** take what makes a reference work (dark, simple, one colour, slow) and design something of our own.
+  Change the shape, the layout and the movement, and show samples before building.
+- No test: process rule.
+
+## LESSON-016 — the video file starts before the recorder says it started (2026-12-25)
+- **What went wrong:** the first whooshes were 0.30-0.37 s too early.
+- **Why:** their times were counted from MediaRecorder's `start` event. The file's time runs from the call to
+  `start()`, about 0.25 s earlier (8 takes measured).
+- **Rule:** anything that has to line up with the file counts from the call to `start()`.
+- Test: `tests/integration/whoosh.e2e.test.js` ("just as the picture starts to move").

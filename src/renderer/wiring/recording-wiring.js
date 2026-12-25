@@ -6,7 +6,7 @@ import { mountRecordBar } from '../ui/record-bar.js';
 import { showMessage } from '../ui/messages.js';
 
 /** session: camera/mic/screen/audio tracks (see the controller); chooseScreen opens the picker. */
-export function wireRecording({ state, session, compositor, onLock, chooseScreen }) {
+export function wireRecording({ state, session, compositor, onLock, chooseScreen, switchSounds }) {
   const recordingType = pickRecordingType((t) => MediaRecorder.isTypeSupported(t));
   const chooseFolder = async () => {
     const folder = await window.takeOne.files.chooseFolder();
@@ -17,7 +17,7 @@ export function wireRecording({ state, session, compositor, onLock, chooseScreen
   const prompter = window.takeOne.prompter;
   const bar = mountRecordBar({ state, onPress: () => controller.press(), onChooseFolder: chooseFolder });
   controller = createRecordingController({
-    state, session, compositor, recordingType, bar, onLock, chooseFolder, chooseScreen,
+    state, session, compositor, recordingType, bar, onLock, chooseFolder, chooseScreen, switchSounds,
     onTake: (event) => prompter.recording(event), // the teleprompter scrolls while recording
   });
   bar.render('idle');

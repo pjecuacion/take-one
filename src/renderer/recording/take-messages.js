@@ -5,10 +5,14 @@ const files = () => window.takeOne.files;
 const fileName = (file) => file.split(/[\\/]/).pop();
 
 const CLEAN_UP_NOTES = { failed: 'Saved without voice clean-up: the sound is as recorded.' }; // R58
+const NO_WHOOSH = "The whooshes couldn't be added."; // R121
 
-/** voiceCleanUp: what happened to the voice clean-up ('done', 'skipped', 'failed' or none). */
-export function showSaved(file, warning, voiceCleanUp) {
-  const note = CLEAN_UP_NOTES[voiceCleanUp];
+/**
+ * voiceCleanUp: what happened to the voice clean-up ('done', 'skipped', 'failed' or none).
+ * whoosh: 'failed' when the video was saved without them.
+ */
+export function showSaved(file, warning, { voiceCleanUp, whoosh } = {}) {
+  const note = [CLEAN_UP_NOTES[voiceCleanUp], whoosh === 'failed' && NO_WHOOSH].filter(Boolean).join(' ');
   showMessage({
     title: warning || 'Saved',
     detail: [warning ? `Saved as ${fileName(file)}.` : fileName(file), note].filter(Boolean).join(' '),
