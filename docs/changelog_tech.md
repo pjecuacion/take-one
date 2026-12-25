@@ -1,5 +1,19 @@
 # Changelog (technical)
 
+## [0.22.0] - 2026-12-25
+
+### Files
+- Changed: `simple-patterns.js` (drawn in units of a picture 540 high, was 360; 36 lines, 26 rings),
+  `motion-background.js` (sizes and counts of glow, waves, dots and ribbons).
+- Changed: `whoosh.js` (new sound with an optional `rumble`), `index.html`.
+- Tests: `background-size.test.js`, `whoosh.test.js`.
+
+### API
+- Settings: `whoosh.sound` also takes `swoosh`.
+
+### Migration
+- None. Saved scenes with a moving background show the smaller shapes too.
+
 ## [0.21.0] - 2026-12-25
 
 ### Files
