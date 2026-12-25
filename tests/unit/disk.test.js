@@ -1,7 +1,7 @@
 /*
  * Purpose: save-folder checks and finding left-over raw recordings.
  * Expected: missing folders are created; a folder that can't exist (under a file) is reported;
- *   free space is read; under 2 GB counts as low; unfinished raw files are found, oldest first,
+ *   free space is read; unfinished raw files are found, oldest first,
  *   ignoring other files and empty ones (R21, R26, Review Focus 4).
  * Related bug/lesson: none.
  * Preconditions: writes only inside fresh temp folders.
@@ -10,7 +10,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { beforeEach, expect, it } from 'vitest';
-import { ensureFolder, freeBytes, isLowSpace } from '../../src/main/disk.js';
+import { ensureFolder, freeBytes } from '../../src/main/disk.js';
 import { findUnfinished } from '../../src/main/recovery.js';
 
 let tmp;
@@ -25,10 +25,6 @@ it('ensureFolder under a file → ok false', async () => {
   expect((await ensureFolder(path.join(tmp, 'file.txt', 'sub'))).ok).toBe(false);
 });
 it('freeBytes > 0', async () => expect(await freeBytes(tmp)).toBeGreaterThan(0));
-it('low space under 2 GB', () => {
-  expect(isLowSpace(2 * 1024 ** 3 - 1)).toBe(true);
-  expect(isLowSpace(2 * 1024 ** 3)).toBe(false);
-});
 it('finds unfinished raw files and skips the rest', async () => {
   const dir = path.join(tmp, '.unfinished');
   await fs.mkdir(dir);

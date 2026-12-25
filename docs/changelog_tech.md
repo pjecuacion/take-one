@@ -1,5 +1,25 @@
 # Changelog (technical)
 
+## [0.25.0] - 2026-12-26
+
+### Files
+- New: `src/shared/video-size.js`, `src/renderer/scene/pixel-scale.js`, `src/renderer/ui/video-size-panel.js`.
+- Changed: `compositor.js` (canvas = grid × scale, `setTransform`), `camera-painter.js`, `layout-painter.js` and
+  `draw-laser.js` (helper canvases and `shadowBlur` follow the scale), `draw-scene.js` (`scene.scale`),
+  `recorder.js`, `encoder-warmup.js`, `recording-wiring.js` (warms up again after a change of size), `controller.js`,
+  `preflight.js`, `take-messages.js`, `media-wiring.js` (`use4kCamera`), `camera-size-note.js`, `app.js`,
+  `index.html`, `settings-schema.js`, `recording-ipc.js`, `disk.js`.
+- Tests: `video-size.test.js`, `low-space.test.js`, `video-size.e2e.test.js`, `disk.test.js`,
+  `camera-size-note.test.js`, `webcam-4k.e2e.test.js`.
+
+### API
+- New setting `videoSize` (`1080p`, `1440p`, `4k`; default `1080p`).
+- `recorderOptions(type, videoSize)`, `warmUpEncoder(track, type, videoSize)` (also returns `stop`).
+- `rec:check-folder` no longer returns `lowSpace`; the page compares `freeBytes` itself. `isLowSpace` is gone.
+
+### Migration
+- None. Older settings get `videoSize: '1080p'`.
+
 ## [0.24.0] - 2026-12-26
 
 ### Files

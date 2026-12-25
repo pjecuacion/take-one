@@ -69,6 +69,7 @@ export function createRecordingController({
         voice: session.voiceMode?.() ?? 'off',
         switchSounds,
         type: recordingType,
+        videoSize: state.get().videoSize,
         api,
         folder: state.get().outputFolder,
         onWriteError: () => dispatch({ type: 'failed', message: DISK_PROBLEM }),

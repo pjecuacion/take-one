@@ -2,6 +2,7 @@
 // Styles: rainbow (RGB colours flowing round), neon (one colour, gently pulsing),
 // sweep (one colour with two bright streaks running round the edge).
 import { roundRectPath } from './draw-shapes.js';
+import { pixelScale } from './pixel-scale.js';
 
 const TAU = Math.PI * 2;
 const SECONDS_PER_LAP = 4;
@@ -63,7 +64,7 @@ function strokeSweep(ctx, o, phase) {
   // coloured glow around the streak, then a thin white-hot core
   ctx.strokeStyle = o.color;
   ctx.shadowColor = o.color;
-  ctx.shadowBlur = o.thickness * 4;
+  ctx.shadowBlur = o.thickness * 4 * pixelScale(ctx); // shadows are always in real pixels
   ctx.globalAlpha = base * 0.9;
   ctx.lineWidth = o.thickness * 2.2;
   ctx.stroke();

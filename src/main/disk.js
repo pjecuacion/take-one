@@ -2,10 +2,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-export const LOW_SPACE_BYTES = 2 * 1024 ** 3;
-
-export const isLowSpace = (bytes) => bytes < LOW_SPACE_BYTES;
-
 /** Creates the folder if needed and proves it can be written to. */
 export async function ensureFolder(folder) {
   try {

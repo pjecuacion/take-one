@@ -42,7 +42,7 @@ export function fakeApi(overrides = {}) {
     append: async () => {},
     finish: async () => ({ ok: true, file: 'C:/v/take.mp4' }),
     abort: async () => {},
-    checkFolder: async () => ({ ok: true, freeBytes: 1e12, lowSpace: false }),
+    checkFolder: async () => ({ ok: true, freeBytes: 1e12 }),
     ...overrides,
   };
 }

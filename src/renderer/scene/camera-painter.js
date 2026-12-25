@@ -5,6 +5,7 @@ import { cameraBox } from './bubble.js';
 import { cameraSourceRect } from './camera-fit.js';
 import { drawCrop, frameSize, viewFraming } from './draw-crop.js';
 import { createCropGlide } from './crop-glide.js';
+import { pixelScale } from './pixel-scale.js';
 
 /** filterFrame(frame) → the frame with the camera look applied (soft skin, face light, filter). */
 export function createCameraPainter({ images, getMask, filterFrame = (frame) => frame }) {
@@ -15,7 +16,8 @@ export function createCameraPainter({ images, getMask, filterFrame = (frame) => 
 
   /** You without your room: the camera crop, kept only where the mask says "person". */
   function paintPerson(ctx, frame, crop, box, mirror, mask, src) {
-    const p = sizedCanvas(personCanvas, box.w, box.h);
+    const scale = pixelScale(ctx);
+    const p = sizedCanvas(personCanvas, box.w * scale, box.h * scale);
     const pctx = p.getContext('2d');
     pctx.globalCompositeOperation = 'source-over';
     pctx.clearRect(0, 0, p.width, p.height);

@@ -2,7 +2,7 @@
 import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron';
 import path from 'node:path';
 import { baseFromRaw } from '../shared/file-names.js';
-import { ensureFolder, freeBytes, isLowSpace } from './disk.js';
+import { ensureFolder, freeBytes } from './disk.js';
 import { finalizeRecording } from './finalize.js';
 import { trackFinalize } from './finalize-jobs.js';
 import { createRecordingSink } from './recording-sink.js';
@@ -13,8 +13,7 @@ import { createTakePriority } from './take-priority.js';
 async function checkFolder(folder) {
   const result = await ensureFolder(folder);
   if (!result.ok) return result;
-  const bytes = await freeBytes(folder);
-  return { ok: true, freeBytes: bytes, lowSpace: isLowSpace(bytes) };
+  return { ok: true, freeBytes: await freeBytes(folder) };
 }
 
 /** voice: the clean-up for a recovered take ('loudness' or 'off'; R56). */

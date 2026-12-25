@@ -1,6 +1,6 @@
 # Take One 0.25.0 — Save videos in 1440p or 4K
 
-**Status: waiting for Prince's OK.** Asked on 2026-12-26 ("yes. 4k even"). Branch: `change/video-size-plan`.
+**Status: built.** Asked on 2026-12-26 ("yes. 4k even"), OK the same day ("Start building"). Branch: `feat/video-size`.
 The 0.23 plan is in `archive/0.23-plan.md`.
 
 ## What it is
@@ -11,7 +11,7 @@ The 0.23 plan is in `archive/0.23-plan.md`.
 - A line under the choice says about how big a minute of video gets.
 
 ## Why it helps (screen of 2560 × 1440)
-| Video size | Screen detail kept, Screen full size | Screen detail kept, Side by side | MB per minute (measured) |
+| Video size | Screen detail kept, Screen full size | Screen detail kept, Side by side | MB per minute (made-up picture) |
 |---|---|---|---|
 | 1080p | 75% | 53% | about 48 |
 | 1440p | 100% | 71% | about 60 |
@@ -29,12 +29,12 @@ The 0.23 plan is in `archive/0.23-plan.md`.
 - 60 frames a second, capturing a screen above 2560 × 1440, a different size per scene, making old videos bigger.
 
 ## Steps
-- [ ] 1. Setting `videoSize` (`1080p`, `1440p`, `4k`), with repair of bad values.
-- [ ] 2. Draw the same 1080p grid 1.33 or 2 times bigger (`compositor.js`), and the helper pictures too: your
+- [x] 1. Setting `videoSize` (`1080p`, `1440p`, `4k`), with repair of bad values.
+- [x] 2. Draw the same 1080p grid 1.33 or 2 times bigger (`compositor.js`), and the helper pictures too: your
   cut-out, the moving backgrounds and the fade.
-- [ ] 3. More data per second for bigger sizes, and warm the encoder up again after a change of size (BUG-031).
-- [ ] 4. The choice in the Picture panel, the line with the file size, and the link with the 4K camera switch.
-- [ ] 5. Docs, version 0.25.0, every test, PR, merge, build and test the installer.
+- [x] 3. More data per second for bigger sizes, and warm the encoder up again after a change of size (BUG-031).
+- [x] 4. The choice in the Picture panel, the line with the file size, and the link with the 4K camera switch.
+- [x] 5. Docs, version 0.25.0, every test, PR, merge, build and test the installer.
 
 ## Tests
 - Unit (`tests/unit/`): the setting and its repair; sizes for all 4 shapes; data per second.
@@ -46,3 +46,12 @@ The 0.23 plan is in `archive/0.23-plan.md`.
 ## Risks
 - Slower PCs may not keep up, so 1080p stays the default.
 - 4K files are about twice as big, and editors and uploads take longer.
+
+## Review
+- **The MB per minute above were too low** (LESSON-017). Prince's real 1080p takes are about 90 MB a minute. The app now
+  gives the most it can be: 90, 150 and 300 MB (12, 20 and 40 Mbps).
+- With a noisy 4K camera, every heavy effect and the processor at 99%: 4K kept 29.5 and 29.7 frames a second (25 s
+  each), 1440p 29.3 and 1080p 29.9 (12 s each). The longest gap was 0.10 s.
+- Found while building: the laser's glow doesn't follow the drawing's scale, so it would have been thinner in 4K.
+- Added: the free space question comes sooner for bigger videos (R139).
+- Still by hand: checklist row 55 (real YoloCam and screen, 5 minutes, ComfyUI busy).

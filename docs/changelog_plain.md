@@ -1,5 +1,17 @@
 # Changelog (plain English)
 
+## [0.25.0] - 2026-12-26
+
+### Added
+- **Video size**, under **Picture**: save your videos in 1080p, 1440p or **4K**. Small text on your screen gets much
+  easier to read, most of all in Side by side. It works in every shape and nothing moves. It stays 1080p until you
+  change it.
+- Choosing 1440p or 4K also turns on the camera's 4K picture. You can turn it off again.
+- A line under the choice says how big a minute of video can get. 4K files are up to about three times as big.
+
+### Changed
+- Take One asks about free space sooner for bigger videos: under 4 GB in 1440p and under 7 GB in 4K.
+
 ## [0.24.0] - 2026-12-26
 
 ### Added

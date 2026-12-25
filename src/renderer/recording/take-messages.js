@@ -50,9 +50,9 @@ export function showFolderProblem(onChoose) {
   });
 }
 
-export function askLowSpace(onRecordAnyway) {
+export function askLowSpace(onRecordAnyway, neededGb) {
   showMessage({
-    title: 'Less than 2 GB free on this drive',
+    title: `Less than ${neededGb} GB free on this drive`,
     detail: 'A long take might not fit.',
     tone: 'warn',
     key: 'folder',
