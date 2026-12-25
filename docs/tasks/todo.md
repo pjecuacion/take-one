@@ -17,7 +17,10 @@
 ## Steps
 - [x] 1. Settings and the drawing.
 - [x] 2. The panel and the key.
-- [ ] 3. Docs, version, every test, PR, merge, installer.
+- [x] 3. Docs, version, every test, PR, merge; the installer is built and tested after the merge. 789 unit tests
+  pass. App tests: 124 of 133 in the full run. 6 of the 9 lacked the AI files in the test copy, 2 were an old test
+  that expected every key to be held, 1 counts frames. After fixing the copy and the test, all 9 pass in a rerun
+  of their whole files, and the frame count passed 5 more times.
 
 ## Tests
 - Unit (`tests/unit/ticker.test.js`, `settings-scenes.test.js`): repair of settings, an endless row without
