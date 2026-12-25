@@ -52,7 +52,7 @@ test('it stops at the edge, the sliders move the same spot, and Reset centres it
   const { app, page } = await launchApp({ seedSettings: seed() });
   await useColourCamera(page, YOU);
   await drag(page, 1200, { x: YOU.x, y: 700 });
-  expect((await get(page)).layout.spot).toEqual({ x: -1, y: 0 });
+  expect((await get(page)).layout.spot).toEqual({ x: -1, y: 0, zoom: 1 });
   await expect.poll(() => shown(page)).toBe('red');
   await page.locator('#pan-x').fill('1');
   await expect.poll(() => shown(page)).toBe('blue');

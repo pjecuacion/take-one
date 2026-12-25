@@ -1,6 +1,6 @@
 // Settings shape, defaults and repair. Shared by the main process and the page.
 import {
-  defaultBackground, defaultBubble, defaultPlace, normalizeBackground, normalizeBubble, normalizePlace,
+  defaultBackground, defaultBubble, defaultPlace, fillSpotZoom, normalizeBackground, normalizeBubble, normalizePlace,
 } from './settings-look.js';
 import {
   defaultScreen, normalizeScreen, normalizeSource, SCREEN_BUBBLE_PLACES,
@@ -66,9 +66,18 @@ function overlayList(v) {
   return v.filter((o) => isObject(o) && typeof o.id === 'string' && OVERLAY_TYPES.includes(o.type));
 }
 
-export function normalizeSettings(raw, outputFolder) {
+/** The saved settings with a zoom in every spot, scenes included. */
+function withSpotZooms(saved) {
+  const { zoom } = framing(saved.framing);
+  const scenes = Array.isArray(saved.scenes)
+    ? saved.scenes.map((s) => (isObject(s) ? { ...s, setup: fillSpotZoom(s.setup, zoom) } : s)) : saved.scenes;
+  return { ...fillSpotZoom(saved, zoom), scenes };
+}
+
+export function normalizeSettings(saved, outputFolder) {
   const d = defaultSettings(outputFolder);
-  if (!isObject(raw)) return d;
+  if (!isObject(saved)) return d;
+  const raw = withSpotZooms(saved);
   const overlays = objectOr(raw.overlays);
   const places = objectOr(raw.bubblePlace);
   const screenPlaces = objectOr(raw.screenBubblePlace);

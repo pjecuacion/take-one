@@ -26,8 +26,16 @@ export function defaultBubble() {
 }
 
 const within = (v) => Math.min(1, Math.max(-1, v));
-/** Which part of the camera shows: { x, y } from -1 to 1, or null for the Picture sliders. */
-export const normalizeSpot = (v) => (Number.isFinite(v?.x) && Number.isFinite(v?.y) ? { x: within(v.x), y: within(v.y) } : null);
+/** Which part of the camera shows: { x, y } from -1 to 1 and zoom 1 to 3, or null for the Picture sliders. */
+export const normalizeSpot = (v) => (Number.isFinite(v?.x) && Number.isFinite(v?.y)
+  ? { x: within(v.x), y: within(v.y), zoom: clamp(v.zoom, 1, 3, 1) } : null);
+
+/** Spots saved before 0.19 had no zoom: they get the one they were seen with. Works on settings and scenes. */
+export function fillSpotZoom(setup, zoom) {
+  if (!isObject(setup)) return setup;
+  const fill = (part) => (isObject(part?.spot) ? { ...part, spot: { zoom, ...part.spot } } : part);
+  return { ...setup, layout: fill(setup.layout), bubble: fill(setup.bubble) };
+}
 
 export const defaultPlace = () => ({ cx: 0.5, cy: 0.5, size: 0.7 });
 

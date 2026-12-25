@@ -1,5 +1,12 @@
 # Changelog (plain English)
 
+## [0.19.0] - 2026-12-25
+
+### Changed
+- **Side by side and Bubble each keep their own zoom**, along with the position you dragged to. Zooming or
+  **Reset picture** in one no longer changes the other. It's all still there when you open Take One again,
+  and each scene remembers it.
+
 ## [0.18.0] - 2026-12-25
 
 ### Added
