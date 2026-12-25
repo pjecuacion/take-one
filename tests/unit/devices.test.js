@@ -5,8 +5,8 @@
  * Related bug/lesson: Review Focus 3 (saved device gone at startup).
  * Preconditions: none (pure functions).
  */
-import { describe, expect, it } from 'vitest';
-import { audioConstraints, describeMediaError, pickDevice, videoConstraints } from '../../src/renderer/media/devices.js';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { audioConstraints, describeMediaError, openCamera, pickDevice, videoConstraints } from '../../src/renderer/media/devices.js';
 
 const cams = [{ id: 'a', label: 'Logitech BRIO' }, { id: 'b', label: 'OBS Virtual Camera' }];
 
@@ -34,6 +34,34 @@ describe('constraints', () => {
     expect(videoConstraints('c').video).toMatchObject({
       deviceId: { exact: 'c' }, width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30, max: 30 },
     });
+  });
+});
+
+describe('4K (R132, R133)', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const stub = (...answers) => {
+    const getUserMedia = vi.fn();
+    answers.forEach((a) => (a instanceof Error ? getUserMedia.mockRejectedValueOnce(a) : getUserMedia.mockResolvedValueOnce(a)));
+    vi.stubGlobal('navigator', { mediaDevices: { getUserMedia } });
+    return getUserMedia;
+  };
+  const named = (name) => Object.assign(new Error(name), { name });
+
+  it('asks for 4K, but never below 24 frames a second', () => {
+    expect(videoConstraints('c', true).video).toMatchObject({
+      width: { ideal: 3840 }, height: { ideal: 2160 }, frameRate: { ideal: 30, max: 30, min: 24 },
+    });
+    expect(videoConstraints('c').video.frameRate).not.toHaveProperty('min');
+  });
+  it('a camera too slow for that is opened the normal way', async () => {
+    const ask = stub(named('OverconstrainedError'), 'stream');
+    expect(await openCamera('c', true)).toBe('stream');
+    expect(ask.mock.calls[1][0]).toEqual(videoConstraints('c'));
+  });
+  it('a busy camera is not asked twice', async () => {
+    const ask = stub(named('NotReadableError'));
+    await expect(openCamera('c', true)).rejects.toThrow('NotReadableError');
+    expect(ask).toHaveBeenCalledTimes(1);
   });
 });
 

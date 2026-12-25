@@ -12,7 +12,7 @@ import { defaultSettings, FORMATS, normalizeSettings } from '../../src/shared/se
 
 it('defaults match the spec', () => {
   expect(defaultSettings('C:/v')).toMatchObject({
-    version: 1, format: 'landscape', mirror: false, countdown: true, noiseReduction: false,
+    version: 1, format: 'landscape', mirror: false, countdown: true, camera4k: false, noiseReduction: false,
     framing: { zoom: 1, panX: 0, panY: 0 }, outputFolder: 'C:/v', overlays: { landscape: [], portrait: [] },
   });
 });

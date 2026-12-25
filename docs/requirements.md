@@ -908,3 +908,10 @@ Prince asked for whooshes on a change of layout, and for dots that don't look co
 ## Smooth takes on a busy PC (0.23.1)
 - **R131** While a take is recorded, Take One goes before ordinary programs, so it keeps 30 frames a second when they fill
   the processor. When the take ends it goes back to how it was.
+
+## 28. Version 0.24.0 — The camera's 4K picture (asked 2026-12-26)
+- **R132** A switch, **Use the camera's 4K picture** (off at first, remembered), asks the camera for 3840 × 2160
+  instead of 1920 × 1080. The saved video stays 1080p. It can't be changed during a take. (`devices.js`.)
+- **R133** 4K only counts at 24 frames a second or more. A camera that can't do that is opened at its normal size.
+- **R134** A line under the switch says what size the camera really sends, and where to look if it isn't 4K.
+  (`camera-size-note.js`.)

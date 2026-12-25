@@ -1,5 +1,14 @@
 # Changelog (plain English)
 
+## [0.24.0] - 2026-12-26
+
+### Added
+- **Use the camera's 4K picture**, a new switch under **Camera and mic**. You look sharper when you're zoomed in
+  or side by side with the screen. The saved video stays 1080p. It's off until you turn it on, and a line under it
+  says what size your camera really sends.
+- A camera that can only do 4K slowly (under 24 frames a second) stays on its normal picture, so your video doesn't
+  get choppy.
+
 ## [0.23.1] - 2026-12-25
 
 ### Fixed
