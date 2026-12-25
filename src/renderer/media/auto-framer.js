@@ -11,7 +11,7 @@ function cropFormat(s) {
   if (shape === 'full') return s.format;
   return shape === 'tall' ? 'portrait' : 'square';
 }
-const zoomFor = (s) => autoZoom(s.framing.zoom, cropFormat(s));
+const zoomFor = (s) => autoZoom(framingFor(s).zoom, cropFormat(s));
 
 export function createAutoFramer(tracker) {
   let follow = startFollow(); // camera space

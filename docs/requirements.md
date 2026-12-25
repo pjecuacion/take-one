@@ -844,7 +844,7 @@ Prince films off-centre, and the tall box showed the middle of the camera.
   pictures on top are dragged first. With Auto-frame on it's refused, with the reason. (`spot-drag.js`.)
   This replaces "can't be dragged" in R83.
 - **R107** Side by side has its own spot (`layout.spot`). Until you choose one it follows the Picture sliders;
-  the sliders and **Reset picture** then move that spot while you're in Side by side. Zoom is shared.
+  the sliders and **Reset picture** then move that spot while you're in Side by side. (Zoom was shared until R112.)
 - **R108** Just you and Bubble never move with it, and each scene remembers its own spot.
 
 ## 22. Version 0.18.0 — Drag your own picture inside the bubble (asked 2026-12-25)
@@ -853,5 +853,14 @@ Prince films off-centre, and the tall box showed the middle of the camera.
   corner still resizes it.
 - **R110** The bubble has its own spot (`bubble.spot`), used wherever the camera is a bubble, in every picture
   shape. Until you choose one it follows the Picture sliders; the sliders and **Reset picture** then move that
-  spot while you're in Bubble. Zoom is shared.
+  spot while you're in Bubble. (Zoom was shared until R112.)
 - **R111** Just you and Side by side never move with it, and each scene remembers it.
+
+## 23. Version 0.19.0 — A zoom for each layout (asked 2026-12-25)
+- **R112** Side by side and Bubble each keep their own zoom with their spot (`spot.zoom`). The Zoom slider and
+  **Reset picture** change only the layout you're in. Until you zoom or move the picture there, a layout
+  follows Just you.
+- **R113** Zoom and position are saved, come back after a restart, and each scene remembers them.
+- **R114** Spots saved before 0.19 keep the zoom they were seen with. Auto-frame uses the layout's own zoom.
+- **R115** Holding **Ctrl** and scrolling over your picture zooms it, 0.1 a step from 1× to 3×, in Side by side
+  and Bubble, also during a take and with Auto-frame on. Not in Just you: the Zoom slider does that.

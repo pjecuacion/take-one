@@ -1,5 +1,5 @@
-// Which part of your camera shows. Side by side and the bubble each have their own spot, so moving
-// one leaves the others put. Until you choose one it follows the Picture sliders. Plain maths.
+// Which part of your camera shows. Side by side and the bubble each have their own spot and zoom,
+// so changing one leaves the others put. Until you choose one it follows the Picture sliders. Plain maths.
 import { bubbleLayout } from './bubble-layout.js';
 import { panScale } from './auto-frame.js';
 
@@ -12,15 +12,15 @@ export const spotHome = (settings) => HOMES[bubbleLayout(settings).shape] ?? nul
 /** The zoom and position in use now, without auto-frame. */
 export function framingFor(settings) {
   const spot = settings[spotHome(settings)]?.spot;
-  return spot ? { ...settings.framing, panX: spot.x, panY: spot.y } : settings.framing;
+  return spot ? { zoom: spot.zoom, panX: spot.x, panY: spot.y } : settings.framing;
 }
 
-/** The settings with a new position ({ panX, panY }, either or both), for the layout you're in. */
+/** The settings with a new zoom or position ({ zoom, panX, panY }, any of them), for the layout you're in. */
 export function withPosition(settings, changes) {
   const home = spotHome(settings);
   if (!home) return { ...settings, framing: { ...settings.framing, ...changes } };
-  const { panX, panY } = { ...framingFor(settings), ...changes };
-  return { ...settings, [home]: { ...settings[home], spot: { x: panX, y: panY } } };
+  const { zoom, panX, panY } = { ...framingFor(settings), ...changes };
+  return { ...settings, [home]: { ...settings[home], spot: { x: panX, y: panY, zoom } } };
 }
 
 /** The position after dragging the picture by (dx, dy): it follows the mouse and stops at the edge. */

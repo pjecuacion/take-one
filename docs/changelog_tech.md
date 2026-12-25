@@ -1,5 +1,18 @@
 # Changelog (technical)
 
+## [0.19.0] - 2026-12-25
+
+### Files
+- Changed: `camera-spot.js`, `settings-look.js` (`normalizeSpot`, new `fillSpotZoom`), `settings-schema.js`,
+  `auto-framer.js`, `picture-panel.js`, `spot-drag.js` (`zoom`), `editor.js` (Ctrl + wheel), `index.html`.
+- Tests: `spot-zoom.test.js`, `layout-zoom.test.js`, `layout-zoom.e2e.test.js`.
+
+### API
+- Settings: `layout.spot` and `bubble.spot` are now `{ x, y, zoom }`, zoom from 1 to 3.
+
+### Migration
+- Automatic: spots without a zoom, in the settings and in scenes, get `framing.zoom` when loaded.
+
 ## [0.18.0] - 2026-12-25
 
 ### Files

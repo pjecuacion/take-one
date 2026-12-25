@@ -42,7 +42,7 @@ test('Ctrl+drag moves you inside the bubble, also in a take, and nothing else mo
   expect(near(await readPixel(file, durationSec - 0.6, YOU.x, YOU.y), BLUE)).toBe(true);
 
   const after = await get(page);
-  expect(after.bubble.spot).toEqual({ x: 1, y: 0 });
+  expect(after.bubble.spot).toEqual({ x: 1, y: 0, zoom: 1 });
   expect(after.screenBubblePlace.landscape).toEqual(PLACE);
   expect(after.layout.spot).toBeNull();
   expect(after.framing.panX).toBe(0);
@@ -53,7 +53,7 @@ test('Ctrl+drag moves you inside the bubble, also in a take, and nothing else mo
   await closeApp(app);
 
   const again = await launchApp({ dataDir, outputDir });
-  expect((await get(again.page)).bubble.spot).toEqual({ x: 1, y: 0 });
+  expect((await get(again.page)).bubble.spot).toEqual({ x: 1, y: 0, zoom: 1 });
   await closeApp(again.app);
 });
 

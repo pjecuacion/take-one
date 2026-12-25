@@ -22,7 +22,7 @@ export function mountPicturePanel(state) {
   let locked = false;
   let autoAvailable = true;
   const set = (changes) => state.update((s) => ({ ...s, ...changes }));
-  const setFraming = (changes) => state.update((s) => ({ ...s, framing: { ...s.framing, ...changes } }));
+  const setFraming = (changes) => state.update((s) => withPosition(s, changes));
 
   for (const [format, button] of Object.entries(formats)) button.addEventListener('click', () => set({ format }));
   el.mirror.addEventListener('change', () => set({ mirror: el.mirror.checked }));
@@ -31,14 +31,11 @@ export function mountPicturePanel(state) {
   for (const [follow, button] of Object.entries(follows)) {
     button.addEventListener('click', () => set({ autoFrameFollow: follow }));
   }
+  // In Side by side and Bubble these change only that layout (R107, R112).
   el.zoom.addEventListener('input', () => setFraming({ zoom: Number(el.zoom.value) }));
-  // In Side by side and Bubble these move its own spot; zoom is the same in every layout (R107).
-  el.panX.addEventListener('input', () => state.update((s) => withPosition(s, { panX: Number(el.panX.value) })));
-  el.panY.addEventListener('input', () => state.update((s) => withPosition(s, { panY: Number(el.panY.value) })));
-  el.reset.addEventListener('click', () => {
-    setFraming({ zoom: 1 });
-    state.update((s) => withPosition(s, { panX: 0, panY: 0 }));
-  });
+  el.panX.addEventListener('input', () => setFraming({ panX: Number(el.panX.value) }));
+  el.panY.addEventListener('input', () => setFraming({ panY: Number(el.panY.value) }));
+  el.reset.addEventListener('click', () => setFraming({ zoom: 1, panX: 0, panY: 0 }));
 
   function render(s) {
     for (const [format, button] of Object.entries(formats)) {
@@ -51,8 +48,8 @@ export function mountPicturePanel(state) {
     el.auto.disabled = !autoAvailable;
     $('#autoframe-follow').hidden = !el.auto.checked;
     for (const [follow, button] of Object.entries(follows)) button.classList.toggle('active', s.autoFrameFollow === follow);
-    el.zoom.value = String(s.framing.zoom);
-    const { panX, panY } = framingFor(s);
+    const { zoom, panX, panY } = framingFor(s);
+    el.zoom.value = String(zoom);
     el.panX.value = String(panX);
     el.panY.value = String(panY);
     el.panX.disabled = el.auto.checked;
