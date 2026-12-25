@@ -1,5 +1,5 @@
 // IPC for recording to disk, recovery, and the save-folder / file buttons.
-import { BrowserWindow, dialog, ipcMain, shell } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron';
 import path from 'node:path';
 import { baseFromRaw } from '../shared/file-names.js';
 import { ensureFolder, freeBytes, isLowSpace } from './disk.js';
@@ -8,6 +8,7 @@ import { trackFinalize } from './finalize-jobs.js';
 import { createRecordingSink } from './recording-sink.js';
 import { findUnfinished, setAside } from './recovery.js';
 import { isUnfinishedRaw, isVideoFile } from './safe-path.js';
+import { createTakePriority } from './take-priority.js';
 
 async function checkFolder(folder) {
   const result = await ensureFolder(folder);
@@ -35,14 +36,23 @@ async function chooseFolder(event) {
 
 export function registerRecordingIpc() {
   const sink = createRecordingSink();
-  ipcMain.handle('rec:begin', (_e, folder, ext) => sink.begin(folder, ext === 'webm' ? 'webm' : 'mp4'));
+  const priority = createTakePriority({ pids: () => app.getAppMetrics().map((p) => p.pid) });
+  ipcMain.handle('rec:begin', async (_e, folder, ext) => {
+    const take = await sink.begin(folder, ext === 'webm' ? 'webm' : 'mp4');
+    priority.raise();
+    return take;
+  });
   ipcMain.handle('rec:append', (_e, id, bytes) => sink.append(id, Buffer.from(bytes)));
   ipcMain.handle('rec:finish', async (_e, id, expectedSec, voice, sounds) => {
+    priority.lower(); // the tidy-up isn't in a hurry
     const raw = await sink.end(id);
     return trackFinalize(finalizeRecording({ ...raw, expectedSec, voice, sounds })); // finalize checks the last two
   });
   ipcMain.handle('rec:check-folder', (_e, folder) => checkFolder(folder));
-  ipcMain.handle('rec:abort', (_e, id) => sink.abort(id));
+  ipcMain.handle('rec:abort', (_e, id) => {
+    priority.lower();
+    return sink.abort(id);
+  });
   ipcMain.handle('rec:list-unfinished', (_e, folder) => findUnfinished(folder));
   ipcMain.handle('rec:recover', (_e, rawPath, voice) => recover(rawPath, voice));
   ipcMain.handle('rec:set-aside', (_e, rawPath) => (isUnfinishedRaw(rawPath) ? setAside(rawPath) : null));

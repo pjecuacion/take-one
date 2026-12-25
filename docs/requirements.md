@@ -904,3 +904,7 @@ Prince asked for whooshes on a change of layout, and for dots that don't look co
   starts at the first message.
 - **R129** In 9:16 it keeps clear of the top 10% and bottom 20%, where apps put buttons and titles.
 - **R130** Scenes don't change it. (Like overlays, it isn't part of a scene.)
+
+## Smooth takes on a busy PC (0.23.1)
+- **R131** While a take is recorded, Take One goes before ordinary programs, so it keeps 30 frames a second when they fill
+  the processor. When the take ends it goes back to how it was.

@@ -1,5 +1,12 @@
 # Changelog (plain English)
 
+## [0.23.1] - 2026-12-25
+
+### Fixed
+- **Choppy videos on a busy PC:** when other programs used the whole processor, Take One had to wait its turn
+  and the video lost frames. Now it goes first while you record, and steps back when you stop. Other programs may
+  run a little slower during a take.
+
 ## [0.23.0] - 2026-12-25
 
 ### Added
