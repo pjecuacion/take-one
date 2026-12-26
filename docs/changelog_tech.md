@@ -1,5 +1,18 @@
 # Changelog (technical)
 
+## [0.25.1] - 2026-12-26
+
+### Files
+- Changed: `ticker.js` (`SAMPLE`), `app.js` (`preview` in the scene: true while no take is on), `draw-scene.js`
+  (comment), `index.html` (the hint).
+- Tests: `BUG-038-ticker-on-but-invisible.e2e.test.js`, `ticker.test.js`.
+
+### API
+- The scene has `preview`. No settings changed.
+
+### Migration
+- None.
+
 ## [0.25.0] - 2026-12-26
 
 ### Files

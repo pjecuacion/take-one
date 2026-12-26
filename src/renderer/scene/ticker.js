@@ -9,6 +9,8 @@ const GAP = 2.4; // between two messages, with the dot in the middle
 const DOT = 0.12;
 const SLOW = 90; // pixels a second with the slider all the way left
 const FAST = 450;
+/** Shown in the preview while the box is empty, so you can judge the look before typing (BUG-038). */
+export const SAMPLE = ['This is a sample', 'Your messages go here'];
 const LONGEST_STEP = 0.1; // seconds: after a pause it carries on where it was
 
 /** Where the bar goes. In 9:16 it keeps clear of the buttons and titles apps put over a Short. */
@@ -63,13 +65,15 @@ function drawMessages(ctx, texts, { left, right, bar, moved }, { size, textColou
 export function createTicker() {
   let moved = 0;
   let last = null;
+  let wasSample = false;
 
-  return function paint(ctx, { out, ticker }, timeMs) {
-    const texts = ticker?.on ? tickerMessages(ticker.text) : [];
-    if (!texts.length) {
-      [moved, last] = [0, null]; // next time it starts at your first message
-      return;
-    }
+  return function paint(ctx, { out, ticker, preview }, timeMs) {
+    const yours = ticker?.on ? tickerMessages(ticker.text) : [];
+    const sample = Boolean(ticker?.on && preview && !yours.length);
+    const texts = sample ? SAMPLE : yours;
+    if (!texts.length || sample !== wasSample) [moved, last] = [0, null]; // it starts at your first message
+    wasSample = sample;
+    if (!texts.length) return;
     const seconds = last === null ? 0 : Math.min(LONGEST_STEP, Math.max(0, timeMs - last) / 1000);
     last = timeMs;
     moved += seconds * (SLOW + (FAST - SLOW) * ticker.speed);

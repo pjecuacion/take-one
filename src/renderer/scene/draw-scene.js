@@ -61,6 +61,7 @@ function paintSettled(ctx, frames, scene, { camera = paintPlainCamera, layout },
  * layout-painter.js), transition(ctx, scene, screenSize, timeMs) (see transition-clock.js),
  * zoom(timeMs): the zoom on the screen, or null (see screen-zoom.js),
  * ticker(ctx, scene, timeMs) (see ticker.js): last, so a change of layout never moves it }.
+ * scene.preview: true while no take is on; then an empty ticker shows a sample.
  */
 export function drawScene(ctx, frames, settled, painters = {}, timeMs = 0) {
   const { layout, transition = () => null, overlay = () => {}, zoom = () => null, ticker = () => {} } = painters;

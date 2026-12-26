@@ -39,3 +39,4 @@
 | [BUG-035](BUG-035.md) | A short pause (0.10-0.22 s) in 4 test takes on a busy PC | Open (watching) | Medium | 2026-12-24 |
 | [BUG-036](BUG-036.md) | Filter pictures stayed blank when the PC was short of memory | Fixed in 0.15.0 | Low | 2026-12-24 |
 | [BUG-037](BUG-037.md) | A take lost frames while other programs kept the PC busy | Fixed in 0.23.1 | High | 2026-12-25 |
+| [BUG-038](BUG-038.md) | The ticker was on but nothing showed | Fixed in 0.25.1 | Low | 2026-12-26 |

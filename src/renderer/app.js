@@ -76,12 +76,13 @@ async function boot() {
   let look = null;
   let cameraLook = null;
   let scenes = null;
+  let inTake = false; // from the press of Record, so also in the countdown
   const keys = wireKeys({ state }); // first, see there
   const picturePanel = mountPicturePanel(state);
   const images = createImageCache(() => overlays?.render());
   const getScene = () => {
     const s = state.get();
-    return { ...sceneFromSettings(s, framer ? framer.framing(s) : undefined), switches: scenes?.switches() };
+    return { ...sceneFromSettings(s, framer ? framer.framing(s) : undefined), switches: scenes?.switches(), preview: !inTake };
   };
   const zoom = wireZoom({ state, keys });
   const switchSounds = createSwitchSounds(state);
@@ -117,6 +118,7 @@ async function boot() {
     switchSounds,
     chooseScreen: source.chooseScreen,
     onLock: (locked) => {
+      inTake = locked;
       media.setLocked(locked);
       picturePanel.setLocked(locked);
       videoSizePanel.setLocked(locked);

@@ -8,7 +8,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { drawScene, sceneFromSettings } from '../../src/renderer/scene/draw-scene.js';
-import { createTicker, tickerBar, tickerRow } from '../../src/renderer/scene/ticker.js';
+import { createTicker, SAMPLE, tickerBar, tickerRow } from '../../src/renderer/scene/ticker.js';
 import { defaultSettings, normalizeSettings } from '../../src/shared/settings-schema.js';
 import { defaultTicker, normalizeTicker, tickerMessages } from '../../src/shared/settings-ticker.js';
 
@@ -82,6 +82,24 @@ describe('drawing', () => {
     expect(draw(createTicker(), on({ on: false }), [0])).toEqual([]);
     expect(draw(createTicker(), on({ text: ' \n ' }), [0])).toEqual([]);
     expect(() => createTicker()(fakeCtx(), { out }, 0)).not.toThrow();
+  });
+  it('a sample in the preview while the box is empty, never in a take (BUG-038)', () => {
+    const paint = createTicker();
+    const at = (ticker, preview, ms) => {
+      const ctx = fakeCtx();
+      paint(ctx, { out, ticker, preview }, ms);
+      return texts(ctx.calls);
+    };
+    const [first, second] = at(on({ text: ' ' }), true, 0);
+    expect([first.text, second.text]).toEqual(SAMPLE);
+    expect(at(on({ text: '' }), true, 100)[0].x).toBeLessThan(first.x);
+    expect(at(on({ text: '' }), false, 200)).toEqual([]);
+    expect(at(on({ on: false, text: '' }), true, 300)).toEqual([]);
+    at(on({ text: '' }), true, 400);
+    at(on({ text: '' }), true, 500);
+    const yours = at(on({ text: 'Mine' }), true, 600);
+    expect(new Set(yours.map((t) => t.text))).toEqual(new Set(['Mine'])); // no sample once you type
+    expect(yours[0].x).toBe(first.x); // from its start
   });
   it('moves left at the chosen speed, and a new speed or a pause never makes it jump', () => {
     const paint = createTicker();
