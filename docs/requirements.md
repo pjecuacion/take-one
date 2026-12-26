@@ -896,6 +896,8 @@ Prince asked for whooshes on a change of layout, and for dots that don't look co
 ## 27. Version 0.23.0 — Scrolling ticker (agreed 2026-12-25)
 - **R125** A **ticker**: a bar across the whole width with your messages scrolling from right to left, one after
   another with a dot between them, without end. Off and empty at first. (`ticker.js`, `settings-ticker.js`.)
+  While it's on without a message, the preview shows a sample so its look can be judged. The sample goes away when
+  a take starts (also in the countdown) and never gets into a video (BUG-038).
 - **R126** You set the messages (one per line), an optional **label** that stays at the left, top or bottom, speed,
   text size, bar colour and strength, and text colour, also during a take. All of it is remembered.
 - **R127** A key (**Ctrl+Alt+T** at first) shows or hides it from any app. It's only held while there's a message,

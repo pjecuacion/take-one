@@ -1,5 +1,11 @@
 # Changelog (plain English)
 
+## [0.25.1] - 2026-12-26
+
+### Fixed
+- The ticker shows a sample in the preview when you switch it on without a message, so you can see its size, colours
+  and speed before you type. The sample never gets into a video.
+
 ## [0.25.0] - 2026-12-26
 
 ### Added
